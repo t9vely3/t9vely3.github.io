@@ -1424,6 +1424,18 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 
 /* 과목 옆 이미지 있음 표시(주황 점) 숨김 */
 .sta .ic,.stn .ic,.vsta .ic{display:none!important}
+
+/* 갈래가 합쳐진 뒤 과목 줄: 합쳐지는 선 높이에 맞춤 */
+.after .trow{margin-top:-6px!important}
+
+/* 포폴·포트폴리오: 커리큘럼 / 포트폴리오 자료 전환 */
+.vpane{display:flex;gap:6px;padding:10px 18px;border-bottom:1px solid #eef0f3;background:#fafbfc}
+.vpane button{height:38px;padding:0 18px;border:1px solid #dfe2e8;border-radius:10px;background:#fff;font:inherit;font-size:14.5px;font-weight:700;color:#4a4e57;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.vpane button em{font-style:normal;font-size:12px;font-weight:800;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#eef0f3;color:#5d616b;display:inline-flex;align-items:center;justify-content:center}
+.vpane button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.vpane button.on em{background:rgba(255,255,255,.25);color:#fff}
+.vpane button:focus-visible{outline:3px solid var(--ac-soft,#f6c9d2);outline-offset:2px}
+.modal.pane-pf .mf .fb-cur,.modal.pane-cur .mf .fb-pf{display:none}
 </style>
 </head>
 <body>
@@ -2107,7 +2119,7 @@ function crayFor(rgb) {
 }
 function waveVars(rgb) {
   const mix = (b, t) => rgb.map((v, i) => Math.round(v * t + b[i] * (1 - t)));
-  return `--crayc:${crayFor(rgb)};--wv:${waveURI(mix([230, 232, 236], .3), 1.6)};--wvh:${waveURI(mix([255, 255, 255], .48), 1.6)};--wvs:${waveURI(rgb, 3)}`;
+  return `--rail:rgb(${mix([230, 232, 236], .3).join(",")});--crayc:${crayFor(rgb)};--wv:${waveURI(mix([230, 232, 236], .3), 1.6)};--wvh:${waveURI(mix([255, 255, 255], .48), 1.6)};--wvs:${waveURI(rgb, 3)}`;
 }
 /* 크레파스 결: 처음 한 번만 그림으로 구워 두고 계속 재사용 */
 (function bakeCrayon() {
@@ -3063,13 +3075,16 @@ async function enhanceAll() {
 
 /* ───── 포트폴리오 게시판: 작품마다 글 하나(제목·설명·이미지 여러 장), 목록에는 대표 이미지 썸네일 ─────
    저장: imgidx 문서의 posts[과목키] = [{ id, title, desc, imgs:[이미지ID], th:썸네일ID, at }] */
-const isBoard = v => !!(v && v.s && SEP_IMG(v.s.name));
+const hasBoard = s => /포폴|포트폴리오/.test(String(s && s.name || "").replace(/\s+/g, ""));
+const boardKey = (s, c) => subjKey(s) + "@" + c.id;  /* 포트폴리오 자료(작품 게시판)는 과정마다 따로 */
+const isBoard = v => !!(v && v.bkey && v.pane === "pf");
 const postsOf = key => (S.posts && S.posts[key]) || [];
-const boardPosts = key => postsOf(key).length ? postsOf(key) : (S.imgidx[key] || []).map((id, i) => ({ id: "L" + id, title: `작품 ${i + 1}`, desc: "", imgs: [id], legacy: true }));
+const boardPosts = key => postsOf(key);
 const subjCount = key => postsOf(key).length || (S.imgidx[key] || []).length;
-const mainIdsOf = key => postsOf(key).length ? postsOf(key).map(p => p.imgs[0]).filter(Boolean) : (S.imgidx[key] || []);
+const mainIdsOf = key => (S.imgidx[key] || []).length ? S.imgidx[key] : postsOf(key).map(p => p.imgs[0]).filter(Boolean);
 async function savePosts(key, list) {
   S.posts[key] = list;
+  if (viewer && viewer.bkey === key && viewer.box) { const b = viewer.box.querySelector('.vpane [data-pane="pf"]'); if (b) b.innerHTML = `포트폴리오 자료${list.length ? `<em>${list.length}</em>` : ""}`; }
   await Store.set("imgidx", { rmType: "imgidx", posts: { [key]: list } }, true);
 }
 function makeThumb(im) {
@@ -3105,12 +3120,12 @@ function progressBar() { const b = document.createElement("div"); b.className = 
 /* 목록에 끌어다 놓기 → 새 작품 글쓰기 창, 작품 안에서 끌어다 놓기 → 그 작품에 이미지 추가 */
 async function boardFiles(files) {
   const v = viewer; if (!v) return;
-  const post = v.post && postsOf(v.key).find(p => p.id === v.post);
-  if (!post) { postForm(v.key, files); return; }
-  const bar = progressBar(), ids = await upFiles(files, v.key, bar); bar.remove();
+  const post = v.post && postsOf(v.bkey).find(p => p.id === v.post);
+  if (!post) { postForm(v.bkey, files); return; }
+  const bar = progressBar(), ids = await upFiles(files, v.bkey, bar); bar.remove();
   if (!ids.length) { toast("이미지를 올리지 못했어요"); return; }
-  const list = postsOf(v.key).map(p => p.id === post.id ? { ...p, imgs: [...p.imgs, ...ids] } : p), np = list.find(p => p.id === post.id);
-  try { if (!np.th) await setThumb(np); await savePosts(v.key, list); toast(`${ids.length}장을 추가했어요`); } catch (e) { console.error(e); toast("저장하지 못했어요"); }
+  const list = postsOf(v.bkey).map(p => p.id === post.id ? { ...p, imgs: [...p.imgs, ...ids] } : p), np = list.find(p => p.id === post.id);
+  try { if (!np.th) await setThumb(np); await savePosts(v.bkey, list); toast(`${ids.length}장을 추가했어요`); } catch (e) { console.error(e); toast("저장하지 못했어요"); }
   render(); drawViewer();
 }
 function postForm(key, files = [], post = null) {
@@ -3159,12 +3174,7 @@ function postForm(key, files = [], post = null) {
 }
 async function drawBoard() {
   const v = viewer, el = $("#v-body", v.box), admin = !S.pub && isAdmin();
-  if (admin && Store.cloud && !postsOf(v.key).length && (S.imgidx[v.key] || []).length) {
-    el.innerHTML = `<div class="empty">기존 이미지를 작품 게시판으로 옮기는 중입니다…</div>`;
-    try { await migrateLegacy(v.key); render(); } catch (e) { console.error(e); }
-    if (!v.box.isConnected) return;
-  }
-  const list = boardPosts(v.key), post = v.post && list.find(p => p.id === v.post);
+  const list = boardPosts(v.bkey), post = v.post && list.find(p => p.id === v.post);
   if (!post) {
     v.post = null;
     if (!list.length) { el.innerHTML = `<div class="drop"><b>${admin ? "아직 올린 작품이 없습니다" : "작품은 준비 중입니다"}</b>${admin ? "아래 ‘새 작품 올리기’를 누르거나, 이미지 파일을 여기로 끌어다 놓으면 작품 글이 만들어집니다." : "담당 멘토에게 문의해 주세요."}</div>`; return; }
@@ -3183,10 +3193,10 @@ async function drawBoard() {
   el.querySelector('[data-pf="back"]').addEventListener("click", () => go(null));
   el.querySelector('[data-pf="prev"]')?.addEventListener("click", () => go(list[i0 - 1].id));
   el.querySelector('[data-pf="next"]')?.addEventListener("click", () => go(list[i0 + 1].id));
-  el.querySelector('[data-pf="edit"]')?.addEventListener("click", () => postForm(v.key, [], post));
+  el.querySelector('[data-pf="edit"]')?.addEventListener("click", () => postForm(v.bkey, [], post));
   el.querySelector('[data-pf="add"]')?.addEventListener("click", () => { $("#file").value = ""; $("#file").click(); });
   el.querySelector('[data-pf="del"]')?.addEventListener("click", () => confirmBox(`‘${post.title || "제목 없음"}’ 작품과 이미지 ${post.imgs.length}장을 지울까요? 되돌릴 수 없어요.`, "작품 삭제", async () => {
-    try { await savePosts(v.key, postsOf(v.key).filter(p => p.id !== post.id)); for (const id of [...post.imgs, post.th].filter(Boolean)) { try { await delImg(id); delete imgCache[id]; } catch (e) {} } toast("작품을 지웠어요"); }
+    try { await savePosts(v.bkey, postsOf(v.bkey).filter(p => p.id !== post.id)); for (const id of [...post.imgs, post.th].filter(Boolean)) { try { await delImg(id); delete imgCache[id]; } catch (e) {} } toast("작품을 지웠어요"); }
     catch (e) { console.error(e); toast("삭제하지 못했어요"); }
     v.post = null; render(); drawViewer();
   }));
@@ -3205,7 +3215,7 @@ async function drawBoard() {
     b.disabled = true;
     try {
       if (firstChanged) await setThumb(np);
-      await savePosts(v.key, postsOf(v.key).map(p => p.id === post.id ? np : p));
+      await savePosts(v.bkey, postsOf(v.bkey).map(p => p.id === post.id ? np : p));
       if (act === "del") { try { await delImg(post.imgs[i]); delete imgCache[post.imgs[i]]; } catch (e) {} }
       if (act === "main") toast("대표 이미지를 바꿨어요");
     } catch (e) { console.error(e); toast("저장하지 못했어요"); }
@@ -3219,9 +3229,10 @@ async function openSubject(c, s) {
     title: `${esc(s.name)}<span class="lvl">${esc([s.level, s.note].filter(Boolean).join(" · "))}</span>`,
     body: `<div id="v-body"><div class="empty">불러오는 중입니다…</div></div>`,
     actions: [
-      ...(S.pub || !isAdmin() ? [] : SEP_IMG(s.name)
-        ? [{ label: "새 작품 올리기", cls: "pri", fn: () => { postForm(key); return false; } }]
-        : [{ label: "이미지 올리기", fn: () => { viewer = { key, c, s, box }; $("#file").value = ""; $("#file").click(); return false; } }]),
+      ...(S.pub || !isAdmin() ? [] : [
+        { label: "이미지 올리기", cls: "fb-cur", fn: () => { $("#file").value = ""; $("#file").click(); return false; } },
+        ...(hasBoard(s) ? [{ label: "새 작품 올리기", cls: "pri fb-pf", fn: () => { postForm(boardKey(s, c)); return false; } }] : [])
+      ]),
       ...(p && !S.pub ? [{ label: checkedOf(p)[s.id] ? "수강 체크 풀기" : `${p.name} 님 수강 과목으로 체크`, cls: checkedOf(p)[s.id] ? "" : "pri", fn: () => { toggleCheck(s.id); } }] : []),
       { label: "닫기" }
     ]
@@ -3233,7 +3244,22 @@ async function openSubject(c, s) {
   box.querySelector(".mh h3").insertAdjacentHTML("afterend", `<div class="vnav">${nb(prev, -1)}<em>${at + 1} / ${list.length}</em>${nb(next, 1)}</div>`);
   box.querySelectorAll(".vnav [data-dir]").forEach(bt => bt.addEventListener("click", () => goSubject(Number(bt.dataset.dir))));
   viewer = { key, c, s, box };
+  if (hasBoard(s)) {
+    viewer.bkey = boardKey(s, c); viewer.pane = "cur";
+    const n = postsOf(viewer.bkey).length;
+    box.querySelector(".mh").insertAdjacentHTML("afterend", `<div class="vpane" role="tablist" aria-label="보기 전환"><button type="button" role="tab" data-pane="cur">커리큘럼</button><button type="button" role="tab" data-pane="pf">포트폴리오 자료${n ? `<em>${n}</em>` : ""}</button></div>`);
+    box.querySelectorAll(".vpane [data-pane]").forEach(b => b.addEventListener("click", () => setPane(b.dataset.pane)));
+    setPane("cur", true);
+  }
   await drawViewer();
+}
+function setPane(p, quiet) {
+  if (!viewer || !viewer.box) return;
+  viewer.pane = p; viewer.post = null;
+  const m = viewer.box.querySelector(".modal"); m.classList.toggle("pane-pf", p === "pf"); m.classList.toggle("pane-cur", p !== "pf");
+  viewer.box.querySelectorAll(".vpane [data-pane]").forEach(b => { const on = b.dataset.pane === p; b.classList.toggle("on", on); b.setAttribute("aria-selected", on ? "true" : "false"); });
+  const mb = viewer.box.querySelector(".mb"); if (mb) mb.scrollTop = 0;
+  if (!quiet) drawViewer();
 }
 /* 이미지가 여러 장이면 '1개월 / 2개월'(또는 '1단계 / 2단계') 버튼으로 한 장씩 보기 */
 function stepUnit() { const t = viewer && viewer.s ? `${viewer.s.level || ""} ${subjLabel(viewer.s)}` : ""; return /개월/.test(t) ? "개월" : "단계"; }
