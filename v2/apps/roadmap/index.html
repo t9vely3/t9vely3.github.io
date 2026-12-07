@@ -1408,6 +1408,15 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 @media (max-width:1366px){.mask:has(.modal.viewer){padding:4vh 4vw}.modal.wide.viewer{width:92vw;height:92vh}}
 @media (max-width:700px){.mask:has(.modal.viewer){padding:5vh 3vw}.modal.wide.viewer{width:94vw;height:90vh;border-radius:16px}}
 .mask{-webkit-tap-highlight-color:transparent}
+
+/* 단계별 이미지 버튼 */
+.vtabs{position:sticky;top:-14px;z-index:3;display:flex;gap:8px;flex-wrap:wrap;margin:-14px -18px 14px;padding:12px 18px;background:rgba(255,255,255,.96);border-bottom:1px solid #eef0f3}
+.vtab{min-width:84px;height:40px;padding:0 18px;border:1px solid #dfe2e8;border-radius:999px;background:#fff;font:inherit;font-size:15px;font-weight:700;color:#4a4e57;cursor:pointer}
+.vtab:hover{border-color:var(--ac)}
+.vtab.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.vtab:focus-visible{outline:3px solid var(--ac-soft,#f6c9d2);outline-offset:2px}
+.imgs > .imgb[hidden]{display:none!important}
+@media (max-width:700px){.vtab{min-width:72px;height:38px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -3217,6 +3226,31 @@ async function openSubject(c, s) {
   viewer = { key, c, s, box };
   await drawViewer();
 }
+/* 이미지가 여러 장이면 '1개월 / 2개월'(또는 '1단계 / 2단계') 버튼으로 한 장씩 보기 */
+function stepUnit() { const t = viewer && viewer.s ? `${viewer.s.level || ""} ${subjLabel(viewer.s)}` : ""; return /개월/.test(t) ? "개월" : "단계"; }
+function stepTabs(el, n) {
+  const imgs = [...el.querySelectorAll(".imgs > .imgb")];
+  if (n < 2 || imgs.length < 2) return;
+  const u = stepUnit(); viewer.tab = Math.min(Math.max(0, viewer.tab || 0), imgs.length - 1);
+  const bar = document.createElement("div"); bar.className = "vtabs"; bar.setAttribute("role", "tablist");
+  bar.innerHTML = imgs.map((_, i) => `<button type="button" role="tab" class="vtab" data-tab="${i}">${i + 1}${u}</button>`).join("");
+  el.prepend(bar);
+  const show = k => {
+    viewer.tab = k;
+    imgs.forEach((b, i) => { b.hidden = i !== k; });
+    bar.querySelectorAll(".vtab").forEach((b, i) => { b.classList.toggle("on", i === k); b.setAttribute("aria-selected", i === k ? "true" : "false"); });
+    const mb = viewer.box.querySelector(".mb"); if (mb) mb.scrollTop = 0;
+  };
+  bar.addEventListener("click", e => { const b = e.target.closest("[data-tab]"); if (b) show(Number(b.dataset.tab)); });
+  imgs.forEach(b => b.querySelectorAll('[data-act="imgMove"]').forEach(x => { x.setAttribute("aria-label", x.dataset.d === "-1" ? "앞 단계로" : "뒤 단계로"); x.title = x.getAttribute("aria-label"); x.textContent = x.dataset.d === "-1" ? "‹ 앞으로" : "뒤로 ›"; }));
+  show(viewer.tab);
+}
+document.addEventListener("keydown", e => {
+  if (!viewer || !viewer.box || !viewer.box.isConnected || $("#layer").lastElementChild !== viewer.box || $("#zoom")) return;
+  const t = e.target; if (t && t.matches && t.matches("input,textarea,select")) return;
+  const k = Number(e.key); if (!k) return;
+  const b = viewer.box.querySelector(`.vtab[data-tab="${k - 1}"]`); if (b) { e.preventDefault(); b.click(); }
+});
 async function drawViewer() {
   if (!viewer || !viewer.box.isConnected) return;
   if (isBoard(viewer)) return drawBoard();
@@ -3227,6 +3261,7 @@ async function drawViewer() {
   if (!viewer || !viewer.box.isConnected) return;
   el.innerHTML = `<div class="imgs">${ids.map((id, i) => docs[i] ? `<div class="imgb"><img src="${docs[i].data}" data-zoom="1" title="누르면 원본 크기로 크게 봅니다"${docs[i].w ? ` style="max-width:${docs[i].w}px"` : ""} alt="${esc(viewer.s ? subjLabel(viewer.s) : viewer.label)} 커리큘럼 ${i + 1}">${!S.pub && isAdmin() && docs[i].w ? `<span class="isz${docs[i].w < 1500 ? " low" : ""}">저장 크기 ${docs[i].w} × ${docs[i].h}${docs[i].enh ? " · 선명하게 처리됨" : docs[i].w < 1500 ? " · 작아서 흐릴 수 있어요" : ""}</span>` : ""}
       <div class="ib noprint"${S.pub || !isAdmin() ? ' style="display:none"' : ""}><button class="btn sm" data-act="imgMove" data-id="${id}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="위로">↑</button><button class="btn sm" data-act="imgMove" data-id="${id}" data-d="1" ${i === ids.length - 1 ? "disabled" : ""} aria-label="아래로">↓</button><button class="btn sm danger" data-act="imgDel" data-id="${id}">삭제</button></div></div>` : `<div class="empty">이미지 한 장을 불러오지 못했습니다.</div>`).join("")}</div>`;
+  stepTabs(el, ids.length);
 }
 async function saveIdx(key, ids) {
   S.imgidx[key] = ids;
@@ -3330,6 +3365,7 @@ async function uploadImgs(files) {
     } catch (err) { console.error(err); }
   }
   try { await saveIdx(v.key, ids); } catch (err) { console.error(err); toast("저장하지 못했어요. 인터넷·로그인을 확인해 주세요"); return; }
+  v.tab = ids.length - 1;
   toast(ok === files.length ? `${ok}장을 올렸어요` : `${ok}장 올림, ${files.length - ok}장은 실패했어요`);
   render(); drawViewer();
 }
@@ -3437,7 +3473,7 @@ document.addEventListener("click", async e => {
   else if (a === "imgMove" && viewer) {
     const ids = (S.imgidx[viewer.key] || []).slice(), i = ids.indexOf(t.dataset.id), d = Number(t.dataset.d);
     if (i < 0 || i + d < 0 || i + d >= ids.length) return;
-    ids.splice(i, 1); ids.splice(i + d, 0, t.dataset.id);
+    ids.splice(i, 1); ids.splice(i + d, 0, t.dataset.id); viewer.tab = i + d;
     try { await saveIdx(viewer.key, ids); } catch (err) { console.error(err); }
     drawViewer();
   }
