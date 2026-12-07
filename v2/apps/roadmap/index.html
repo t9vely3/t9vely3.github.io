@@ -1394,6 +1394,13 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 #printDoc .atl .br span{font-size:7.2pt}
 #printDoc .atl .dd{font-size:8.8pt}
 #printDoc .atl .dd em{font-size:6.8pt}
+
+/* 갈래 안 과목: 칸 너비를 고정해 과목 사이 물결선이 끊기지 않게 */
+.lane .trow{flex:none;grid-template-columns:repeat(var(--n),var(--lw))}
+.lane .trow .sta{min-width:0}
+.lane .trow{margin-top:-6px!important}
+.lane .trow .sta.add{background:linear-gradient(var(--rail),var(--rail)) left 13.5px/calc(50% - 30px) 2px no-repeat,linear-gradient(var(--rail),var(--rail)) right 13.5px/calc(50% - 30px) 2px no-repeat!important}
+.lane .trow:not(:has(.sta)){background:linear-gradient(var(--rail),var(--rail)) 0 13.5px/100% 2px no-repeat;min-height:28px}
 </style>
 </head>
 <body>
@@ -2130,6 +2137,8 @@ function boardHead(p) {
 }
 /* 화면 너비: 윈도우 스크롤바 폭을 뺀 실제 너비 */
 function vw() { return Math.min(window.innerWidth, document.documentElement.clientWidth || window.innerWidth); }
+const TW_CV = document.createElement("canvas").getContext("2d");
+function nameW(t) { TW_CV.font = `700 ${vw() <= 700 ? 12.5 : 13.5}px SUIT, "Pretendard", sans-serif`; return Math.ceil(TW_CV.measureText(String(t || "")).width); }
 function trackW(half) {
   const W = Math.min(vw(), 1760) - 56 - 52;
   const full = W - 112 - 20 - 26;
@@ -2160,7 +2169,7 @@ function boardHTML(p) {
       </div>`;
     }
     const half = !!c.half && !(S.onlySel && p);
-    const max = perRow(half), lw = Math.floor(trackW(half) / max);
+    const max = perRow(half), lw0 = Math.floor(trackW(half) / max), lw = lw0;
     const L = Math.max(1, c.subjects.reduce((w, x) => w + (isSplit(x) ? Math.max(1, ...x.branches.map(b => b.subjects.length)) : 1), 0) - 1);
     const col = f => courseLine(c, 0.1 + 0.9 * Math.max(0, Math.min(1, f)));
     let pos = 0;
@@ -2183,7 +2192,10 @@ function boardHTML(p) {
     };
     const LH = 62, LG = 8;
     const split = (x, cont, after) => {
-      const k = Math.max(1, ...x.branches.map(b => b.subjects.length)), c1 = col(pos / L), c2 = col((pos + k - 1) / L), ci = c.subjects.indexOf(x);
+      /* 갈래 칸 너비: 가장 긴 과목 이름 + 양옆 물결선 자리만큼 넓힘 */
+      const k = Math.max(1, ...x.branches.map(b => b.subjects.length)),
+        fit = Math.floor((trackW(half) - 122) / Math.max(1, k + (ed ? 1 : 0))),
+        lw = Math.max(lw0, Math.min(190, fit, Math.max(lw0, ...x.branches.flatMap(b => b.subjects.map(s => nameW(s.name) + 46))))), c1 = col(pos / L), c2 = col((pos + k - 1) / L), ci = c.subjects.indexOf(x);
       const lanes = x.branches.map(b => {
         const n = b.subjects.length + (ed ? 1 : 0);
         return `<div class="lane"><button class="ltag" ${ed ? `data-act="branch" data-c="${esc(c.id)}" data-sp="${esc(x.id)}" data-b="${esc(b.id)}" title="갈래 이름 바꾸기·삭제"` : `tabindex="-1"`}>${esc(b.label || "갈래")}</button>
