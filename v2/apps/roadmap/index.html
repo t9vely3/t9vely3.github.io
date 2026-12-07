@@ -1401,6 +1401,13 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 .lane .trow{margin-top:-6px!important}
 .lane .trow .sta.add{background:linear-gradient(var(--rail),var(--rail)) left 13.5px/calc(50% - 30px) 2px no-repeat,linear-gradient(var(--rail),var(--rail)) right 13.5px/calc(50% - 30px) 2px no-repeat!important}
 .lane .trow:not(:has(.sta)){background:linear-gradient(var(--rail),var(--rail)) 0 13.5px/100% 2px no-repeat;min-height:28px}
+
+/* 이미지 창: 화면 둘레에 바깥(누르면 닫힘) 여백을 남김 */
+.mask:has(.modal.viewer){padding:28px}
+.modal.wide.viewer{width:calc(100vw - 56px);height:calc(100vh - 56px)}
+@media (max-width:1366px){.mask:has(.modal.viewer){padding:4vh 4vw}.modal.wide.viewer{width:92vw;height:92vh}}
+@media (max-width:700px){.mask:has(.modal.viewer){padding:5vh 3vw}.modal.wide.viewer{width:94vw;height:90vh;border-radius:16px}}
+.mask{-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -1694,7 +1701,40 @@ function savePlan(p, now) {
 }
 
 /* ============================================================ 화면 */
+
+/* ───── 뒤로 가기: 사이트를 벗어나지 않고 직전 화면(창 닫기 → 이전 화면)으로 ─────
+   화면이 바뀔 때마다(학생·화면 종류·구성 편집) 기록하고, 창을 열 때도 한 칸 기록 */
+const HIST = { restoring: false };
+const histSnap = () => ({ rm: 1, v: S.view || "road", c: S.cur || null, e: S.mode === "edit" ? 1 : 0 });
+const sameSnap = (a, b) => a && b && a.v === b.v && a.c === b.c && a.e === b.e;
+function histSync() {
+  if (HIST.restoring || !S.main) return;
+  const now = histSnap(), st = history.state;
+  if (!st || !st.rm) { try { history.replaceState(now, ""); } catch (e) {} return; }
+  if (st.modal) { const open = document.getElementById("zoom") || ($("#layer") && $("#layer").querySelector(".mask")); if (!open) { try { history.replaceState(now, ""); } catch (e) {} } return; }
+  if (sameSnap(st, now)) return;
+  try { history.pushState(now, ""); } catch (e) {}
+}
+function histPush(modal) { const st = { ...histSnap(), modal: modal ? Date.now() : 0 }; try { if (HIST.replace && history.state && history.state.modal) history.replaceState(st, ""); else history.pushState(st, ""); } catch (e) {} HIST.replace = false; }
+addEventListener("popstate", e => {
+  const st = e.state;
+  const anyOpen = () => document.getElementById("zoom") || ($("#layer") && $("#layer").querySelector(".mask"));
+  const z = document.getElementById("zoom");
+  if (z) { z.close ? z.close() : z.remove(); if (st && st.modal && !anyOpen()) history.back(); return; }
+  const top = $("#layer") && $("#layer").lastElementChild;
+  if (top && top.classList.contains("mask")) { top.close ? top.close() : top.remove(); if (st && st.modal && !anyOpen()) history.back(); return; }
+  if (st && st.modal) { history.back(); return; }   /* 이미 닫힌 창의 기록은 건너뜀 */
+  if (!st || !st.rm) return;
+  HIST.restoring = true;
+  try {
+    S.view = st.v || "road";
+    if (st.c && S.plans.some(x => x.id === st.c)) S.cur = st.c; else if (!st.c) S.cur = null;
+    if (st.e) S.mode = "edit"; else if (S.mode === "edit") S.mode = "view";
+    render(); scrollTo(0, 0);
+  } finally { HIST.restoring = false; }
+});
 function render() {
+  histSync();
   renderTop();
   const p = curPlan();
   const app = $("#app");
@@ -2587,7 +2627,7 @@ function modal({ title, body, actions = [], wide }) {
   };
   document.addEventListener("keydown", onKey);
   document.addEventListener("keyup", onUp);
-  mask.addEventListener("mousedown", e => { if (e.target === mask) close(); });
+  mask.addEventListener("pointerdown", e => { if (e.target === mask) close(); });
   $("[data-x]", mask).onclick = close;
   const mf = $(".mf", mask);
   actions.forEach(a => {
@@ -2598,6 +2638,7 @@ function modal({ title, body, actions = [], wide }) {
   $("#layer").appendChild(mask);
   const first = $("input[type=text],textarea", mask); if (first) setTimeout(() => first.focus(), 30);
   mask.close = close;
+  histPush(true);
   return mask;
 }
 function confirmBox(msg, label, fn) {
@@ -2974,7 +3015,7 @@ async function openCourse(c) {
 function goSubject(dir) {
   if (!viewer || !viewer.s || !viewer.box.isConnected) return;
   const list = allSubjects(viewer.c), n = list[list.findIndex(x => x.id === viewer.s.id) + dir]; if (!n) return;
-  const c = viewer.c; viewer.box.close(); openSubject(c, n);
+  const c = viewer.c; viewer.box.close(); HIST.replace = true; openSubject(c, n);
 }
 document.addEventListener("keydown", e => {
   if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -3253,7 +3294,7 @@ document.addEventListener("click", e => {
   const close = () => { z.remove(); document.removeEventListener("keydown", key, true); };
   const key = ev => { if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); close(); } };
   z.addEventListener("click", ev => { if (ev.target.tagName === "IMG") z.classList.toggle("fit"); else close(); });
-  document.addEventListener("keydown", key, true); document.body.appendChild(z);
+  document.addEventListener("keydown", key, true); document.body.appendChild(z); z.close = close; histPush(true);
 });
 $("#file").addEventListener("change", e => uploadImgs([...e.target.files]));
 /* 이미지 창에 파일을 끌어다 놓거나(Ctrl+V 붙여넣기도) 바로 올리기 */
