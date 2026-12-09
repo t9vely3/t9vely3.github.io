@@ -1436,6 +1436,26 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 .vpane button.on em{background:rgba(255,255,255,.25);color:#fff}
 .vpane button:focus-visible{outline:3px solid var(--ac-soft,#f6c9d2);outline-offset:2px}
 .modal.pane-pf .mf .fb-cur,.modal.pane-cur .mf .fb-pf{display:none}
+
+/* 상담 시간표 과목 편집 */
+.sum .chip[draggable]{cursor:grab;user-select:none;touch-action:pan-y}
+.sum .chip[draggable]:active,.slot .slot-grip:active{cursor:grabbing}
+.sum .drag-hint{font-size:11.5px;color:var(--sub);font-weight:500;margin-left:10px;white-space:normal}
+.tt td[data-sched-key]{position:relative}
+.tt td.sched-drop{outline:2px solid var(--ac);outline-offset:-2px;background:var(--ac-bg)!important}
+.tt td.sched-full{outline:2px solid var(--danger);outline-offset:-2px}
+.tt td .slot .slot-tools{position:absolute;right:2px;top:2px;display:flex;gap:1px;z-index:3;opacity:0;transition:opacity .12s}
+.tt td:hover .slot-tools,.tt td:focus-within .slot-tools,.tt td .slot-tools:focus-within{opacity:1}
+.slot-tools button{width:19px;height:19px;border:1px solid var(--line);border-radius:5px;background:#fff;color:var(--sub);padding:0;font-size:12px;line-height:17px;font-weight:700;cursor:pointer}
+.slot-tools button:hover{color:var(--ac);border-color:var(--ac)}
+.slot-tools .slot-del:hover{color:var(--danger);border-color:var(--danger)}
+.slot-tools .slot-grip{cursor:grab;font-size:14px}
+.tt td .slot .slot-tools{right:3px;top:-5px}
+.tt td:not(.f):not(:hover):not(:focus-within) .slot-tools{visibility:hidden}
+.tt td .slot:not(.f) .slot-grip,.tt td .slot:not(.f) .slot-del[data-primary="1"]{display:none}
+.tt td .slot.f input{padding-top:11px!important}
+@media(hover:none){.tt td .slot .slot-tools{opacity:1;visibility:visible!important}.tt td .slot input{padding-top:12px!important}}
+@media print{.slot-tools,.drag-hint{display:none!important}}
 </style>
 </head>
 <body>
@@ -2342,7 +2362,38 @@ document.addEventListener("drop", e => {
 document.addEventListener("dragend", () => { drag = null; clearDropMarks(); document.querySelectorAll(".dragging").forEach(e => e.classList.remove("dragging")); });
 /* 인트라넷 견적서 주소 (t9vely3.github.io/v2/apps/quote.html) */
 const QUOTE_URL = "/v2/apps/quote.html?embed=roadmap";   /* 주소 맨 앞(/)부터 적어서 이 파일을 어느 폴더에 두어도 견적서를 찾음 */
-const Q = { ready: false, last: "", tried: false, timer: null };
+const Q = { ready: false, last: "", tried: false, timer: null, pending: [] };
+/* 같은 출처의 견적서에 기타 과목을 등록한 다음, 기존 연동 메시지를 보낸다.
+   견적서 원본의 MASTER / saveMaster / render / uid를 그대로 사용하며 기존 가격은 변경하지 않는다. */
+function prepareQuoteOther(groups) {
+  const frame = $("#qframe"), w = frame.contentWindow;
+  try {
+    if (typeof w.__roadmapPrepareOther !== "function") {
+      const script = frame.contentDocument.createElement("script");
+      script.textContent = `window.__roadmapPrepareOther = function(groups) {
+        if(typeof MASTER === 'undefined' || !MASTER || !Array.isArray(MASTER.departments) || typeof saveMaster !== 'function' || typeof uid !== 'function') throw new Error('견적서 과목표를 읽을 수 없습니다');
+        const norm = t => String(t||'').toLowerCase().replace(/[\\s()\\[\\]·.,_\\-]/g,'');
+        const all = () => MASTER.departments.flatMap(d=>(d.processes||[]).flatMap(p=>(p.courses||[]).map(c=>({c,d,p}))));
+        const idx = new Map();all().forEach(x=>{if(!idx.has(norm(x.c.subject)))idx.set(norm(x.c.subject),x);});
+        const added=[], pending=[];let d,p;
+        for(const g of groups){
+          let hit=(g.alts||[]).map(a=>idx.get(norm(a))).find(Boolean) || idx.get(norm(g.label));
+          if(!hit && String(g.label||'').trim()){
+            if(!d){d=MASTER.departments.find(x=>norm(x.name)===norm('기타'));if(!d){d={id:uid('d'),name:'기타',processes:[]};MASTER.departments.push(d);}d.processes=d.processes||[];p=d.processes.find(x=>norm(x.name)===norm('기본'))||d.processes[0];if(!p){p={id:uid(d.id+'p'),name:'기본',duration:'',courses:[]};d.processes.push(p);}p.courses=p.courses||[];}
+            const c={id:uid('c'),subject:g.label,desc:'로드맵 자동 등록 · 수강료 미설정 (금액 확인 후 수정)',fee:0,roadmapPendingFee:true};p.courses.push(c);hit={c,d,p};idx.set(norm(c.subject),hit);added.push(c.subject);
+          }
+          if(hit){if(!g.alts.includes(hit.c.subject))g.alts.unshift(hit.c.subject);if(hit.c.roadmapPendingFee && !Number(hit.c.fee))pending.push(hit.c.subject);}
+        }
+        if(added.length){saveMaster();if(typeof render==='function')render();}
+        return {added,pending,groups,courses:all().map(x=>({subject:x.c.subject,fee:x.c.fee||0,dept:x.d.name,roadmapPendingFee:!!x.c.roadmapPendingFee}))};
+      };`;
+      (frame.contentDocument.head || frame.contentDocument.documentElement).appendChild(script);script.remove();
+    }
+    if(typeof w.__roadmapPrepareOther!=="function") throw new Error("견적서 연동 초기화 실패");
+    const r=w.__roadmapPrepareOther(clone(groups));
+    S.qmaster=r.courses; Q.pending=r.pending; return r.groups;
+  } catch(e) { console.warn("기타 과목 등록",e); return groups; }
+}
 function qSync() {
   const p = S.pub ? null : curPlan(), dock = $("#qdock"), fr = $("#qframe");
   dock.classList.toggle("hide", !p || S.view !== "quote");
@@ -2357,17 +2408,19 @@ function qSync() {
   S.main.courses.forEach(c => allSubjects(c).forEach(s => { if (!ck[s.id]) return; quoteGroups(s).forEach(g => { const k = nrm(g.label); if (seen.has(k)) return; seen.add(k); groups.push(g); }); }));
   const msg = { aixRoadmap: "sync", planId: p.id, student: p.name, groups };
   const key = JSON.stringify(msg); if (key === Q.last) return; Q.last = key;
-  try { fr.contentWindow.postMessage(msg, location.origin); } catch (e) { console.error(e); }
+  try { msg.groups = prepareQuoteOther(groups); fr.contentWindow.postMessage(msg, location.origin); } catch (e) { console.error(e); }
 }
 window.addEventListener("message", e => {
-  if (e.origin !== location.origin || !e.data || !e.data.aixQuote) return;
+  if (e.origin !== location.origin || e.source !== $("#qframe")?.contentWindow || !e.data || !e.data.aixQuote) return;
   const d = e.data;
   if (d.aixQuote === "ready") { Q.ready = true; Q.last = ""; clearTimeout(Q.timer); try { $("#qframe").contentWindow.postMessage({ aixRoadmap: "master" }, location.origin); } catch (err) {} qSync(); }
-  else if (d.aixQuote === "master") { S.qmaster = d.courses || []; if (S.view !== "quote") render(); }
+  else if (d.aixQuote === "master") { S.qmaster = d.courses || []; Q.last = ""; if (S.view !== "quote") render(); else qSync(); }
   else if (d.aixQuote === "result") {
     const box = $("#qmiss"), miss = d.missing || [];
-    box.classList.toggle("hide", !miss.length);
-    box.innerHTML = miss.length ? `견적서 과목표에서 찾지 못한 과목 <b>${miss.length}개</b>: ${miss.map(esc).join(", ")}<br>‘구성 편집’에서 그 과목을 눌러 ‘견적서 과목’을 골라 주거나, 견적서에서 직접 담아 주세요.` : "";
+    const pending = Q.pending || [];
+    box.classList.toggle("hide", !miss.length && !pending.length);
+    box.innerHTML = (pending.length ? `기타에 등록된 수강료 미설정 과목 <b>${pending.length}개</b>: ${pending.map(esc).join(", ")}<br>현재 금액은 0원(미설정)입니다. 견적 확정 전 과목표에서 수정해 주세요.<br>` : "") + (miss.length ? `견적서 과목표에서 찾지 못한 과목 <b>${miss.length}개</b>: ${miss.map(esc).join(", ")}<br>‘구성 편집’에서 그 과목을 눌러 ‘견적서 과목’을 골라 주거나, 견적서에서 직접 담아 주세요.` : "");
+    if (S.view !== "quote" && !document.activeElement?.matches("input,textarea,select")) render();
   }
 });
 /* 화면 폭이 바뀔 때만 다시 그림. 휴대폰·태블릿에서 키보드가 올라오면 높이만 바뀌므로 다시 그리지 않음(그러면 입력칸이 사라져 키보드가 내려감) */
@@ -2440,14 +2493,15 @@ function sumHTML(p) {
   const ck = checkedOf(p);
   const rows = S.main.courses.map(c => {
     const on = allSubjects(c).filter(s => ck[s.id]);
-    return on.length ? `<div class="rowc" style="--ac:rgb(${courseRGB(c).join(",")})"><b>${esc(c.name)}</b><div class="chips">${on.map(s => `<span class="chip">${esc(subjLabel(s))}</span>`).join("")}</div></div>` : "";
+    return on.length ? `<div class="rowc" style="--ac:rgb(${courseRGB(c).join(",")})"><b>${esc(c.name)}</b><div class="chips">${on.map(s => `<span class="chip"${S.pub ? "" : ` draggable="true" data-sched-subject="${esc(subjLabel(s))}" title="시간표로 끌어서 배치"`}>${esc(subjLabel(s))}</span>`).join("")}</div></div>` : "";
   }).join("");
   let qline = "";
   if (!S.pub) {
     const items = quoteItems(p);
-    qline = `<div class="grow"></div>${S.qmaster && items.miss.length ? `<span class="qalert" title="과정안내서(견적서) 과목 목록에 같은 이름이 없어 금액이 자동으로 들어가지 않은 과목입니다"><i aria-hidden="true">!</i><span class="qt">견적서에 없는 과목</span>${[...new Set(items.miss)].map(x => `<b>${esc(x)}</b>`).join("")}</span>` : ""}<button class="btn sm" data-act="qview">과정안내 보기</button>`;
+    const pending = items.found.filter(x=>x.roadmapPendingFee && !Number(x.fee));
+    qline = `<div class="grow"></div>${S.qmaster && items.miss.length ? `<span class="qalert" title="과정안내서(견적서) 과목 목록에 같은 이름이 없어 금액이 자동으로 들어가지 않은 과목입니다"><i aria-hidden="true">!</i><span class="qt">견적서에 없는 과목</span>${[...new Set(items.miss)].map(x => `<b>${esc(x)}</b>`).join("")}</span>` : ""}${pending.length ? `<span class="qalert" title="기타에 자동 등록되었으나 수강료가 미설정된 과목"><i>!</i><span class="qt">기타 · 수강료 미설정</span>${pending.map(x=>`<b>${esc(x.subject)}</b>`).join("")}</span>` : ""}<button class="btn sm" data-act="qview">과정안내 보기</button>`;
   }
-  return `<section class="panel sum"><div class="ph"><h2>${esc(p.name)} 님이 수강할 과목</h2>${qline}</div>${rows ? `<div class="rows">${rows}</div>` : `<div class="empty">${S.pub ? "담당 멘토가 수강 과목을 정리하는 중입니다." : "아직 체크한 과목이 없습니다. 위 로드맵 옆 스위치를 ‘편집’으로 켠 뒤 과목을 골라 주세요."}</div>`}</section>`;
+  return `<section class="panel sum"><div class="ph"><h2>${esc(p.name)} 님이 수강할 과목</h2>${!S.pub && rows ? `<span class="drag-hint noprint">과목을 시간표로 끌어 놓으세요</span>` : ""}${qline}</div>${rows ? `<div class="rows">${rows}</div>` : `<div class="empty">${S.pub ? "담당 멘토가 수강 과목을 정리하는 중입니다." : "아직 체크한 과목이 없습니다. 위 로드맵 옆 스위치를 ‘편집’으로 켠 뒤 과목을 골라 주세요."}</div>`}</section>`;
 }
 function startYM(p) {
   const now = new Date(), m = Number(p?.startMonth) || (now.getMonth() + 1);
@@ -2585,13 +2639,68 @@ function acadHTML(p, n) {
   };
   return (ed ? `<p class="acad-n noprint">학사일정은 평일반·주말반을 따로 적습니다. 학생 화면에는 그 학생 시간표의 달에 맞는 것만, 평일 칸에 수업이 있으면 평일반, 주말 칸에 있으면 주말반이 보입니다.</p>` : "") + kinds.map(sec).join("");
 }
-/* 한 칸에 과목 2개까지: 두 번째 과목은 "줄id|달|2" 칸에 저장 */
+/* 한 칸 최대 2과목: 기존 저장 키 및 관리파일 배정 형식 유지 */
+function hasExtra(p,k) { return !!(String(p?.cells?.[k+"|2"] || "").trim() || p?.extraSlots?.[k]); }
 function cellTD(r, i, labels, p, cells) {
   const k = r.id + "|" + i, v1 = cells[k] || "", v2 = cells[k + "|2"] || "", can = p && !S.pub;
-  const slot = (v, sfx, n) => `<div class="slot${String(v).trim() ? " f" : ""}"${String(v).trim() ? ` style="--sc:${subjColor(String(v).trim())}"` : ""}><input autocomplete="off" data-cell="${esc(k + sfx)}" data-tl="${esc(r.label)}" value="${esc(v)}" ${can ? "" : "disabled"} aria-label="${esc(r.label)} ${labels[i]} ${n}번째 과목"${n === 2 ? ' placeholder="과목 2"' : ""}>${riHTML(String(v).trim(), r.label, p, i, sfx)}</div>`;
-  const two = String(v2).trim() || (can && S.two && S.two[k]);
-  return `<td class="${String(v1).trim() || String(v2).trim() ? "f" : ""}${two ? " two" : ""}">${slot(v1, "", 1)}${two ? slot(v2, "|2", 2) : ""}</td>`;
+  const two = String(v2).trim() || (can && hasExtra(p,k));
+  const slot = (v, sfx, n) => {
+    const key=k+sfx, filled=!!String(v).trim();
+    return `<div class="slot${filled ? " f" : ""}"${filled ? ` style="--sc:${subjColor(String(v).trim())}"` : ""}>
+      <input autocomplete="off" data-cell="${esc(key)}" data-tl="${esc(r.label)}" value="${esc(v)}" ${can ? "" : "disabled"} aria-label="${esc(r.label)} ${labels[i]} ${n}번째 과목"${n === 2 ? ' placeholder="과목 2"' : ""}>
+      ${riHTML(String(v).trim(), r.label, p, i, sfx)}${can ? `<div class="slot-tools noprint">${n===1 && !two ? `<button type="button" data-act="addTwo" data-k="${esc(k)}" title="과목 추가 (Shift+Enter)" aria-label="과목 추가">+</button>` : ""}<button type="button" class="slot-grip" draggable="true" data-sched-move="${esc(key)}" title="다른 시간으로 이동" aria-label="과목 이동">⠿</button><button type="button" class="slot-del" data-act="delSchedSlot" data-k="${esc(key)}" data-primary="${n===1 && !two ? 1 : 0}" title="이 과목 삭제" aria-label="이 과목 삭제">×</button></div>` : ""}</div>`;
+  };
+  return `<td${can ? ` data-sched-key="${esc(k)}"` : ""} class="${String(v1).trim() || String(v2).trim() ? "f" : ""}${two ? " two" : ""}">${slot(v1, "", 1)}${two ? slot(v2, "|2", 2) : ""}</td>`;
 }
+function addScheduleSlot(p,k) {
+  if (!p || S.pub) return;
+  p.extraSlots = p.extraSlots || {}; p.extraSlots[k] = true;
+  savePlan(p,true); sugHide(); render();
+  requestAnimationFrame(()=>document.querySelector(`input[data-cell="${CSS.escape(k+"|2")}"]`)?.focus());
+}
+function removeScheduleSlot(p,key) {
+  if (!p || S.pub) return;
+  const [rid,i,second]=key.split("|"), k=rid+"|"+i;
+  p.cells=p.cells||{}; p.rooms=p.rooms||{}; p.extraSlots=p.extraSlots||{};
+  if (!second && hasExtra(p,k)) {
+    if (p.cells[k+"|2"]) p.cells[k]=p.cells[k+"|2"]; else delete p.cells[k];
+    if (p.rooms[k+"|2"]) p.rooms[k]=p.rooms[k+"|2"]; else delete p.rooms[k];
+    delete p.cells[k+"|2"]; delete p.rooms[k+"|2"]; delete p.extraSlots[k];
+  } else { delete p.cells[key]; delete p.rooms[key]; if(second) delete p.extraSlots[k]; }
+}
+let scheduleDrag = null;
+function clearScheduleDrop(){document.querySelectorAll('.sched-drop,.sched-full').forEach(el=>el.classList.remove('sched-drop','sched-full'));}
+function scheduleDropKey(p,td,src){
+  const base=td.dataset.schedKey, cells=p.cells||{};
+  if(src && src.split('|').slice(0,2).join('|')===base) return null;
+  if(!String(cells[base]||'').trim()) return base;
+  if(!String(cells[base+'|2']||'').trim()) return base+'|2';
+  return null;
+}
+document.addEventListener('dragstart',e=>{
+  const p=curPlan(), chip=e.target.closest?.('[data-sched-subject]'), grip=e.target.closest?.('[data-sched-move]');
+  if(!p||S.pub||(!chip&&!grip)) return;
+  const src=grip?.dataset.schedMove||'', value=src?String(p.cells?.[src]||'').trim():chip.dataset.schedSubject;
+  if(!value){e.preventDefault();return;}
+  scheduleDrag={plan:p.id,src,value};
+  e.dataTransfer.setData('text/plain',value);e.dataTransfer.effectAllowed=src?'move':'copy';
+});
+document.addEventListener('dragover',e=>{
+  if(!scheduleDrag) return; const td=e.target.closest?.('td[data-sched-key]'),p=curPlan();clearScheduleDrop();
+  if(!td||!p||p.id!==scheduleDrag.plan||S.pub) return;
+  e.preventDefault();const k=scheduleDropKey(p,td,scheduleDrag.src);
+  e.dataTransfer.dropEffect=k?(scheduleDrag.src?'move':'copy'):'none';td.classList.add(k?'sched-drop':'sched-full');
+});
+document.addEventListener('drop',e=>{
+  if(!scheduleDrag)return;const d=scheduleDrag,td=e.target.closest?.('td[data-sched-key]'),p=curPlan();scheduleDrag=null;clearScheduleDrop();
+  if(!td||!p||p.id!==d.plan||S.pub)return;e.preventDefault();
+  const key=scheduleDropKey(p,td,d.src);if(!key){toast('같은 칸이거나 이미 과목 2개가 있습니다.');return;}
+  const base=td.dataset.schedKey; p.cells=p.cells||{};p.rooms=p.rooms||{};p.extraSlots=p.extraSlots||{};
+  if(d.src) removeScheduleSlot(p,d.src);
+  p.cells[key]=d.value; delete p.rooms[key];if(key!==base)p.extraSlots[base]=true;
+  savePlan(p,true);sugHide();render();toast(d.src?'시간표 과목을 이동했어요':'시간표에 과목을 추가했어요');
+});
+document.addEventListener('dragend',()=>{scheduleDrag=null;clearScheduleDrop();});
 function schedHTML(p) {
   const sc = S.main.sched, ed = S.mode === "edit", labels = monthLabels(p), cells = (p && p.cells) || {};
   const start = Number(p?.startMonth) || (new Date().getMonth() + 1);
@@ -2798,7 +2907,7 @@ function quoteItems(p) {
   const idx = {}; S.qmaster.forEach(x => { const k = nrm(x.subject); if (!idx[k]) idx[k] = x; });
   const ck = checkedOf(p), seen = new Set();
   S.main.courses.forEach(c => allSubjects(c).forEach(s => { if (!ck[s.id]) return; quoteGroups(s).forEach(g => {
-    let hit = null; for (const a of g.alts) { hit = idx[nrm(a)]; if (hit) break; }
+    let hit = null; for (const a of [...g.alts,g.label]) { hit = idx[nrm(a)]; if (hit) break; }
     if (!hit) { out.miss.push(g.label); return; }
     if (seen.has(hit.subject)) return; seen.add(hit.subject); out.found.push(hit); out.total += Number(hit.fee) || 0;
   }); }));
@@ -3461,7 +3570,8 @@ document.addEventListener("click", async e => {
   else if (a === "logout") { flushAll(); setTimeout(() => firebase.auth().signOut().finally(() => location.reload()), 300); }
   else if (a === "showLogin") showLogin();
   else if (a === "courseAll") { const c3 = findCourse(t.dataset.c); if (c3) toggleCourseAll(c3); return; }
-  else if (a === "addTwo") { S.two = S.two || {}; S.two[t.dataset.k] = true; render(); setTimeout(() => document.querySelector(`[data-cell="${CSS.escape(t.dataset.k + "|2")}"]`)?.focus(), 30); return; }
+  else if (a === "addTwo") { addScheduleSlot(curPlan(),t.dataset.k); return; }
+  else if (a === "delSchedSlot") { const p=curPlan(); if(!p)return; removeScheduleSlot(p,t.dataset.k); savePlan(p,true); sugHide(); render(); return; }
   else if (a === "goHome") { S.cur = null; S.view = "road"; S.mode = "view"; S.onlySel = false; S.vOpen = {}; try { dropQuote(); } catch (e) {} renderTop(); render(); scrollTo({ top: 0, behavior: "smooth" }); toast("처음 화면으로 돌아왔습니다"); return; }
   else if (a === "clearChecks") confirmBox("체크한 과목을 모두 풀까요?", "전체 해제", () => { const p = curPlan(); p.checked = {}; savePlan(p, true); render(); });
   else if (a === "subj" && c) {
@@ -3589,15 +3699,14 @@ function addSecond(t) {
   const [rid, ci, two] = t.dataset.cell.split("|"); if (two) return false;
   const k = rid + "|" + ci, ex = cellAt(rid, ci, true);
   if (ex) { ex.focus(); return true; }
-  if (!t.value.trim()) return false;
   t.dispatchEvent(new Event("change", { bubbles: true }));
-  S.two = S.two || {}; S.two[k] = true; render();
-  setTimeout(() => cellAt(rid, ci, true)?.focus(), 30); return true;
+  addScheduleSlot(curPlan(),k); return true;
 }
 function pageKey(key, t, e) {
   if (!t || !t.matches || !t.matches("input,textarea") || t.closest(".mask")) return;
   if (["checkbox", "radio", "file", "button"].includes(t.type)) return;
   const cell = !!(t.dataset && t.dataset.cell);
+  if (cell && key === "Enter" && e.shiftKey) { sugHide(); return addSecond(t) || true; }
   if (cell && sugOpen(t)) {
     if (key === "ArrowDown") { SUG.k = (SUG.k + 1) % SUG.items.length; sugDraw(); return true; }
     if (key === "ArrowUp") { SUG.k = (SUG.k - 1 + SUG.items.length) % SUG.items.length; sugDraw(); return true; }
@@ -3700,7 +3809,7 @@ function showLogin(msg) {
   $("#l-local", d).onclick = () => { d.remove(); Store.cloud = false; S.user = null; loadAll(); };
 }
 function dropQuote() {
-  Q.tried = true; Q.ready = false; clearTimeout(Q.timer);
+  Q.tried = false; Q.ready = false; Q.last = ""; Q.pending = []; clearTimeout(Q.timer);
   const fr = $("#qframe"); if (fr && fr.src && fr.src !== "about:blank") fr.src = "about:blank";
   $("#qdock")?.classList.add("hide");
 }
