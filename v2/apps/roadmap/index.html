@@ -1059,8 +1059,12 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 .mc-t i{display:inline-block;width:3px;height:3px;border-radius:50%;background:#c3c6cd;vertical-align:middle;margin:0 6px}
 .mc-room{grid-row:1/3;grid-column:2;font-size:12px;font-weight:700;color:var(--ac);background:var(--ac-bg);border-radius:999px;padding:4px 10px;white-space:nowrap}
 .mycl-empty{padding:26px 14px;text-align:center;color:var(--sub);font-size:13.5px;border:1px dashed var(--line);border-radius:12px;margin-bottom:12px}
-.ttgl{margin:0 0 12px}
-.tscroll.pubhide{display:none}
+.student-tt-hint{display:none;margin:0 0 8px;color:var(--sub);font-size:12px}
+.student-tt-summary{margin:12px 0 16px}
+.student-tt-summary>summary{cursor:pointer;color:var(--sub);font-size:13px;font-weight:600;padding:8px 0}
+.student-tt-summary[open]>summary{margin-bottom:8px}
+.student-tt input:disabled{opacity:1;-webkit-text-fill-color:currentColor}
+@media screen and (max-width:640px){.student-tt-hint{display:block}.student-tt .tt td{min-width:105px}.student-tt{overscroll-behavior-x:contain}}
 @media screen and (min-width:1101px){.mycl{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media screen and (min-width:641px) and (max-width:1100px){.mycl{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gate .g-ic{width:52px;height:52px;margin:0 auto 14px;border-radius:16px;background:var(--ac-bg);display:grid;place-items:center}
@@ -1074,7 +1078,7 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
   .gate{margin:28px auto 0;padding:28px 20px}
   .mycl>.mc{padding:12px 14px 6px}
 }
-@media print{.mycl,.ttgl,.mycl-empty{display:none!important}.tscroll.pubhide{display:block!important}.shero{display:grid}.sh-stats b{font-size:18px}}
+@media print{.mycl,.student-tt-summary,.mycl-empty{display:none!important}.shero{display:grid}.sh-stats b{font-size:18px}}
 /* ── 학사일정 카드형(휴대폰) ── */
 .acl{display:none;list-style:none;margin:0;padding:0}
 .acl li{display:grid;grid-template-columns:52px 1fr 14px 1fr;align-items:center;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
@@ -2722,12 +2726,13 @@ function schedHTML(p) {
         ${p && Store.cloud && !S.pub ? `<button class="btn noprint" data-act="sendMgmt">${p.studentId ? "관리파일에 다시 보내기" : "수강생 관리파일로 보내기"}</button>` : ""}
         ${ed ? `<span class="noprint" style="font-size:13px;color:var(--sub)">개월 수 <button class="btn sm" data-act="months" data-d="-1">−</button> <b>${labels.length}</b> <button class="btn sm" data-act="months" data-d="1">+</button></span>` : ""}
       </div>
-      <div class="sbody">${S.pub ? `${myClassesHTML(p)}<button class="btn sm ttgl noprint${S.showTable ? " on" : ""}" data-act="ttToggle">${S.showTable ? "전체 시간표 접기" : "전체 시간표 보기"}</button>` : ""}<div class="tscroll${S.pub && !S.showTable ? " pubhide" : ""}"><table class="tt">
+      <div class="sbody">${S.pub ? `<p class="student-tt-hint noprint">좌우로 밀어 전체 월별 시간표를 확인하세요.</p>` : ""}<div class="tscroll${S.pub ? " student-tt" : ""}"${S.pub ? ' tabindex="0" role="region" aria-label="월별 전체 시간표"' : ""}><table class="tt">
         <thead><tr><th colspan="2">시간</th>${labels.map(l => `<th>${l}</th>`).join("")}</tr></thead>
         <tbody>${body}</tbody>
       </table></div>
       <datalist id="subs" hidden>${sugg.map((x, i) => `<option value="${esc(x)}"${i < mine.length ? ' data-my="1"' : ""}>`).join("")}</datalist>
       <div class="snote">${ed ? `<input data-f="schedNote" value="${esc(sc.note || "")}" placeholder="시간표 아래 안내 문구">` : esc(sc.note || "")}</div>
+      ${S.pub ? (myClasses(p).length ? `<details class="student-tt-summary noprint"><summary>월별 수업 목록 보기</summary>${myClassesHTML(p)}</details>` : myClassesHTML(p)) : ""}
       ${acadHTML(p, S.pub && myClasses(p).length ? Math.max(...myClasses(p).map(c => c.i)) + 1 : labels.length)}
       ${p && !S.pub ? `<textarea class="memo" id="memo" placeholder="상담 메모 (희망 진로, 가능한 시간대 등)">${esc(p.memo || "")}</textarea>` : ""}
       </div></section>`;
@@ -3546,7 +3551,6 @@ document.addEventListener("click", async e => {
   }
   if (a === "vtoggle") { S.vOpen = S.vOpen || {}; S.vOpen[t.dataset.c] = t.dataset.open !== "1"; render(); return; }
   if (S.pub && a === "go") { const el = { sum: ".sum", board: ".pg1 .panel:not(.sum)", sched: ".sched", acad: ".acad" }[t.dataset.go]; const x = el && document.querySelector(el); if (x) { const y = x.getBoundingClientRect().top + scrollY - (($(".top")?.offsetHeight || 56) + ($(".snav")?.offsetHeight || 0) + 10); scrollTo({ top: y, behavior: "smooth" }); } return; }
-  if (S.pub && a === "ttToggle") { S.showTable = !S.showTable; render(); return; }
   if (S.pub && !["subj", "print"].includes(a)) return;
   if (S.pub && a === "subj") { const c2 = findCourse(t.dataset.c), s2 = c2 && locate(c2, t.dataset.s)?.s; if (s2) openSubject(c2, s2); return; }
   if (a === "shareLink") { shareLink(curPlan()); return; }
