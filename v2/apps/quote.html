@@ -142,6 +142,7 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
 .q-table col.c-drag { width: 2%; }
 .q-table col.c-no { width: 3.5%; }
 .q-table col.c-sub { width: 16.5%; }
+.q-table col.c-hours { width: 8.5%; }
 .q-table col.c-fee { width: 15%; }
 .q-table th, .q-table td { vertical-align: top; word-break: keep-all; overflow-wrap: anywhere; }
 .q-row { cursor: default; transition: background 0.1s; }
@@ -157,6 +158,7 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
 .q-row td.sub .nm { display: inline-block; white-space: nowrap; }
 .q-row td.sub .nm.wrapped { white-space: normal; }
 .q-row td.desc { color: #4A4843; font-size: 12px; padding-right: 12px; font-weight: 400; line-height: 1.45; }
+.q-row td.hours { text-align: right; font-variant-numeric: tabular-nums; padding-right: 10px; color: #4A4843; font-weight: 500; font-size: 12px; white-space: nowrap; }
 .q-row td.fee { text-align: right; font-variant-numeric: tabular-nums; width: 120px; padding-right: 2px; color: #0F0F0F; font-weight: 600; font-size: 13.5px; }
 .q-row td.fee.free { color: #9C6F00; font-size: 11px; letter-spacing: 0.2px; font-weight: 700; white-space: nowrap; }
 .q-row td.fee .was { color: #9C2626; font-size: 11px; font-weight: 500; text-decoration: line-through; text-decoration-thickness: 1px; margin-right: 6px; letter-spacing: 0; }
@@ -303,7 +305,24 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
 .list-add:hover { background: #FAF8F4; color: #1C1B19; }
 
 .col-courses { padding: 12px 14px; }
-.master-row { display: grid; grid-template-columns: 1.2fr 2fr 0.9fr auto; gap: 8px; margin-bottom: 6px; align-items: center; }
+.student-row { display: flex; gap: 8px; align-items: stretch; }
+.student-row input[type="text"] { flex: 1; min-width: 0; }
+.minor-check { display: inline-flex; align-items: center; gap: 6px; padding: 0 11px; border: 0.5px solid #D8D3C8; background: #FAF8F4; font-size: 12px; font-weight: 600; color: #4A4843; cursor: pointer; white-space: nowrap; user-select: none; margin: 0 !important; letter-spacing: 0 !important; transition: all 0.15s; }
+.minor-check input { width: auto !important; margin: 0; accent-color: #0F0F0F; cursor: pointer; }
+.minor-check:has(input:checked) { background: #1C1B19; border-color: #1C1B19; color: #FAF8F4; }
+.minor-tag { display: inline-block; margin-left: 6px; padding: 2px 6px; border: 0.5px solid #B8860B; border-radius: 3px; font-size: 10px; font-weight: 600; color: #9C6F00; background: #FFF8E1; vertical-align: middle; }
+.course-item .chours { font-size: 11px; color: #8C8A82; margin-right: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.minor-rate-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 10px 14px; background: #FAF8F4; border: 0.5px solid #ECE8DE; font-size: 12px; color: #4A4843; }
+.minor-rate-bar .rate-ctrl { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: #0F0F0F; }
+.minor-rate-bar input { width: 96px; padding: 5px 8px; font-size: 12px; border: 0.5px solid #D8D3C8; background: #FFFFFF; font-family: inherit; text-align: right; font-variant-numeric: tabular-nums; outline: none; }
+.minor-rate-bar input:focus { border-color: #1C1B19; }
+.list-item.drop-target { background: #FFF8E1 !important; color: #0F0F0F !important; outline: 1.5px dashed #B8860B; outline-offset: -2px; }
+.list-item.drop-target input { color: #0F0F0F !important; }
+.master-row { display: grid; grid-template-columns: 20px 1.15fr 1.65fr 0.65fr 0.9fr auto; gap: 8px; margin-bottom: 6px; align-items: center; }
+.master-row .mdrag { color: #C4BFB4; font-size: 12px; cursor: grab; text-align: center; user-select: none; letter-spacing: -1px; }
+.master-row .mdrag:hover { color: #0F0F0F; }
+.master-row.dragging { opacity: 0.4; }
+.master-row.drag-over { border-top: 2px solid #0F0F0F; padding-top: 4px; }
 .master-row input { padding: 7px 9px; font-size: 12px; border: 0.5px solid #D8D3C8; background: #FAF8F4; outline: none; font-family: inherit; }
 .master-row input:focus { border-color: #1C1B19; }
 .master-row .del-row { background: none; border: none; color: #9C9890; cursor: pointer; font-size: 16px; padding: 4px 8px; }
@@ -415,9 +434,11 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
   .quotation .q-row td.no { font-size: 9px !important; }
   .quotation .q-table col.c-no { width: 3.5%; }
   .quotation .q-table col.c-sub { width: 16.5%; }
+  .quotation .q-table col.c-hours { width: 8.5%; }
   .quotation .q-table col.c-fee { width: 14%; }
   .quotation .q-row td.sub { font-size: 10.5px !important; }
   .quotation .q-row td.desc { font-size: 9px !important; }
+  .quotation .q-row td.hours { font-size: 9.5px !important; padding-right: 6px !important; }
   .quotation .q-row td.fee { font-size: 10.5px !important; }
   .quotation .q-row td.fee.free { font-size: 8.5px !important; }
   .quotation .q-row td.fee .was { font-size: 8.5px !important; margin-right: 4px !important; }
@@ -494,7 +515,13 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
 
     <div class="field">
       <label>학생명</label>
-      <input type="text" id="student" placeholder="홍길동">
+      <div class="student-row">
+        <input type="text" id="student" placeholder="홍길동">
+        <label class="minor-check" title="체크 시 과목 시수 × 미성년자 시간당 단가로 수강료가 계산됩니다">
+          <input type="checkbox" id="isMinor">
+          <span>미성년자</span>
+        </label>
+      </div>
     </div>
     <div class="field">
       <label>연락처</label>
@@ -582,9 +609,13 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
     </div>
     <div class="modal-body">
       <div id="tabCourses">
-        <p style="font-size:12px; color:#4A4843; margin-bottom:14px; line-height:1.6;">
-          학과 → 과정 → 과목 3단계로 관리합니다. 항목을 클릭하면 이름·기간을 수정할 수 있고, 변경사항은 자동 저장됩니다.
+        <p style="font-size:12px; color:#4A4843; margin-bottom:10px; line-height:1.6;">
+          학과 → 과정 → 과목 3단계로 관리합니다. 항목을 클릭하면 이름·기간·시수·가격을 수정할 수 있고, 과목의 <b>⋮⋮</b> 핸들을 드래그해 순서를 바꾸거나 왼쪽 학과·과정으로 옮길 수 있습니다. 변경사항은 자동 저장됩니다.
         </p>
+        <div class="minor-rate-bar">
+          <span>미성년자 체크 시 시수가 입력된 과목은 <b>시수 × 시간당 단가</b>로 자동 계산됩니다.</span>
+          <label class="rate-ctrl">미성년자 시간당 단가 <input type="number" id="masterMinorRate" min="0" step="50" value="9750"> 원</label>
+        </div>
         <div class="master-grid">
           <div class="col-deps">
             <div class="col-header">학과</div>
@@ -832,6 +863,7 @@ let state = {
   percent: 0,
   direct: 0,
   docType: 'normal',
+  isMinor: false,
   months: 0,
   ddajua: '',
   acp: '',
@@ -873,9 +905,11 @@ function migrate(data) {
         c.subject = c.subject == null ? '' : String(c.subject);
         c.desc = c.desc == null ? '' : String(c.desc);
         c.fee = Number(c.fee) || 0;
+        c.hours = Math.max(0, Number(c.hours) || 0);
       });
     });
   });
+  data.minorHourlyRate = (Number(data.minorHourlyRate) > 0) ? Number(data.minorHourlyRate) : 9750;
   if (!data.addons || typeof data.addons !== 'object') data.addons = {};
   if (!Array.isArray(data.addons.ddajua)) data.addons.ddajua = [];
   if (!Array.isArray(data.addons.acp)) data.addons.acp = [];
@@ -1253,7 +1287,9 @@ function renderCourseList() {
   proc.courses.forEach(c => {
     const item = document.createElement('div');
     item.className = 'course-item';
-    item.innerHTML = `<div class="plus">+</div><span class="cname">${esc(c.subject)}</span><span class="cfee">${fmt(c.fee)}</span>`;
+    const hrs = Number(c.hours) || 0;
+    const hrsHtml = hrs > 0 ? `<span class="chours">${hrs}시간</span>` : '';
+    item.innerHTML = `<div class="plus">+</div><span class="cname">${esc(c.subject)}</span>${hrsHtml}<span class="cfee">${fmt(getCourseFee(c))}</span>`;
     item.onclick = () => addCourse(c.id);
     el.appendChild(item);
   });
@@ -1361,6 +1397,20 @@ function renderPromoPanel() {
 const KTP_MONTHS = 6;
 const KTP_MONTHLY = 600000;
 const KTP_MAX = KTP_MONTHS * KTP_MONTHLY;
+const DEFAULT_MINOR_HOURLY_RATE = 9750;
+
+function getMinorHourlyRate() {
+  return (MASTER && Number(MASTER.minorHourlyRate) > 0) ? Number(MASTER.minorHourlyRate) : DEFAULT_MINOR_HOURLY_RATE;
+}
+
+function getCourseFee(course) {
+  const baseFee = Number(course && course.fee) || 0;
+  const hours = Number(course && course.hours) || 0;
+  if (state.isMinor && hours > 0) {
+    return Math.round(hours * getMinorHourlyRate());
+  }
+  return baseFee;
+}
 
 function calc() {
   const items = state.selected;
@@ -1369,13 +1419,14 @@ function calc() {
   const ddFee = ddObj ? (Number(ddObj.fee) || 0) : 0;
 
   // 할인은 정규 과목에만 적용한다. 따즈아는 과목 목록에 함께 보이지만 할인 대상이 아니다.
-  const courseSubtotal = items.reduce((s, i) => s + Number(i.course.fee), 0);
+  const courseSubtotal = items.reduce((s, i) => s + getCourseFee(i.course), 0);
+  const totalHours = items.reduce((s, i) => s + (Number(i.course && i.course.hours) || 0), 0);
   const subtotal = courseSubtotal + ddFee;
 
   let freeAmount = 0;
   let percentAmount = 0;
   if (state.discountMode === 'free') {
-    freeAmount = items.filter(i => i.free).reduce((s, i) => s + Number(i.course.fee), 0);
+    freeAmount = items.filter(i => i.free).reduce((s, i) => s + getCourseFee(i.course), 0);
   } else {
     const pct = Math.min(100, Math.max(0, Number(state.percent) || 0));
     percentAmount = Math.round(courseSubtotal * pct / 100);
@@ -1404,7 +1455,7 @@ function calc() {
     firstMonth = monthly + (payable - monthly * months);
   }
 
-  return { items, courseSubtotal, subtotal, ddFee, freeAmount, percentAmount, direct, directRequested,
+  return { items, courseSubtotal, totalHours, subtotal, ddFee, freeAmount, percentAmount, direct, directRequested,
            directCapped, courseTotal, addonTotal, finalTotal, isKtp, support, supportCapped, payable,
            months, monthly, firstMonth, ddObj, acpObj };
 }
@@ -1429,26 +1480,29 @@ function renderPreview() {
   let rowsHtml = '';
   const totalRows = r.items.length + (r.ddObj ? 1 : 0);
   if (totalRows === 0) {
-    rowsHtml = `<tr><td colspan="5" style="padding:40px 0; text-align:center; color:#A8A49C; font-size:12px; border-bottom:0.5px solid #E8E3D6;">왼쪽에서 과목을 선택해 주세요</td></tr>`;
+    rowsHtml = `<tr><td colspan="6" style="padding:40px 0; text-align:center; color:#A8A49C; font-size:12px; border-bottom:0.5px solid #E8E3D6;">왼쪽에서 과목을 선택해 주세요</td></tr>`;
   } else {
     r.items.forEach((it, i) => {
       const num = String(i+1).padStart(2,'0');
       const isFree = state.discountMode === 'free' && it.free;
+      const effFee = getCourseFee(it.course);
+      const hrs = Number(it.course && it.course.hours) || 0;
+      const hoursCell = `<td class="hours">${hrs > 0 ? `${hrs}시간` : '—'}</td>`;
       // 무료 지원 과목은 원래 수강료에 취소선을 긋고 그 옆에 표기한다
       const feeCell = isFree
-        ? `<td class="fee free">${Number(it.course.fee) > 0 ? `<span class="was">${fmt(it.course.fee)}</span>` : ''}무료지원</td>`
-        : `<td class="fee">${fmt(it.course.fee)}</td>`;
+        ? `<td class="fee free">${effFee > 0 ? `<span class="was">${fmt(effFee)}</span>` : ''}무료지원</td>`
+        : `<td class="fee">${fmt(effFee)}</td>`;
       const lastClass = (i === r.items.length-1 && !r.ddObj) ? 'last' : '';
       const clickable = state.discountMode === 'free' ? 'clickable' : '';
       const freeClass = isFree ? 'is-free' : '';
-      rowsHtml += `<tr class="q-row ${clickable} ${freeClass} ${lastClass}" data-sid="${it.selId}" data-idx="${i}" draggable="true"><td class="drag">⋮⋮</td><td class="no">${num}</td><td class="sub"><span class="nm">${esc(it.course.subject)}</span><span class="x-btn" data-remove="${it.selId}">×</span></td><td class="desc">${esc(it.course.desc)}</td>${feeCell}</tr>`;
+      rowsHtml += `<tr class="q-row ${clickable} ${freeClass} ${lastClass}" data-sid="${it.selId}" data-idx="${i}" draggable="true"><td class="drag">⋮⋮</td><td class="no">${num}</td><td class="sub"><span class="nm">${esc(it.course.subject)}</span><span class="x-btn" data-remove="${it.selId}">×</span></td><td class="desc">${esc(it.course.desc)}</td>${hoursCell}${feeCell}</tr>`;
     });
     // 따즈아는 과목처럼 표에 넣되 할인 대상에서는 빠진다
     if (r.ddObj) {
       const num = String(r.items.length + 1).padStart(2,'0');
       const dd = splitAddonLabel(r.ddObj.label);
       const ddDesc = dd.detail || '자격증 응시 및 강의 이용 지원';
-      rowsHtml += `<tr class="q-row fixed last" data-fixed="1" draggable="false"><td class="drag"></td><td class="no">${num}</td><td class="sub"><span class="nm">${esc(dd.name)}</span><span class="x-btn" data-remove-ddajua="1">×</span></td><td class="desc">${esc(ddDesc)}</td><td class="fee">${fmt(r.ddFee)}</td></tr>`;
+      rowsHtml += `<tr class="q-row fixed last" data-fixed="1" draggable="false"><td class="drag"></td><td class="no">${num}</td><td class="sub"><span class="nm">${esc(dd.name)}</span><span class="x-btn" data-remove-ddajua="1">×</span></td><td class="desc">${esc(ddDesc)}</td><td class="hours"></td><td class="fee">${fmt(r.ddFee)}</td></tr>`;
     }
   }
 
@@ -1561,14 +1615,14 @@ function renderPreview() {
       </div>
     </div>
     <div class="q-info${r.isKtp ? ' ktp' : ''}">
-      <div class="q-info-item"><div class="label">수강생</div><div class="value">${esc(meta.student) || '—'}</div></div>
+      <div class="q-info-item"><div class="label">수강생</div><div class="value">${esc(meta.student) || '—'}${state.isMinor ? '<span class="minor-tag">미성년자 기준</span>' : ''}</div></div>
       <div class="q-info-item"><div class="label">프로그램</div><div class="value">${esc(programDisplay)}</div></div>
-      <div class="q-info-item"><div class="label">과목 수</div><div class="value">${totalRows}</div></div>
+      <div class="q-info-item"><div class="label">과목 수</div><div class="value">${totalRows}${r.totalHours > 0 ? ` <span style="font-size:12px; font-weight:500; color:#6B6862;">(${r.totalHours}시간)</span>` : ''}</div></div>
     </div>
     <div class="q-section"><span>수강 과목</span></div>
     <table class="q-table">
-      <colgroup><col class="c-drag"><col class="c-no"><col class="c-sub"><col><col class="c-fee"></colgroup>
-      <thead><tr><th class="hdrag"></th><th>번호</th><th>과목명</th><th>세부 내용</th><th class="right">수강료</th></tr></thead>
+      <colgroup><col class="c-drag"><col class="c-no"><col class="c-sub"><col><col class="c-hours"><col class="c-fee"></colgroup>
+      <thead><tr><th class="hdrag"></th><th>번호</th><th>과목명</th><th>세부 내용</th><th class="right">시수</th><th class="right">수강료</th></tr></thead>
       <tbody id="qBody">${rowsHtml}</tbody>
     </table>
     ${bottomBlockHtml}
@@ -1731,6 +1785,11 @@ document.getElementById('acpSelect').onchange = e => { state.acp = e.target.valu
   document.getElementById(id).oninput = renderPreview;
   document.getElementById(id).onchange = renderPreview;
 });
+document.getElementById('isMinor').onchange = e => {
+  state.isMinor = !!e.target.checked;
+  renderCourseList();
+  renderPreview();
+};
 ['mentor','counselor'].forEach(role => {
   const sel = document.getElementById(role + 'Select');
   const cust = document.getElementById(role + 'Custom');
@@ -1924,7 +1983,39 @@ function getMasterProc() {
   return d?.processes.find(p => p.id === state.masterEditProc);
 }
 
+let masterDragCourseId = null;
+
+function moveMasterCourse(courseId, targetDeptId, targetProcId) {
+  const srcProc = getMasterProc();
+  if (!srcProc) return;
+  const idx = srcProc.courses.findIndex(x => x.id === courseId);
+  if (idx < 0) return;
+  const targetDept = MASTER.departments.find(x => x.id === targetDeptId);
+  if (!targetDept) return;
+  let targetProc = targetProcId ? targetDept.processes.find(x => x.id === targetProcId) : targetDept.processes[0];
+  if (!targetProc) {
+    targetProc = { id: uid(targetDept.id + 'p'), name: '기본', duration: '', courses: [] };
+    targetDept.processes.push(targetProc);
+  }
+  if (targetProc.id === srcProc.id) return;
+  const [moved] = srcProc.courses.splice(idx, 1);
+  targetProc.courses.push(moved);
+  saveMaster();
+  renderMasterModal();
+  toast(`"${moved.subject}" → ${targetDept.name} / ${targetProc.name}(으)로 이동됨`);
+}
+
 function renderMasterModal() {
+  const rateInp = document.getElementById('masterMinorRate');
+  if (rateInp) {
+    rateInp.value = getMinorHourlyRate();
+    rateInp.onchange = (e) => {
+      const v = Math.max(0, Number(e.target.value) || 0);
+      MASTER.minorHourlyRate = v > 0 ? v : DEFAULT_MINOR_HOURLY_RATE;
+      e.target.value = MASTER.minorHourlyRate;
+      saveMaster();
+    };
+  }
   // ----- DEPTS COLUMN -----
   const depsEl = document.getElementById('masterDeps');
   depsEl.innerHTML = '';
@@ -1937,6 +2028,21 @@ function renderMasterModal() {
       state.masterEditDept = d.id;
       state.masterEditProc = d.processes[0]?.id || null;
       renderMasterModal();
+    };
+    el.ondragover = (e) => {
+      if (!masterDragCourseId) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      el.classList.add('drop-target');
+    };
+    el.ondragleave = () => el.classList.remove('drop-target');
+    el.ondrop = (e) => {
+      e.preventDefault();
+      el.classList.remove('drop-target');
+      if (!masterDragCourseId) return;
+      const cid = masterDragCourseId;
+      masterDragCourseId = null;
+      moveMasterCourse(cid, d.id, null);
     };
     el.querySelector('input').onchange = (e) => { d.name = e.target.value; saveMaster(); };
     el.querySelector('input').onclick = (e) => e.stopPropagation();
@@ -1988,6 +2094,21 @@ function renderMasterModal() {
         state.masterEditProc = p.id;
         renderMasterModal();
       };
+      el.ondragover = (e) => {
+        if (!masterDragCourseId || p.id === state.masterEditProc) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        el.classList.add('drop-target');
+      };
+      el.ondragleave = () => el.classList.remove('drop-target');
+      el.ondrop = (e) => {
+        e.preventDefault();
+        el.classList.remove('drop-target');
+        if (!masterDragCourseId) return;
+        const cid = masterDragCourseId;
+        masterDragCourseId = null;
+        moveMasterCourse(cid, dept.id, p.id);
+      };
       const inputs = el.querySelectorAll('input');
       inputs[0].onchange = (e) => { p.name = e.target.value; saveMaster(); };
       inputs[1].onchange = (e) => { p.duration = e.target.value; saveMaster(); };
@@ -2030,31 +2151,73 @@ function renderMasterModal() {
   header.style.fontSize = '10px';
   header.style.color = '#9C9890';
   header.style.letterSpacing = '0.5px';
-  header.innerHTML = `<div>과목명</div><div>설명</div><div>가격(원)</div><div></div>`;
+  header.innerHTML = `<div></div><div>과목명</div><div>설명</div><div>시수(시간)</div><div>가격(원)</div><div></div>`;
   coursesEl.appendChild(header);
 
   proc.courses.forEach(c => {
     const row = document.createElement('div');
     row.className = 'master-row';
+    row.draggable = false;
     row.innerHTML = `
+      <span class="mdrag" title="드래그하여 순서 변경 또는 학과·과정으로 이동">⋮⋮</span>
       <input type="text" value="${esc(c.subject)}" placeholder="과목명 (입력하면 자동 채움)">
       <input type="text" value="${esc(c.desc)}" placeholder="설명">
-      <input type="number" value="${c.fee||0}" placeholder="가격">
+      <input type="number" min="0" value="${c.hours||0}" placeholder="시수">
+      <input type="number" min="0" value="${c.fee||0}" placeholder="가격">
       <button class="del-row" title="삭제">×</button>
     `;
+    const dragHandle = row.querySelector('.mdrag');
+    dragHandle.onmousedown = () => { row.draggable = true; };
+    row.onmouseup = () => { row.draggable = false; };
+    row.ondragstart = (e) => {
+      if (!row.draggable) { e.preventDefault(); return; }
+      masterDragCourseId = c.id;
+      row.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', c.id); } catch(err) {}
+    };
+    row.ondragend = () => {
+      row.draggable = false;
+      masterDragCourseId = null;
+      row.classList.remove('dragging');
+      document.querySelectorAll('#masterCourses .master-row.drag-over').forEach(r => r.classList.remove('drag-over'));
+      document.querySelectorAll('.list-item.drop-target').forEach(x => x.classList.remove('drop-target'));
+    };
+    row.ondragover = (e) => {
+      if (!masterDragCourseId || masterDragCourseId === c.id) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      document.querySelectorAll('#masterCourses .master-row.drag-over').forEach(r => r.classList.remove('drag-over'));
+      row.classList.add('drag-over');
+    };
+    row.ondrop = (e) => {
+      e.preventDefault();
+      row.classList.remove('drag-over');
+      if (!masterDragCourseId || masterDragCourseId === c.id) return;
+      const srcIdx = proc.courses.findIndex(x => x.id === masterDragCourseId);
+      const tgtIdx = proc.courses.findIndex(x => x.id === c.id);
+      if (srcIdx < 0 || tgtIdx < 0) return;
+      const [moved] = proc.courses.splice(srcIdx, 1);
+      proc.courses.splice(tgtIdx, 0, moved);
+      masterDragCourseId = null;
+      saveMaster();
+      renderMasterModal();
+    };
     const inputs = row.querySelectorAll('input');
-    // Subject: autofill desc + fee when matching existing course
+    // Subject: autofill desc + hours + fee when matching existing course
     inputs[0].onchange = e => {
       c.subject = e.target.value.trim();
       const match = findExistingCourse(c.subject, c.id);
-      if (match && (!c.desc || !c.fee)) {
-        if (!c.desc) { c.desc = match.desc; inputs[1].value = match.desc; }
-        if (!c.fee) { c.fee = match.fee; inputs[2].value = match.fee; }
+      if (match && (!c.desc || !c.hours || !c.fee)) {
+        if (!c.desc && match.desc) { c.desc = match.desc; inputs[1].value = match.desc; }
+        if (!c.hours && match.hours) { c.hours = match.hours; inputs[2].value = match.hours; }
+        if (!c.fee && match.fee) { c.fee = match.fee; inputs[3].value = match.fee; }
       }
       saveMaster();
     };
     inputs[1].onchange = e => { c.desc = e.target.value; saveMaster(); };
-    inputs[2].onchange = e => { c.fee = Number(e.target.value)||0; saveMaster(); };
+    inputs[2].onchange = e => { c.hours = Math.max(0, Number(e.target.value)||0); saveMaster(); };
+    inputs[3].onchange = e => { c.fee = Math.max(0, Number(e.target.value)||0); saveMaster(); };
     // Enter to commit and move to next input / ESC to blur
     inputs.forEach((inp, idx) => {
       inp.onkeydown = (ev) => {
@@ -2081,7 +2244,7 @@ function renderMasterModal() {
   addRow.style.marginTop = '8px';
   addRow.textContent = '+ 과목 추가';
   addRow.onclick = () => {
-    proc.courses.push({id: uid('c'), subject: '새 과목', desc: '', fee: 0});
+    proc.courses.push({id: uid('c'), subject: '새 과목', desc: '', hours: 0, fee: 0});
     saveMaster(); renderMasterModal();
   };
   coursesEl.appendChild(addRow);
@@ -2228,6 +2391,7 @@ function buildQuoteSnapshot(asNew) {
     addonTotal: r.addonTotal + r.ddFee,
     finalTotal: r.finalTotal,
     docType: state.docType,
+    isMinor: !!state.isMinor,
     support: r.support,
     payable: r.payable,
     months: r.months,
@@ -2242,6 +2406,7 @@ function buildQuoteSnapshot(asNew) {
       })),
       discountMode: state.discountMode,
       docType: state.docType,
+      isMinor: !!state.isMinor,
       percent: state.percent,
       direct: state.direct,
       months: state.months,
@@ -2452,12 +2617,14 @@ function restoreQuote(h) {
   state.direct = snap.direct || 0;
   state.months = snap.months || 0;
   state.docType = snap.docType === 'ktp' ? 'ktp' : 'normal';
+  state.isMinor = !!(snap.isMinor || h.isMinor);
   state.ddajua = snap.ddajua || '';
   state.acp = snap.acp || '';
   state.promotions = snap.promotions || [];
   state.editingQuoteId = h.id;
   // input fields
   document.getElementById('student').value = h.student || '';
+  document.getElementById('isMinor').checked = state.isMinor;
   document.getElementById('contact').value = h.contact || '';
   document.getElementById('issued').value = h.issued || '';
   document.getElementById('program').value = snap.programInput || '';
@@ -2501,10 +2668,12 @@ function resetAllSilent() {
   state.selected = [];
   state.percent = 0; state.direct = 0; state.months = 0;
   state.docType = 'normal';
+  state.isMinor = false;
   state.ddajua = ''; state.acp = '';
   state.discountMode = 'free';
   state.promotions = [];
   document.getElementById('student').value = '';
+  document.getElementById('isMinor').checked = false;
   document.getElementById('contact').value = '';
   document.getElementById('program').value = '';
   document.getElementById('percentInput').value = 0;
