@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>AIX 홍대</title>
 <link rel="stylesheet" href="./shared/theme.css">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -80,6 +81,167 @@ html, body { height: 100%; }
   .hello h2 { font-size: 30px; }
 }
 </style>
+<!-- 공통 메뉴와 계정은 분리해 공간을 전환해도 왼쪽 아래에 유지한다. -->
+<style id="aix-navigation">
+#appView {
+  --font: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  font-family: var(--font);
+  letter-spacing: -.018em;
+}
+#rail a { font-size: 12px; font-weight: 500; letter-spacing: -.02em; }
+#rail a.on { font-weight: 650; }
+#appView .stage iframe { border-radius: 16px; }
+@media (min-width:721px) {
+  #appView {
+    display:grid; grid-template-columns:84px minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) auto; padding:8px; gap:0 10px;
+  }
+  #appView > .main { display:contents; }
+  #appView .stage { grid-area:1 / 2 / 3 / 3; min-width:0; }
+  #rail {
+    grid-area:1 / 1; min-height:0; padding:12px 7px 6px; gap:3px;
+    border-bottom:0; border-radius:18px 18px 0 0; scrollbar-width:thin;
+  }
+  #rail a { flex-shrink:0; padding:8px 0; border-radius:12px; }
+  #rail a.sub { padding:6px 0; }
+  #rail .logo { margin-bottom:8px; }
+  #appView .top {
+    grid-area:2 / 1; min-width:0; max-height:52vh; overflow:auto;
+    flex-flow:column nowrap; gap:6px; justify-content:flex-start;
+    border:1px solid var(--line); border-radius:0 0 18px 18px;
+    padding:8px 7px; background:var(--card); scrollbar-width:thin;
+  }
+  #appView .top .row { width:100%; flex-flow:column nowrap; gap:5px; }
+  #spaceTabs { flex-direction:column; width:100%; padding:3px; gap:2px; border:0; border-radius:10px; background:var(--chip); }
+  #spaceTabs button { font-size:12px; font-weight:600; padding:6px 2px; border-radius:8px; }
+  #appView .top .btn {
+    width:100%; height:32px; gap:4px; border:0; padding:0; justify-content:center;
+    color:var(--sub); font-size:12px; font-weight:550; border-radius:8px;
+  }
+  #appView .top .btn:hover { color:var(--text); background:var(--chip); }
+  #appView .who { gap:4px; flex-direction:column; width:100%; padding-top:7px; border-top:1px solid var(--line); }
+  #meName { max-width:64px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:12px; font-weight:600!important; }
+  #meMail { display:none; }
+  #appView .who:is(:hover,:focus-within) #meMail {
+    display:block; position:fixed; bottom:40px; left:90px; z-index:100;
+    max-width:min(400px,65vw); overflow-wrap:anywhere; background:var(--card); color:var(--text);
+    border:1px solid var(--line); border-radius:10px; padding:10px 14px; box-shadow:var(--shadow);
+  }
+  #meAvatar { width:30px; height:30px; border-radius:50%; font-size:13px; }
+  #roBand { font-size:11px; padding:4px; text-align:center; word-break:keep-all; }
+}
+@media (min-width:721px) and (max-height:775px) {
+  #rail { gap:2px; padding-top:6px; }
+  #rail a { padding:5px 0; gap:1px; }
+  #rail .logo { margin-bottom:2px; }
+  #appView .top { gap:2px; padding:5px; }
+  #appView .top .row { gap:2px; }
+  #appView .who { flex-direction:row; justify-content:center; padding-top:4px; }
+  #meAvatar { display:none; }
+}
+@media (max-width:720px) {
+  #appView { padding:6px; gap:6px; height:100dvh; min-height:0; }
+  #appView .main { min-height:0; gap:6px; }
+  #appView .stage { min-height:0; }
+  #appView .top { padding:0; gap:4px; }
+  #appView .top .row { gap:4px; }
+  #appView .top .btn, #spaceTabs button { height:32px; padding:0 7px; font-size:12px; }
+  #meMail, #meAvatar { display:none; }
+  #meName { font-size:12px; }
+  #rail { padding:4px; }
+  #rail a { padding:6px 0; }
+}
+</style>
+<!-- 수강생 화면에서만 사용하는 스타일. 버튼과 탭의 기존 이벤트는 그대로 둔다. -->
+<template id="studentsLayout">
+<style id="aix-students-layout">
+@media screen {
+  body:has(> #v5rail), body:has(> #v5rail) :not(svg,svg *,i,code,pre,kbd,samp,[class*="mono"]) {
+    font-family:Pretendard,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif!important;
+  }
+  body:has(> #v5rail) {
+    display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-rows:52px minmax(0,1fr);
+    letter-spacing:-.018em; -webkit-font-smoothing:antialiased;
+  }
+  body > #sidebar { grid-area:2 / 1; min-width:0; min-height:0; }
+  body > main.main { grid-area:2 / 2; min-height:0; }
+  body > #v5rail {
+    grid-column:1 / -1; grid-row:1; width:100%; min-width:0; box-sizing:border-box;
+    flex-flow:row nowrap; align-items:center; gap:5px; padding:6px 16px;
+    background:var(--bg-surface); border-bottom:1px solid var(--border);
+    overflow-x:auto; overflow-y:hidden; scrollbar-width:thin;
+  }
+  #v5rail .v5-mark { margin:0 12px 0 0; width:32px; height:32px; flex:none; background:transparent; }
+  #v5rail .v5-mark svg { width:29px; height:29px; }
+  #v5rail .v5-rspace { flex:1 0 8px; }
+  #v5rail button:is(.main-tab-btn,.v5-rbtn) {
+    flex:0 0 auto; flex-direction:row; gap:7px; height:36px!important; width:auto!important;
+    padding:0 15px!important; color:var(--text-secondary)!important;
+    border-radius:9px; font-size:14px!important; font-weight:550!important; letter-spacing:-.02em;
+    white-space:nowrap; justify-content:center;
+  }
+  #v5rail button[aria-hidden="true"], #v5rail button[data-tab="tab-assign"],
+  #v5rail button.v5-rbtn[title="밝게/어둡게"] { display:none!important; }
+  #v5rail button:is(.main-tab-btn,.v5-rbtn) .icon { width:17px!important; height:17px!important; }
+  #v5rail button:is(.main-tab-btn,.v5-rbtn):hover { background:var(--bg-hover)!important; color:var(--text-primary)!important; }
+  #v5rail button.main-tab-btn.active { background:var(--brand-soft)!important; color:var(--brand-text)!important; font-weight:650!important; }
+  #v5rail .main-tab-btn.active::before { display:none; }
+  #v5rail .v5-rbadge { position:static; font-size:11px; line-height:18px; font-weight:600; }
+  #v5rail button:focus-visible { outline:2px solid var(--brand); outline-offset:1px; }
+  #v5rail [hidden] { display:none!important; }
+  #sidebar .v5list-head h2 { font-size:17px; font-weight:650; }
+  #sidebar .student-name { font-size:14px!important; font-weight:600!important; }
+  #sidebar .student-meta, #tab-home .v5r .sb, #tab-home .v5h-k .d { font-size:12.5px!important; font-weight:400; color:var(--text-secondary); }
+  #sidebar .v5seg-b, #sidebar .v5list-head button, #sidebar .v5cnt, #sidebar .filter-open-btn { font-weight:550!important; }
+  #sidebar .v5seg-b b { font-weight:650; font-size:16px; }
+  #v5title { font-size:20px; font-weight:650; letter-spacing:-.03em; }
+  #v5sub { font-size:13px; font-weight:500; }
+  body > main.main .top-header { height:56px!important; padding:0 22px!important; }
+  body > main.main .stats-bar { padding:0 22px 10px!important; }
+  body > main.main .content { padding:4px 22px 28px!important; }
+  body > main.main :is(.btn,.sp-cell,.sp-k,.sp-n,.month-frac,.month-card-title,.month-frac button,.form-label,.v6c,.v5go,.v9copy,.v5ck,.v5tag) { font-weight:550!important; }
+  body > main.main .stats-bar :is(.sp-n,.month-frac,.month-card-title,.month-card-clickable-num,.month-card-unassigned-link) { font-weight:600!important; }
+  #tab-home, #v6wrap { max-width:none; }
+  #tab-home .v5h-k .n { font-size:30px; font-weight:650; letter-spacing:-.03em; }
+  #tab-home .v5h-k .l, #tab-home .v5r .nm { font-size:14px; font-weight:600; }
+  #tab-home .v5p-h h3 { font-size:15px; font-weight:650; }
+  #tab-home .v5h-k { padding:14px 16px; }
+  #tab-home .v5h-k .l { margin-top:6px; }
+  #tab-home .v5h-strip { margin-bottom:16px; }
+  #tab-home :is(.v5mf,.v5mf b,.v5mf-manage,.v5mf-l,.v5p-h .c,.v5mb,.v5gc,.v5h-top b) { font-weight:550; }
+  #tab-home .v5mf { height:32px; font-size:13px; }
+  #v6wrap #name { font-size:23px!important; letter-spacing:-.025em!important; font-weight:650!important; }
+  #v6wrap :is(.card-title,.collapsible-title,.v6tabs button) { font-weight:600!important; }
+  #ttSection .tt-ttl { font-weight:600; }
+  #ttSection { margin-top:8px; padding:9px 12px 0; }
+}
+@media screen and (max-width:980px) {
+  body > #v5rail { padding-inline:8px; gap:3px; }
+  #v5rail button:is(.main-tab-btn,.v5-rbtn) { padding:0 10px!important; font-size:13px!important; }
+  #v5rail .v5-mark { display:none; }
+  body > main.main .top-header { flex-wrap:wrap; height:auto!important; padding:9px 14px!important; gap:8px; }
+  body > main.main .action-buttons { flex-wrap:wrap; max-width:100%; }
+  body > main.main .month-stats { flex-wrap:wrap; flex-shrink:1; }
+  body > main.main .stats-bar { padding:0 14px 8px!important; }
+  body > main.main .content { padding:4px 14px 22px!important; }
+}
+@media screen and (max-width:720px) {
+  body:has(> #v5rail) { grid-template-columns:minmax(0,1fr); grid-template-rows:48px minmax(0,1fr); }
+  body > main.main, body > #sidebar { grid-area:2 / 1; }
+  body > #sidebar:not(.collapsed) { width:min(300px,89vw)!important; box-shadow:var(--shadow-md); }
+  #v5rail .v5-rspace + button.v5-rbtn { order:-1; position:sticky; left:0; background:var(--bg-surface)!important; z-index:2; }
+  #v5rail button:is(.main-tab-btn,.v5-rbtn) .icon { display:none!important; }
+  #v5rail button:is(.main-tab-btn,.v5-rbtn) { padding:0 8px!important; }
+  #tab-home .v5h-strip { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #tab-home .v5h-k { padding:10px; }
+  #tab-home .v5h-k .n { font-size:24px; }
+  #tab-home .v5h-k .d, #ttSection .tt-hint { display:none; }
+  #ttSection { padding:6px 8px 0; }
+  #ttSection .tt-acts2 { flex-wrap:nowrap; overflow-x:auto; margin:0; max-width:100%; }
+  #ttSection .tt-acts2 button { flex:none; }
+}
+</style>
+</template>
 </head>
 <body>
 
@@ -114,7 +276,7 @@ html, body { height: 100%; }
       </div>
       <div class="row">
         <button class="btn" type="button" id="themeBtn"></button>
-        <div class="who"><div class="avatar" id="meAvatar"></div><div><div id="meName" style="font-weight:700"></div><div class="muted" id="meMail" style="font-size:12px"></div></div></div>
+        <div class="who" tabindex="0" aria-label="현재 계정" aria-describedby="meMail"><div class="avatar" id="meAvatar"></div><div><div id="meName" style="font-weight:700"></div><div class="muted" id="meMail" style="font-size:12px"></div></div></div>
         <button class="btn sm" type="button" id="logoutBtn">로그아웃</button>
       </div>
     </div>
@@ -348,6 +510,30 @@ html, body { height: 100%; }
     e.preventDefault(); open(a.dataset.id);
   });
 
+  // 원래 탭과 이벤트를 재사용한다. 화면을 다시 열 때 설정을 중복 설치하지 않는다.
+  function layoutStudents(frame) {
+    var doc = frame.contentDocument;
+    if (!doc || !doc.head || doc.getElementById("aix-students-layout")) return;
+    doc.head.appendChild(doc.importNode($("#studentsLayout").content, true));
+    var sidebar = doc.getElementById("sidebar");
+    if (!sidebar) return;
+    var phone = frame.contentWindow.matchMedia("(max-width:720px)");
+    var wasClosed = sidebar.classList.contains("collapsed");
+    function fit() {
+      if (phone.matches) wasClosed = sidebar.classList.contains("collapsed");
+      sidebar.classList.toggle("collapsed", phone.matches || wasClosed);
+    }
+    fit();
+    phone.addEventListener("change", fit);
+    doc.addEventListener("click", function (e) {
+      if (!phone.matches || !e.target.closest || e.target.closest("input, select, textarea")) return;
+      if (e.target.closest("#v5rail .main-tab-btn, #v5rail .v5-rbtn[title^='배정'], .v5list-head button") ||
+          (e.target.closest(".student-item") && !doc.body.classList.contains("v9-sel"))) {
+        sidebar.classList.add("collapsed");
+      }
+    });
+  }
+
   function open(id) {
     S.view = id;
     history.replaceState(null, "", "#" + id);
@@ -363,6 +549,7 @@ html, body { height: 100%; }
       var f = document.createElement("iframe");
       f.title = base.n;
       if (base.skin) window.AIXSkin.attach(f, app, AIX.theme, AIX.me, AIX.READ_ONLY);
+      if (app === "students") f.addEventListener("load", function () { layoutStudents(f); });
       f.addEventListener("load", function () { sendView(f); });
       f.src = "apps/" + app + ".html?v=" + VER;   /* 새로 올린 화면이 바로 보이도록 (예전 화면이 남아 보이는 것 방지) */
       $("#stage").appendChild(f); S.frames[key] = f;
