@@ -1960,7 +1960,8 @@ body.layout-editing .panel-card .panel-ctrl select { pointer-events: auto; }
      휴학        → leave (보라)
      종강·환불   → off   (회색)
    ===================================================================== */
-:root, html[data-theme="dark"] {
+/* 공통 테마가 다크 전용 선택자를 제외해도 상태 변수는 유지한다. */
+:root {
   --st-ok: var(--success);   --st-ok-bg: var(--success-bg);   --st-ok-bd: var(--success-border);
   --st-wait: var(--warning); --st-wait-bg: var(--warning-bg); --st-wait-bd: var(--warning-border);
   --st-alert: var(--danger); --st-alert-bg: var(--danger-bg); --st-alert-bd: var(--danger-border);
@@ -2267,6 +2268,55 @@ body:not(.auth-checked) > #v5rail { visibility:hidden; }
 .student-item:hover .stu-chk, .student-item .stu-chk:checked { opacity:1; }
 .student-name { font-size:14px !important; font-weight:800 !important; }
 .student-meta { font-size:12px !important; }
+
+/* 목록의 여러 상태는 각각 표시한다. 행에는 우선순위가 가장 높은 상태색만 쓴다. */
+#studentList {
+  /* 같은 상태가 두 테마 모두에서 흰 글자와 충분한 대비를 갖도록 한다. */
+  --list-ok: color(srgb 0.0784 0.4510 0.3098);
+  --list-wait: color(srgb 0.6392 0.2902 0.0353);
+  --list-alert: color(srgb 0.7137 0.1961 0.2824);
+  --list-leave: color(srgb 0.4392 0.2588 0.6392);
+  --list-off: color(srgb 0.3255 0.3843 0.4627);
+}
+#studentList .mini-badge.confirmed,
+#studentList .student-item:has(.mini-badge.confirmed) { --list-tone:var(--list-ok); }
+#studentList .mini-badge:is(.unconf,.cod),
+#studentList .student-item:has(.mini-badge:is(.unconf,.cod)) { --list-tone:var(--list-wait); }
+#studentList .mini-badge:is(.care,.unassign),
+#studentList .student-item:has(.mini-badge:is(.care,.unassign)) { --list-tone:var(--list-alert); }
+#studentList .mini-badge.leave,
+#studentList .student-item:has(.mini-badge.leave) { --list-tone:var(--list-leave); }
+#studentList .mini-badge:is(.done,.refund),
+#studentList .student-item:has(.mini-badge:is(.done,.refund)) { --list-tone:var(--list-off); }
+#studentList .student-item:has(.mini-badge) {
+  border-left:3px solid var(--list-tone)!important;
+  background:color-mix(in srgb, var(--list-tone) 10%, var(--bg-surface))!important;
+  opacity:1;
+}
+#studentList .student-item:has(.mini-badge):hover {
+  background:color-mix(in srgb, var(--list-tone) 16%, var(--bg-surface))!important;
+}
+#studentList .student-item.active {
+  outline:2px solid var(--brand-text);
+  outline-offset:-2px;
+}
+#studentList .student-item:has(.mini-badge).active {
+  background:color-mix(in srgb, var(--list-tone) 14%, var(--bg-surface))!important;
+}
+#studentList .mini-badge {
+  background:var(--list-tone, var(--list-off))!important;
+  color:white!important;
+  border:0!important;
+  border-radius:6px;
+  height:20px!important;
+  padding:0 7px!important;
+  font-size:11.5px!important;
+  font-weight:600!important;
+  filter:none;
+}
+#studentList .mini-badge .dot { display:none; }
+#studentList .student-badges { gap:4px; }
+#studentList .student-meta .course-missing { color:var(--text-secondary); font-weight:600; }
 
 /* ---------- 머리말 ---------- */
 .top-header { height:64px !important; padding:0 28px !important; background:var(--bg-app) !important; border-bottom:0 !important; }
@@ -4693,7 +4743,9 @@ function renderStudentList(list) {
 
   const currentId = document.getElementById('studentId').value;
   ul.innerHTML = sorted.map(s => {
-    const isUnassigned = !s.assignedClasses || s.assignedClasses.length === 0;
+    const course = String(s.course || '').trim();
+    const courseText = !course || ['-', '–', '—', '선택', '과정 선택', '미선택', '미지정', '과정 미선택', '과정선택안됨'].includes(course)
+      ? '<span class="course-missing">과정선택안됨</span>' : escapeHTML(course);
 
     // 상태 클래스 결정 (우선순위: 환불 > 종강 > 휴학 > 특별관리 > 일반)
     let stateClass = 'state-default';
@@ -4703,8 +4755,13 @@ function renderStudentList(list) {
     else if (s.requiresCare) stateClass = 'state-care';
 
     const badges = [];
-    // 완납은 정상 상태이므로 배지 생략 — 확인이 필요한 것만 표시
+    // 미확정 수는 기존 필터와 동일하게 이번 달까지 센다. 미래 수업도 모두 확정되어야 확정 표시.
     const dueN = v4DueUnconfirmed(s);
+    const assigned = (s.assignedClasses || []).filter(a => a && String(a.subject || '').trim());
+    if (!dueN && !s.isRefunded && !s.isCompleted && !s.isOnLeave &&
+        assigned.length && assigned.every(a => a.confirmed === true)) {
+      badges.push('<span class="mini-badge confirmed" title="배정된 모든 과목 확정">확정</span>');
+    }
     if (dueN) { badges.push(`<span class="mini-badge unconf"><span class="dot"></span>미확정 ${dueN}</span>`); stateClass += ' has-wait'; }
     if (v4IsCod(s)) badges.push('<span class="mini-badge cod"><span class="dot"></span>COD</span>');
     if (v4IsNoClass(s)) badges.push('<span class="mini-badge unassign"><span class="dot"></span>배정 없음</span>');
@@ -4722,7 +4779,7 @@ function renderStudentList(list) {
           <span class="student-name">${escapeHTML(s.name || '(이름 없음)')}</span>
           ${s.appNum ? `<span class="student-appnum">${escapeHTML(s.appNum)}</span>` : ''}
         </div>
-        <div class="student-meta">${escapeHTML(s.course || '-')} · ${escapeHTML(s.mentor || '미지정')}</div>
+        <div class="student-meta">${courseText} · ${escapeHTML(s.mentor || '미지정')}</div>
         ${badges.length ? `<div class="student-badges">${badges.join('')}</div>` : ''}
       </div>
     </li>`;
