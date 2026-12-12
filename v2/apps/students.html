@@ -10505,6 +10505,31 @@ body.v9-sel .sidebar-actions { justify-content:space-between !important; }
 .tt-msg .ok{color:#2f6b52;font-weight:600}
 .tt-msg .bad{color:#b4463c;font-weight:600}
 
+/* 붙여넣은 명단으로 개강안내 미리보기 */
+#ttRoster{padding:0;border:1px solid var(--border);border-radius:16px;width:min(880px,96vw);max-width:96vw;height:min(920px,94dvh);max-height:94dvh;margin:auto;background:var(--bg-surface);color:var(--text-primary);font:inherit;font-size:14px}
+#ttRoster[open]{display:flex;flex-direction:column}
+#ttRoster::backdrop{background:rgba(12,19,29,.48)}
+#ttRoster .tr-heading,#ttRoster .tr-person,#ttRoster .tr-class,#ttRoster .tr-tools,#ttRoster .tr-source{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#ttRoster .tr-heading{padding:18px 22px 10px;font-size:20px;justify-content:space-between}
+#ttRoster .tr-controls{padding:4px 22px 12px;max-height:44%;overflow:auto;flex-shrink:0}
+#ttRoster textarea,#ttRoster input,#ttRoster select{border-radius:8px;border:1px solid var(--border-strong);background:var(--bg-surface);color:inherit;font:inherit;padding:8px 10px;box-sizing:border-box;min-width:0;max-width:100%}
+#ttRoster textarea{display:block;width:100%;margin-top:7px;line-height:1.55;resize:vertical}
+#ttRoster .tr-tools{margin:10px 0}
+#ttRoster .tr-tools input{flex:1;min-width:150px}
+#ttRoster .tr-list{padding:16px 22px;overflow:auto;flex:1;min-height:0;background:var(--bg-soft);overscroll-behavior:contain}
+#ttRoster section{margin-bottom:14px;border-radius:12px;background:var(--bg-surface);border:1px solid var(--border)}
+#ttRoster .tr-person{padding:12px 16px;position:sticky;top:-16px;background:var(--bg-surface);z-index:1;border-radius:12px 12px 0 0}
+#ttRoster .tr-person strong{font-size:17px}
+#ttRoster .tr-person button,#ttRoster .tr-class button{margin-left:auto}
+#ttRoster .tr-part{border-top:1px solid var(--border);padding:12px 16px 16px}
+#ttRoster .tr-source,#ttRoster .tr-foot,#ttRoster .tr-class span,#ttRoster .tr-person span{font-size:12.5px;color:var(--text-secondary)}
+#ttRoster .tr-source{margin:6px 0}
+#ttRoster .tr-source select{padding:4px 8px}
+#ttRoster .tr-warn{color:var(--warning,#af5e08);font-weight:700}
+#ttRoster .tr-foot{padding:12px 22px}
+#ttRosterBtn{white-space:nowrap}
+@media(max-width:620px){#ttRoster .tr-controls,#ttRoster .tr-list{padding:9px}#ttRoster .tr-person{top:-9px}#ttRoster .tr-part{padding:10px}#ttRoster .tr-foot{padding:7px 10px}#ttRoster .tr-tools{gap:5px}#ttRoster .tr-tools>*{font-size:12px}}
+
 /* 개강안내 문자 */
 .tt-sms{border:1px solid var(--border,#e2e2e2);border-radius:8px;padding:10px 12px;margin-bottom:10px}
 .tt-sms.warn{border-color:#d9a06c}
@@ -10514,6 +10539,17 @@ body.v9-sel .sidebar-actions { justify-content:space-between !important; }
 .tt-smsbox{height:215px;font-size:12px;line-height:1.65;font-family:inherit;white-space:pre-wrap}
 
 /* 시간표 편집 */
+#subjectManageModal .modal-content:has(#ttEditBody,#ttMapBody,#ttZoomBody){max-width:min(1160px,96vw);max-height:94vh}
+#subjectManageModal .modal-content:has(#ttEditBody,#ttMapBody,#ttZoomBody) .modal-actions{position:sticky;bottom:-24px;background:var(--bg-surface);padding:12px 0;z-index:2}
+#ttAliases{padding:10px 12px;margin:8px 0 12px;background:var(--bg-soft);border:1px solid var(--border);border-radius:10px}
+#ttAliases .tt-maptools,#ttAliases p{margin:0}
+#ttAliases select{width:auto;max-width:min(270px,100%);font-size:12px;padding:6px 10px;height:auto}
+#ttAliases .tt-chip{margin-top:6px}
+.tt-staff{margin-top:12px;max-height:43vh;overflow:auto;font-size:13px}
+.tt-staff label,.tt-staff b{padding:10px;display:flex;gap:10px;border-bottom:1px solid var(--border);align-items:center}
+.tt-staff small{display:block;color:var(--text-secondary);margin-top:3px;overflow-wrap:anywhere}
+#ttSection [hidden],#subjectManageModal [hidden]{display:none!important}
+
 .tt-miss{margin:8px 0 2px;font-size:11.5px;color:var(--text-tertiary,#888);line-height:2}
 .tt-chip{border:1px solid var(--border,#ddd);background:var(--bg-elevated,#fff);color:var(--text-secondary,#555);
   font:inherit;font-size:11px;padding:2px 8px;border-radius:999px;cursor:pointer;margin:0 3px 3px 0}
@@ -10648,6 +10684,7 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
   function lset(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
   function db(){ return (typeof firebaseDB !== 'undefined' && firebaseDB) ? firebaseDB : null; }
 
+  let startupRead;
   async function pull(){
     TT   = lget(K_TT, TT);
     MAP  = lget(K_MAP, MAP);
@@ -10674,15 +10711,186 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
     if (!TT.terms.some(function(t){ return t.k === ttTerm; })) ttTerm = (TT.terms[0] || {}).k || '';
     paint();
   }
-  async function push(what){
-    lset(K_TT, TT); lset(K_MAP, MAP); lset(K_ZOOM, ZOOM); lset(K_NOTE, NOTE); lset(K_DAYS, DAYS);
-    var d = db(); if (!d) return false;
-    try{
-      if (what !== 'map')  await d.collection('config').doc('timetable').set({ data: TT, updatedAt: Date.now() });
-      if (what !== 'tt')   await d.collection('config').doc('timetable_map').set({ data: MAP, updatedAt: Date.now() });
-      if (what !== 'tt')   await d.collection('config').doc('timetable_info').set({ zoom: ZOOM, note: NOTE, days: DAYS, updatedAt: Date.now() });
-      return true;
-    }catch(e){ return false; }
+  // 시간표 권한은 학생 관리자의 권한과 분리한다.
+  const TT_OWNER = 't9vely@gmail.com';
+  const mail = u => String(u && u.email || '').trim().toLowerCase();
+  const ttUser = () => typeof firebaseAuth !== 'undefined' && firebaseAuth && firebaseAuth.currentUser;
+  const owner = u => !!u && u.emailVerified === true && mail(u) === TT_OWNER;
+  const editorRef = () => db().collection('access').doc('timetable_editors');
+  const cfgRef = k => db().collection('config').doc(k);
+  const serverGet = ref => ref.get({source:'server'});
+  const editorsOf = snap => snap.exists && Array.isArray(snap.data().editors) ? snap.data().editors : [];
+  const canWrite = (u, snap) => owner(u) || !!(u && u.emailVerified && mail(u) && editorsOf(snap).includes(mail(u)));
+  const sameLogin = u => !!u && ttUser() && u.uid === ttUser().uid && mail(u) === mail(ttUser());
+  const cloneTT = data => JSON.parse(JSON.stringify(data));
+  const versionOf = snap => snap.exists ? snap.data().updatedAt || 0 : null;
+  let draft = null, opening = false, saving = false;
+  function ttAlert(text){ if (typeof customAlert === 'function') customAlert(text); else alert(text); }
+  function editMessage(text){
+    const m = document.querySelector('#subjectManageBody .tt-msg');
+    if (m) { m.textContent = text; m.setAttribute('role','status'); }
+  }
+  async function approvedStaff(){
+    const h = await window.parent.AIX.helper('notice');
+    if (mail(h.auth.currentUser) !== TT_OWNER || !owner(ttUser())) throw Error('account');
+    const result = new Map();
+    const snap = await serverGet(h.db.collection('noticeboard_users'));
+    snap.forEach(doc => {
+      const x = doc.data(), email = mail(x);
+      if (x.status === 'approved' && email && email !== TT_OWNER) result.set(email, x.name || email);
+    });
+    return result;
+  }
+  async function openEditors(u){
+    if (!owner(u)) {
+      if (mail(u) === TT_OWNER) ttAlert('시간표 편집 창 아래에서 내 이메일로 인증 메일을 받고 인증한 후 다시 로그인해 주세요.');
+      return;
+    }
+    const [staff, snap] = await Promise.all([approvedStaff(), serverGet(editorRef())]);
+    if (!sameLogin(u)) return;
+    const old = editorsOf(snap);
+    const people = [...new Set([...staff.keys(), ...old])].filter(e => e !== TT_OWNER);
+    people.sort((a,b) => Number(old.includes(b)) - Number(old.includes(a)) ||
+      (staff.get(a)||a).localeCompare(staff.get(b)||b, 'ko'));
+    const modal = document.getElementById('subjectManageModal');
+    const body = document.getElementById('subjectManageBody');
+    document.getElementById('subjectManageTitle').textContent = '시간표 편집 권한';
+    body.innerHTML = '<div class="tt-maphead"><p>선택한 직원은 시간표 편집·넣기와 과목 연결을 할 수 있습니다. 체크를 해제하고 저장하면 권한이 회수됩니다.<br>줌 번호·체크사항·요일 고정과 권한 관리는 소유자만 수정합니다.</p></div>' +
+      '<input type="search" id="ttStaffQ" class="form-control" placeholder="이름 또는 이메일 검색" aria-label="직원 검색">' +
+      '<div class="tt-staff"><b>나 · 소유자 (항상 편집 가능)</b>' + people.map((email,i) =>
+        '<label><input type="checkbox" value="'+i+'" '+(old.includes(email)?'checked ':'')+'><span>'+
+        esc(staff.get(email)||'승인 목록에서 제외됨 · 저장 시 해제')+'<small>'+esc(email)+'</small></span></label>').join('') +
+      (people.length ? '' : '<p>추가로 선택할 승인 직원이 없습니다.</p>') + '</div><div class="tt-msg"></div>';
+    const actions = modal.querySelector('.modal-actions');
+    actions.innerHTML = '<button class="btn btn-outline" data-tt="mapclose">닫기</button><button type="button" class="btn btn-brand">권한 저장</button>';
+    modal.classList.add('show'); addX();
+    const q = body.querySelector('#ttStaffQ');
+    q.oninput = () => body.querySelectorAll('label').forEach(l => {
+      l.style.display = l.textContent.toLowerCase().includes(q.value.trim().toLowerCase()) ? '' : 'none';
+    });
+    body.querySelectorAll('label input').forEach(i => {
+      if (!staff.has(people[i.value])) { i.checked = false; i.disabled = true; }
+    });
+    actions.lastElementChild.onclick = async function(){
+      if (saving || !sameLogin(u) || !owner(ttUser())) return;
+      const chosen = [...body.querySelectorAll('label input:checked')].map(i => people[i.value]).sort();
+      saving = true; modal.inert = true; this.disabled = true;
+      try {
+        const fresh = await approvedStaff();
+        if (chosen.some(e => !fresh.has(e))) throw Error('staff');
+        await db().runTransaction(async tx => {
+          const now = await tx.get(editorRef());
+          if (!sameLogin(u) || !owner(ttUser()) || JSON.stringify(editorsOf(now)) !== JSON.stringify(old)) throw Error('conflict');
+          tx.set(editorRef(), {editors:chosen, updatedAt:Date.now(), updatedBy:u.uid});
+        });
+        saving = false; closeModal();
+        showToast('시간표 편집 권한을 저장했습니다.', 'success');
+      } catch (e) {
+        editMessage('권한을 저장하지 못했습니다. 창을 다시 열어 승인 목록과 서버 권한을 확인해 주세요.');
+      } finally { saving = false; modal.inert = false; this.disabled = false; }
+    };
+  }
+  async function startTT(mode){
+    if (opening || saving) return;
+    const u = ttUser();
+    if (!u || !db()) return ttAlert('수강생 관리에 로그인해 주세요.');
+    opening = true;
+    try {
+      await startupRead;
+      if (!sameLogin(u)) return;
+      if (window.parent.AIX && (window.parent.AIX.READ_ONLY ||
+        (window.parent.AIX.me && mail(window.parent.AIX.me) !== mail(u)))) throw Error('account');
+      if (mode === 'editors') return await openEditors(u);
+      let allowed = owner(u);
+      if (!allowed && u.emailVerified) {
+        try { allowed = canWrite(u, await serverGet(editorRef())); } catch(e) { allowed = false; }
+      }
+      if (!allowed && mode === 'load') return ttAlert('시간표 넣기는 편집 권한이 필요합니다.');
+      const docs = await Promise.all(['timetable','timetable_map','timetable_info'].map(k => serverGet(cfgRef(k))));
+      if (!sameLogin(u)) return;
+      const [table,links,info] = docs.map(d => d.exists ? d.data() : {});
+      TT = table.data || TT; MAP = links.data || MAP;
+      NOTE = info.note || NOTE; ZOOM = info.zoom || ZOOM; DAYS = info.days || DAYS;
+      if (!TT.terms.some(t => t.k === ttTerm)) ttTerm = (TT.terms[0]||{}).k || '';
+      draft = {mode, u, allowed, versions:docs.map(versionOf), ...cloneTT({TT,MAP,NOTE,ZOOM,DAYS})};
+      if (mode === 'edit') openEdit();
+      if (mode === 'map') openMap('subj');
+      if (mode === 'load') openLoad();
+    } catch(e){
+      draft = null;
+      ttAlert(mode === 'editors' ? '승인 직원과 권한 목록을 불러오지 못했습니다. /v2/ 로그인과 서버 권한을 확인해 주세요.' :
+        '최신 시간표를 불러오지 못했습니다. 로그인과 서버 연결을 확인해 주세요.');
+    } finally { opening = false; }
+  }
+  function limitTT(){
+    const modal = document.getElementById('subjectManageModal');
+    if (!owner(draft.u)) modal.querySelectorAll('.tt-ni,.tt-di,.tt-zi').forEach(el => el.disabled = true);
+    if (draft.allowed) {
+      if (!owner(draft.u) && draft.mode === 'map') editMessage('과목 이름을 연결할 수 있습니다. 체크사항·요일 고정·줌 번호는 소유자만 수정할 수 있습니다.');
+      return;
+    }
+    modal.querySelectorAll('.tt-mi,.tt-ei,.tt-del,.tt-alias-tools, [data-tt="editadd"],[data-tt="editsave"],[data-tt="mapsave"]').forEach(el => {
+      if (el.tagName === 'INPUT') el.disabled = true; else el.hidden = true;
+    });
+    const title = document.getElementById('subjectManageTitle');
+    title.textContent += ' · 읽기 전용';
+    editMessage(draft.u.emailVerified ? '편집은 소유자가 지정한 직원만 가능합니다.' : '편집에는 소유자의 지정과 수강생 관리 계정의 이메일 인증이 필요합니다.');
+    if (!draft.u.emailVerified) {
+      const button = document.createElement('button');
+      button.className = 'btn btn-outline btn-sm'; button.textContent = '내 이메일로 인증 메일 받기';
+      const user = draft.u;
+      button.onclick = async () => {
+        if (!sameLogin(user)) return;
+        button.disabled = true;
+        try { await user.sendEmailVerification(); editMessage('인증 메일을 확인한 뒤 다시 로그인해 주세요.'); }
+        catch(e){ editMessage('인증 메일을 보내지 못했습니다. 잠시 후 다시 시도해 주세요.'); }
+      };
+      modal.querySelector('.tt-msg').appendChild(button);
+    }
+  }
+  async function saveTT(message, table){
+    const d = draft;
+    if (saving || !d || !d.allowed || !sameLogin(d.u)) return;
+    table = table || d.TT;
+    const info = {zoom:d.ZOOM,note:d.NOTE,days:d.DAYS};
+    const changed = (x,y) => JSON.stringify(x) !== JSON.stringify(y);
+    const writes = [
+      d.mode !== 'map' && changed(table,TT) && {data:table},
+      d.mode !== 'load' && changed(d.MAP,MAP) && {data:d.MAP},
+      d.mode === 'map' && owner(d.u) && changed(info,{zoom:ZOOM,note:NOTE,days:DAYS}) && info
+    ];
+    if (!writes.some(Boolean)) { closeModal(); return; }
+    saving = true;
+    const modal = document.getElementById('subjectManageModal');
+    modal.inert = true; editMessage('저장 중…');
+    try {
+      await db().runTransaction(async tx => {
+        if (!sameLogin(d.u) || (!owner(d.u) && !canWrite(ttUser(),await tx.get(editorRef())))) throw Error('denied');
+        const refs = ['timetable','timetable_map','timetable_info'].map(cfgRef);
+        for (let i=0; i<refs.length; i++) {
+          if (!writes[i] && !(d.mode === 'edit' && i < 2)) continue;
+          if (versionOf(await tx.get(refs[i])) !== d.versions[i]) throw Error('conflict');
+        }
+        if (!sameLogin(d.u)) throw Error('denied');
+        writes.forEach((value,i) => {
+          if (value) tx.set(refs[i], {...value,updatedAt:Date.now()});
+        });
+      });
+    } catch(e){
+      editMessage(e.message === 'conflict' ? '다른 직원이 먼저 수정했습니다. 창을 다시 열어 확인해 주세요.' : '저장하지 못했습니다. 편집 권한과 서버 연결을 확인해 주세요.');
+      return;
+    } finally { saving = false; modal.inert = false; }
+    if (!sameLogin(d.u)) return;
+    if (writes[0]) { TT = table; lset(K_TT, TT); }
+    if (writes[1]) { MAP = d.MAP; lset(K_MAP, MAP); }
+    if (writes[2]) {
+      NOTE = d.NOTE; ZOOM = d.ZOOM; DAYS = d.DAYS;
+      lset(K_ZOOM,ZOOM); lset(K_NOTE,NOTE); lset(K_DAYS,DAYS);
+    }
+    if (d.loadedTerm) ttTerm = d.loadedTerm;
+    closeModal(); paint();
+    try { renderAssignmentMatrix(); } catch(e){}
+    showToast(message, 'success');
   }
 
   /* ---------- 조회 ---------- */
@@ -10699,7 +10907,7 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
   }
   // 문자에 들어갈 수업요일: 직접 고친 값 → 시간표 값
   function daysFor(a, r){
-    var k1 = toTT(a.subject), v = DAYS[k1] || DAYS[a.subject] || (r && r.s && DAYS[r.s]);
+    var v = subjectValue(DAYS,a.subject,r);
     return v ? v : (r ? dayText(r.w) : '');
   }
   // 격일 반을 한눈에: 월수반 / 화목반 / 매일반
@@ -10718,20 +10926,57 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
     return out;
   }
   // 팔레트 과목 → 시간표 과목 이름
-  function toTT(subject){ return MAP[subject] || subject; }
+  function toTT(subject){
+    return mappedName(subject, MAP);
+  }
+  function subjectKey(s){
+    return String(s || '').normalize('NFKC').toLowerCase().replace(/[\s·_()\[\]‐‑–-]/g,'');
+  }
+  function mappedName(subject, links){
+    if (Object.hasOwn(links,subject) && links[subject]) return links[subject];
+    const key = subjectKey(subject);
+    const found = Object.keys(links).filter(k => subjectKey(k) === key);
+    return found.length === 1 && links[found[0]] || subject;
+  }
+  // 서로 다른 단계가 한 이름에 연결돼 있어도 단계끼리는 합치지 않는다.
+  function subjectMatcher(a,links=MAP,norm=subjectKey){
+    const x = norm(a), targets = new Set([x,norm(mappedName(a,links))]);
+    for (const [source,target] of Object.entries(links)) {
+      if (norm(target) === x) targets.add(norm(source));
+    }
+    return b => !!x && targets.has(norm(b));
+  }
+  function subjectMatch(a,b,links=MAP,norm=subjectKey){
+    return subjectMatcher(a,links,norm)(b);
+  }
+  function subjectValue(obj,subject,row){
+    const keys = [toTT(subject),subject,row && row.s].filter(Boolean);
+    for (const k of keys) if (Object.hasOwn(obj,k) && obj[k]) return obj[k];
+    const matches = Object.keys(obj).filter(subjectMatcher(subject)).filter(k => obj[k]);
+    return matches.length === 1 ? obj[matches[0]] : '';
+  }
+  function subjectSearch(s,q,links){
+    const k = subjectKey(q);
+    return !k || subjectKey(s).includes(k) || subjectKey(mappedName(s,links)).includes(k) ||
+      Object.keys(links).some(a => subjectKey(links[a]) === subjectKey(s) && subjectKey(a).includes(k));
+  }
+  function missingSubjects(names, links){
+    return palSubjects().filter(s => !names.some(subjectMatcher(s,links)));
+  }
   // 배정 한 칸(과목+시간대+기수)에 해당하는 시간표 줄
   function findRow(subject, time, termKey){
-    var name = toTT(subject), t = String(time || '');
+    const matches = subjectMatcher(subject);
+    var t = String(time || '');
     var m = t.match(/(\d{1,2}:\d{2})\s*-\s*(\d{1,2}:\d{2})/);
     var t1 = m ? m[1] : '', t2 = m ? m[2] : '';
     var hit = TT.rows.filter(function(r){
-      if (r.s !== name) return false;
+      if (!matches(r.s)) return false;
       if (termKey && r.t !== termKey) return false;
       if (t1 && r.t1 !== t1) return false;
       return true;
     });
-    if (!hit.length && t1) hit = TT.rows.filter(function(r){ return r.s === name && r.t1 === t1; });
-    if (!hit.length) hit = TT.rows.filter(function(r){ return r.s === name && (!termKey || r.t === termKey); });
+    if (!hit.length && t1) hit = TT.rows.filter(function(r){ return matches(r.s) && r.t1 === t1; });
+    if (!hit.length) hit = TT.rows.filter(function(r){ return matches(r.s) && (!termKey || r.t === termKey); });
     return hit[0] || null;
   }
   function roomOf(subject, time, termKey){ var r = findRow(subject, time, termKey); return r ? r.r : ''; }
@@ -10764,18 +11009,18 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
       OPS_STATE = 'ok';
     }catch(e){ console.warn('운영계획표 시간표', e); OPS_STATE = 'err'; }
   }
-  function opsNm(t){ return String(t || '').replace(/\(국\)|국비|_\d+-?\(?국?\)?$/g, '').replace(/-?total$/i, '').replace(/[\s()\[\]·._\-]/g, '').toLowerCase(); }
+  function opsNm(t){ return subjectKey(String(t || '').replace(/_\d+-?\(?국\)?$|\(국\)|국비/g, '').replace(/-?total$/i, '')); }
   function hhmm(t){ var m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? (+m[1]) + ':' + m[2] : ''; }
   // 배정 한 칸(과목 · 시간대 · 월 · 연도)에 맞는 운영계획표 반
   function opsRow(subject, time, month, year){
     if (!OPS || !OPS.length || !subject) return null;
-    var want = [subject, MAP[subject]].filter(Boolean).map(opsNm);
     var t1 = hhmm((String(time || '').match(/(\d{1,2}:\d{2})/) || [])[1]);
     var mm = String(month || '').replace(/[^0-9]/g, ''); if (!mm) return null;
     var M = ('0' + mm).slice(-2);
     var y = +year || (typeof getCurrentAssignYear === 'function' ? +getCurrentAssignYear() : new Date().getFullYear());
     var ym = y + '-' + M, mid = ym + '-15';
-    var L = OPS.filter(function(c){ return want.indexOf(opsNm(c.name)) >= 0 && !/폐강/.test(c.st || ''); });
+    const matches = subjectMatcher(subject,MAP,opsNm);
+    var L = OPS.filter(function(c){ return matches(c.name) && !/폐강/.test(c.st || ''); });
     if (!L.length) return null;
     var inMonth = function(c){ return String(c.start || '').slice(0, 7) === ym || (String(c.start || '') <= mid && mid <= String(c.end || '')); };
     var sameT = function(c){ return !t1 || hhmm(c.time) === t1; };
@@ -10863,7 +11108,7 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
   function roomLetters(){
     var o = {};
     TT.rows.forEach(function(r){ var L = String(r.r || '').charAt(0).toUpperCase(); if (L) o[L] = 1; });
-    Object.keys(ZOOM).forEach(function(L){ o[L] = 1; });
+    Object.keys(draft.ZOOM).forEach(function(L){ o[L] = 1; });
     return Object.keys(o).sort();
   }
   /* 과목 이름이 얼마나 비슷한지 — 글자 두 개씩 겹치는 수로 센다 */
@@ -10875,7 +11120,7 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
   function simScore(a, b){
     if (!a || !b) return 0;
     if (a === b) return 999;
-    var A = String(a).replace(/\s/g, ''), B = String(b).replace(/\s/g, '');
+    var A = subjectKey(a), B = subjectKey(b);
     var base = (A.indexOf(B) >= 0 || B.indexOf(A) >= 0) ? 50 : 0;
     var g = gram2(A), h = gram2(B), n = 0;
     Object.keys(g).forEach(function(k){ if (h[k]) n++; });
@@ -10905,17 +11150,16 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
   }
   function linkSubjRows(){
     var pal = palSubjects(), tts = ttSubjects();
-    var inTT = {}; TT.rows.forEach(function(r){ inTT[r.s] = 1; });
+    var missing = new Set(missingSubjects(tts, draft.MAP));
     var info = ttSubjInfo(), course = palCourse();
     return pal.map(function(s, n){
-      var cur = MAP[s] || '';
-      var name = cur || s;
-      var same = tts.indexOf(s) >= 0;
-      var hit = !!inTT[name];
+      var cur = draft.MAP[s] || '';
+      var name = mappedName(s,draft.MAP);
+      var hit = !missing.has(s), same = hit && !cur;
       var state = hit ? (cur ? '연결됨' : '이름 같음') : '시간표에 없음';
       var cls = hit ? (cur ? 'ok' : 'same') : 'no';
-      var note = NOTE[name] != null ? NOTE[name] : (NOTE[s] != null ? NOTE[s] : '');
-      var dayv = DAYS[name] != null ? DAYS[name] : (DAYS[s] != null ? DAYS[s] : '');
+      var note = draft.NOTE[name] != null ? draft.NOTE[name] : (draft.NOTE[s] != null ? draft.NOTE[s] : '');
+      var dayv = draft.DAYS[name] != null ? draft.DAYS[name] : (draft.DAYS[s] != null ? draft.DAYS[s] : '');
       var lid = 'ttS' + n;
       return '<tr class="tt-lr' + (hit ? '' : ' nohit') + '">' +
         '<td><b class="tt-pal">' + esc(s) + '</b>' + (course[s] ? '<span class="tt-pc">' + esc(course[s]) + '</span>' : '') + '</td>' +
@@ -10931,7 +11175,7 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
     var cnt = {};
     TT.rows.forEach(function(r){ var L = String(r.r || '').charAt(0).toUpperCase(); if (L) cnt[L] = (cnt[L] || 0) + 1; });
     return roomLetters().map(function(L){
-      var v = ZOOM[L] || '';
+      var v = draft.ZOOM[L] || '';
       return '<tr><td><b>' + esc(L) + '</b> 강의장</td>' +
         '<td><input class="form-control tt-zi" data-z="' + esc(L) + '" value="' + esc(v) + '" placeholder="201 312 9660 / 123401"></td>' +
         '<td><span class="tt-st ' + (v ? 'ok' : 'no') + '">' + (v ? '입력됨' : '비어 있음') + '</span></td>' +
@@ -10942,10 +11186,10 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
     linkTab = tab || linkTab || 'subj';
     var tts = ttSubjects();
     var pal = palSubjects();
-    var inTT = {}; TT.rows.forEach(function(r){ inTT[r.s] = 1; });
-    var nohit = pal.filter(function(s){ return !inTT[MAP[s] || s]; }).length;
-    var nonote = pal.filter(function(s){ var n = MAP[s] || s; return !(NOTE[n] || NOTE[s]); }).length;
-    var nozoom = roomLetters().filter(function(L){ return !ZOOM[L]; }).length;
+    var missing = new Set(missingSubjects(tts, draft.MAP));
+    var nohit = missing.size;
+    var nonote = pal.filter(function(s){ var n = draft.MAP[s] || s; return !(draft.NOTE[n] || draft.NOTE[s]); }).length;
+    var nozoom = roomLetters().filter(function(L){ return !draft.ZOOM[L]; }).length;
 
     var tabs =
       '<div class="tt-tabs tt-ltabs">' +
@@ -10988,6 +11232,7 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
       '<button class="btn btn-brand" data-tt="mapsave">저장</button>';
     modal.classList.add('show'); addX();
 
+    limitTT();
     if (linkTab === 'subj'){
       var q = document.getElementById('ttMapQ'),
           o1 = document.getElementById('ttMapOnly'),
@@ -10997,7 +11242,7 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
         [].forEach.call(document.querySelectorAll('#ttMapBody tr'), function(tr){
           var name = tr.cells[0].innerText;
           var mi = tr.querySelector('.tt-mi'), ni = tr.querySelector('.tt-ni');
-          var hit = !v || name.indexOf(v) >= 0 || (mi.value || '').indexOf(v) >= 0 || (ni.value || '').indexOf(v) >= 0;
+          var hit = !v || subjectSearch(mi.dataset.s,v,draft.MAP) || name.indexOf(v) >= 0 || subjectKey(mi.value).includes(subjectKey(v)) || (ni.value || '').indexOf(v) >= 0;
           var need = (!o1.checked || tr.classList.contains('nohit')) && (!o2.checked || !ni.value);
           tr.style.display = (hit && need) ? '' : 'none';
         });
@@ -11006,6 +11251,7 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
     }
   }
   function collectLink(){
+    if (!draft.allowed) return;
     /* 과목 연결과 체크사항은 같은 줄에서 함께 읽는다.
        체크사항은 '시간표 과목' 칸에 적은 이름으로 저장해야 문자에서 찾을 수 있다. */
     [].forEach.call(document.querySelectorAll('#ttMapBody tr'), function(tr){
@@ -11013,40 +11259,27 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
       if (!mi) return;
       var pal = mi.dataset.s;
       var mv = (mi.value || '').trim();
-      if (mv && mv !== pal) MAP[pal] = mv; else delete MAP[pal];
-      if (!ni) return;
-      var key = mv || pal;                     // 실제로 문자가 찾아갈 이름
-      var oldKey = ni.dataset.n;               // 화면을 그릴 때의 이름
-      var nv = (ni.value || '').trim();
-      if (nv) NOTE[key] = nv; else delete NOTE[key];
-      if (oldKey && oldKey !== key) delete NOTE[oldKey];
-      ni.dataset.n = key;
-      var di = tr.querySelector('.tt-di');
-      if (di){
-        var dv = (di.value || '').trim(), dOld = di.dataset.n;
-        if (dv) DAYS[key] = dv; else delete DAYS[key];
-        if (pal !== key) delete DAYS[pal];
-        if (dOld && dOld !== key) delete DAYS[dOld];
-        di.dataset.n = key;
+      if (mv && mv !== pal) draft.MAP[pal] = mv; else delete draft.MAP[pal];
+      if (!ni || !owner(draft.u)) return;
+      const key = mv || pal;
+      function storeField(input,values){
+        if (!input || input.value === input.defaultValue) return;
+        const val = input.value.trim();
+        if (val) values[key] = val; else { delete values[key]; delete values[pal]; }
       }
+      storeField(ni,draft.NOTE);
+      storeField(tr.querySelector('.tt-di'),draft.DAYS);
     });
+    if (!owner(draft.u)) return;
     [].forEach.call(document.querySelectorAll('.tt-zi'), function(i){
       var v = (i.value || '').trim(), k = i.dataset.z;
-      if (!k) return;
-      if (v) ZOOM[k] = v; else delete ZOOM[k];
+      if (!k || i.value === i.defaultValue) return;
+      if (v) draft.ZOOM[k] = v; else delete draft.ZOOM[k];
     });
   }
   function saveMap(){
     collectLink();
-    var msg = document.getElementById('ttMapMsg');
-    push('map').then(function(ok){
-      if (msg) msg.innerHTML = '<span class="' + (ok ? 'ok' : 'bad') + '">저장했습니다' +
-        (ok ? ' · 모두에게 반영' : ' · 이 브라우저에만 저장') + '</span>';
-      try{ showToast(ok ? '연결 내용을 저장했습니다 (모두에게 반영)' : '이 브라우저에만 저장했습니다', ok ? 'success' : 'warning'); }catch(e){}
-      try{ renderAssignmentMatrix(); }catch(e){}
-      paint();
-      setTimeout(function(){ document.getElementById('subjectManageModal').classList.remove('show'); }, 900);
-    });
+    saveTT('과목 연결 내용을 저장했습니다.');
   }
   function switchLinkTab(k){
     collectLink();
@@ -11180,7 +11413,6 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
   }
 
   /* ---------- 화면: 시간표 편집 (강의장·일정 직접 수정) ---------- */
-  var EDIT_ADD = 0;
   function rowBlank(r){
     return !r.r || !r.o || !r.c || !r.t1 || !r.t2;
   }
@@ -11198,25 +11430,71 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
       '<td style="text-align:center"><button class="tt-del" type="button" data-tt="editdel" title="이 줄 지우기">×</button></td>' +
       '</tr>';
   }
+  function collectRows(){
+    document.querySelectorAll('#ttEditBody tr').forEach(tr => {
+      const r = draft.TT.rows[+tr.dataset.i];
+      if (!r) return;
+      tr.querySelectorAll('.tt-ei').forEach(input => {
+        if (input.value !== input.defaultValue) { r[input.dataset.f] = input.value.trim(); input.defaultValue = input.value; }
+      });
+    });
+  }
+  function refreshAliases(){
+    const box = document.getElementById('ttAliases');
+    if (!box) return;
+    const names = [...new Set(draft.TT.rows.filter(r => r.t === ttTerm && !r.__del && r.s).map(r => r.s))].sort();
+    const missing = missingSubjects(names,draft.MAP);
+    const changes = Object.keys(draft.MAP).filter(s => draft.MAP[s] !== MAP[s]);
+    box.innerHTML = '<div class="tt-maptools"><b>시간표에 없는 과목 '+missing.length+'개</b>' +
+      (missing.length && draft.allowed ? '<select id="ttSource" class="form-control" aria-label="관리파일 과목"><option value="">관리파일 과목 선택</option>' +
+        missing.map(s => '<option value="'+esc(s)+'">'+esc(s)+'</option>').join('')+'</select>' +
+        '<select id="ttTarget" class="form-control" aria-label="같은 시간표 과목" disabled><option>유사 과목 선택</option></select>' +
+        '<button type="button" class="btn btn-outline btn-sm" id="ttLinkNow" disabled>같은 과목으로 연결</button>' +
+        '<button type="button" class="btn btn-outline btn-sm" id="ttCreateRow" disabled>빈 줄 추가</button>' : '') +
+      '</div>' + (draft.allowed && missing.length ? '<p>관리파일 과목을 고르면 이 기수의 비슷한 이름부터 보여 줍니다. 연결은 저장 후 모든 기수와 개강안내에 적용됩니다.</p>' : '') +
+      changes.map((s,i) => '<button type="button" class="tt-chip" data-undo="'+i+'">'+esc(s)+' → '+esc(draft.MAP[s])+' · 취소</button>').join('');
+    function update(){
+      refreshAliases();
+      document.getElementById('ttEditQ').oninput();
+    }
+    box.querySelectorAll('[data-undo]').forEach(b => b.onclick = () => {
+      const s = changes[+b.dataset.undo];
+      if (Object.hasOwn(MAP,s)) draft.MAP[s] = MAP[s]; else delete draft.MAP[s];
+      update();
+    });
+    const source = box.querySelector('#ttSource'), target = box.querySelector('#ttTarget');
+    if (!source) return;
+    const link = box.querySelector('#ttLinkNow'), add = box.querySelector('#ttCreateRow');
+    source.onchange = () => {
+      const s = source.value;
+      const ranked = names.map(t => ({t,v:simScore(s,t)})).sort((a,b) => b.v-a.v);
+      target.innerHTML = '<option value="">유사 과목 선택</option>' + ranked.map(x =>
+        '<option value="'+esc(x.t)+'">'+(x.v ? '추천 · ' : '')+esc(x.t)+'</option>').join('');
+      target.disabled = !s || !names.length; link.disabled = true; add.disabled = !s;
+      if (s && draft.MAP[s]) editMessage('기존 연결은 '+draft.MAP[s]+'입니다. 새로 연결하면 기존 연결이 바뀝니다.');
+      else editMessage('');
+    };
+    target.onchange = () => link.disabled = !target.value;
+    link.onclick = () => {
+      if (!draft.allowed || !source.value || !names.includes(target.value)) return;
+      draft.MAP[source.value] = target.value;
+      editMessage('연결을 확인한 뒤 저장해 주세요.'); update();
+    };
+    add.onclick = () => { if (source.value && draft.allowed) editAdd(mappedName(source.value,draft.MAP)); };
+  }
   function openEdit(){
-    EDIT_ADD = 0;
     var idx = [];
-    TT.rows.forEach(function(r, i){ if (r.t === ttTerm) idx.push(i); });
+    draft.TT.rows.forEach(function(r, i){ if (r.t === ttTerm) idx.push(i); });
     idx.sort(function(a, b){
-      var x = TT.rows[a], y = TT.rows[b];
+      var x = draft.TT.rows[a], y = draft.TT.rows[b];
       return (x.r || 'zz').localeCompare(y.r || 'zz') || String(x.t1).localeCompare(String(y.t1));
     });
-    var body = idx.map(function(i){ return editRowHtml(i, TT.rows[i]); }).join('');
-    var blanks = idx.filter(function(i){ return rowBlank(TT.rows[i]); }).length;
-
-    /* 관리파일에는 있는데 이 기수 시간표에 줄이 없는 과목 */
-    var have = {};
-    TT.rows.forEach(function(r){ if (r.t === ttTerm) have[r.s] = 1; });
-    var missing = palSubjects().filter(function(s){ return !have[toTT(s)]; });
+    var body = idx.map(function(i){ return editRowHtml(i, draft.TT.rows[i]); }).join('');
+    var blanks = idx.filter(function(i){ return rowBlank(draft.TT.rows[i]); }).length;
 
     var subjAll = {};
-    TT.rows.forEach(function(r){ subjAll[r.s] = 1; });
-    palSubjects().forEach(function(s){ subjAll[toTT(s)] = 1; });
+    draft.TT.rows.forEach(function(r){ subjAll[r.s] = 1; });
+    palSubjects().forEach(function(s){ subjAll[mappedName(s,draft.MAP)] = 1; });
 
     document.getElementById('subjectManageTitle').innerText =
       '시간표 편집 · ' + ((TT.terms.filter(function(t){ return t.k === ttTerm; })[0] || {}).n || '');
@@ -11232,10 +11510,7 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
           '<span class="tt-sum">이 기수 ' + idx.length + '개 · 빈 칸 ' + blanks + '개</span>' +
           '<button class="btn btn-outline btn-sm" type="button" data-tt="editadd" style="margin-left:auto">줄 추가</button>' +
         '</div>' +
-        (missing.length ? '<p class="tt-miss">이 기수 시간표에 줄이 없는 과목 ' + missing.length + '개: ' +
-          missing.slice(0, 20).map(function(s){ return '<button class="tt-chip" type="button" data-tt="editnew" data-s="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') +
-          (missing.length > 20 ? ' 외 ' + (missing.length - 20) + '개' : '') +
-          '<br>과목을 누르면 그 이름으로 빈 줄이 하나 추가됩니다.</p>' : '') +
+        '<div id="ttAliases"></div>' +
       '</div>' +
       '<datalist id="ttEditSubj">' + Object.keys(subjAll).sort().map(function(s){ return '<option value="' + esc(s) + '">'; }).join('') + '</datalist>' +
       '<datalist id="ttEditDay">' + ['월/수','화/목','월~금','월~목','월/수/금','화/목/토','토','일'].map(function(s){ return '<option value="' + esc(s) + '">'; }).join('') + '</datalist>' +
@@ -11250,20 +11525,25 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
       '<button class="btn btn-brand" data-tt="editsave">저장</button>';
     modal.classList.add('show'); addX();
 
+    limitTT();
     var q = document.getElementById('ttEditQ'), only = document.getElementById('ttEditOnly');
     function filt(){
       var v = (q.value || '').trim(), o = only.checked;
       [].forEach.call(document.querySelectorAll('#ttEditBody tr'), function(tr){
         var s = (tr.querySelector('[data-f="s"]') || {}).value || '';
         var rm = (tr.querySelector('[data-f="r"]') || {}).value || '';
-        var hit = !v || s.indexOf(v) >= 0 || rm.toUpperCase().indexOf(v.toUpperCase()) >= 0;
+        var hit = !v || subjectSearch(s,v,draft.MAP) || rm.toUpperCase().indexOf(v.toUpperCase()) >= 0;
         var need = !o || tr.classList.contains('bad') || tr.classList.contains('new');
         tr.style.display = (hit && need) ? '' : 'none';
       });
     }
     q.oninput = filt; only.onchange = filt;
     var ts = document.getElementById('ttEditTerm');
-    if (ts) ts.onchange = function(){ ttTerm = ts.value; openEdit(); };
+    if (ts) ts.onchange = function(){ collectRows(); ttTerm = ts.value; openEdit(); };
+    document.getElementById('ttEditBody').onchange = e => {
+      if (e.target.dataset.f === 's') { collectRows(); refreshAliases(); }
+    };
+    refreshAliases();
     filt();
   }
   function editAdd(subject){
@@ -11271,9 +11551,8 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
     var term = (TT.terms.filter(function(t){ return t.k === ttTerm; })[0] || {});
     var r = { s: subject || '', d:'', r:'', t1:'', t2:'', w:'', o: term.o || '', c: term.c || '',
               cap:0, gov:0, a:0, m:'', k:false, t: ttTerm, p:false, tc:'' };
-    var key = 'new' + (++EDIT_ADD);
-    TT.rows.push(r);
-    var i = TT.rows.length - 1;
+    draft.TT.rows.push(r);
+    var i = draft.TT.rows.length - 1;
     var tr = document.createElement('tbody');
     tr.innerHTML = editRowHtml(i, r);
     var el = tr.firstChild;
@@ -11281,50 +11560,42 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
     body.insertBefore(el, body.firstChild);
     var f = el.querySelector('[data-f="s"]'); if (f) f.focus();
     el.scrollIntoView({ block: 'nearest' });
+    refreshAliases();
   }
   function editDel(btn){
     var tr = btn.closest('tr'); if (!tr) return;
     var i = +tr.dataset.i;
-    if (TT.rows[i]) TT.rows[i].__del = 1;
+    if (draft.TT.rows[i]) draft.TT.rows[i].__del = 1;
     tr.classList.add('gone');
     tr.querySelectorAll('input').forEach(function(x){ x.disabled = true; });
     btn.textContent = '되살리기'; btn.className = 'tt-undel';
-    btn.setAttribute('data-tt', 'editundel');
+    btn.setAttribute('data-tt', 'editundel'); refreshAliases();
   }
   function editUndel(btn){
     var tr = btn.closest('tr'); if (!tr) return;
     var i = +tr.dataset.i;
-    if (TT.rows[i]) delete TT.rows[i].__del;
+    if (draft.TT.rows[i]) delete draft.TT.rows[i].__del;
     tr.classList.remove('gone');
     tr.querySelectorAll('input').forEach(function(x){ x.disabled = false; });
     btn.textContent = '×'; btn.className = 'tt-del';
-    btn.setAttribute('data-tt', 'editdel');
+    btn.setAttribute('data-tt', 'editdel'); refreshAliases();
   }
   function saveEdit(){
-    var msg = document.getElementById('ttEditMsg');
-    [].forEach.call(document.querySelectorAll('#ttEditBody tr'), function(tr){
-      var i = +tr.dataset.i, r = TT.rows[i]; if (!r) return;
-      [].forEach.call(tr.querySelectorAll('.tt-ei'), function(inp){
-        var f = inp.dataset.f, v = (inp.value || '').trim();
-        if (f === 't1' || f === 't2'){
-          var m = v.match(/(\d{1,2})\s*[:시]?\s*(\d{2})?/);
-          if (m) v = ('0' + m[1]).slice(-2) + ':' + (m[2] || '00');
-          else v = '';
-        }
-        r[f] = v;
-      });
-    });
-    var before = TT.rows.length;
-    TT.rows = TT.rows.filter(function(r){ return !r.__del && String(r.s || '').trim(); });
-    var removed = before - TT.rows.length;
-    push('tt').then(function(ok){
-      if (msg) msg.innerHTML = '<span class="' + (ok ? 'ok' : 'bad') + '">저장했습니다' +
-        (removed ? ' · 지운 줄 ' + removed : '') + (ok ? ' · 모두에게 반영' : ' · 이 브라우저에만 저장') + '</span>';
-      try{ showToast(ok ? '시간표를 저장했습니다 (모두에게 반영)' : '이 브라우저에만 저장했습니다', ok ? 'success' : 'warning'); }catch(e){}
-      paint();
-      try{ renderAssignmentMatrix(); }catch(e){}
-      setTimeout(function(){ document.getElementById('subjectManageModal').classList.remove('show'); }, 900);
-    });
+    collectRows();
+    const clean = cloneTT(draft.TT);
+    for (const [i,r] of clean.rows.entries()) {
+      if (r.__del || !r.s) continue;
+      if (!r.t1 && !r.t2) continue;
+      const old = TT.rows[i];
+      for (const f of ['t1','t2']) {
+        if (!r[f] || (old && old[f] === r[f])) continue;
+        const m = r[f].match(/^(\d{1,2})\s*[:시]?\s*(\d{2})?분?$/);
+        if (!m || +m[1] > 23 || +m[2] > 59) return editMessage(r.s+' 수업 시간을 확인해 주세요.');
+        r[f] = m[1].padStart(2,'0') + ':' + (m[2] || '00');
+      }
+    }
+    clean.rows = clean.rows.filter((r,i) => !r.__del && (r.s || (TT.rows[i] && !TT.rows[i].s)));
+    saveTT('시간표와 과목 연결을 저장했습니다.',clean);
   }
   /* ---------- 화면: 시간표 넣기 ---------- */
   function openLoad(){
@@ -11360,12 +11631,9 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
                  cap:0, gov:0, a:0, m:'', k:false, t:term, p:false });
     });
     if (!out.length){ msg.innerHTML = '<span class="bad">읽을 수 있는 줄이 없습니다. 칸 순서를 확인해 주세요</span>'; return; }
-    TT.rows = TT.rows.filter(function(r){ return r.t !== term; }).concat(out);
-    push('tt').then(function(ok){
-      msg.innerHTML = '<span class="ok">' + out.length + '개 넣었습니다' + (skipped ? ' · 건너뛴 줄 ' + skipped : '') +
-        (ok ? ' · 모두에게 반영' : ' · 이 브라우저에만 저장') + '</span>';
-      ttTerm = term; paint();
-    });
+    draft.TT.rows = TT.rows.filter(r => r.t !== term).concat(out);
+    draft.loadedTerm = term;
+    saveTT(out.length+'개 수업을 넣었습니다.'+(skipped ? ' 건너뛴 줄 '+skipped+'개' : ''));
   }
 
   /* ---------- 개강안내 문자 ---------- */
@@ -11390,7 +11658,7 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
       var room = (r && r.r) ? r.r : (a.room || '');
       var letter = String(room).charAt(0).toUpperCase();
       var zoom = ZOOM[letter] || '';
-      var note = NOTE[toTT(a.subject)] || NOTE[a.subject] || '';
+      var note = subjectValue(NOTE,a.subject,r);
       var when = r ? (fmtDate(r.o) + ' ~ ' + fmtDate(r.c)) : '';
       var time = r ? fmtTime(r.t1, r.t2) : String(a.time || '');
       return { subject: a.subject, ttName: toTT(a.subject), room: letter, roomFull: room, zoom: zoom, note: note,
@@ -11436,6 +11704,252 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
     return t.replace(/\n{3,}/g, '\n\n');
   }
 
+  /* 명단으로 개강안내 만들기. 학생 기록 및 배정표와 독립적인 임시 미리보기. */
+  function readNoticeRoster(raw) {
+    const rows = [], errors = [], chunks = [];
+    // 그룹웨어에서 이름과 전화번호가 줄바꿈되어도 다음 순번 전까지 한 건이다.
+    for (const line of raw.replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').split('\n')) {
+      if (!line.trim()) continue;
+      if (/^\s*\d+[ \t]+[^\d\s]/.test(line) || /^\s*\d+\s*$/.test(line)) chunks.push(line.trim());
+      else if (chunks.length) chunks[chunks.length - 1] += '\t' + line;
+      else if (!/원서번호|수강생명|개강일/.test(line)) errors.push('첫 행 형식');
+    }
+    const validDate = s => {
+      const d = new Date(s + 'T00:00:00Z');
+      return !isNaN(d.getTime()) && d.toISOString().slice(0,10) === s;
+    };
+    for (const chunk of chunks) {
+      const no = chunk.match(/^\d+/)[0];
+      const head = chunk.match(/^\d+\s+\S+\s+(\d{4}-\d\d-\d\d)\s+(\d{4}-\d\d-\d\d)\s+강의개강\s+(\d+)\s+([^(\t\n]+?)\s+01[\d*][- ]?[\d*]{3,4}[- ]?[\d*]{4}/);
+      if (!head || !validDate(head[1]) || !validDate(head[2]) || head[2] < head[1]) {
+        errors.push(no + '번'); continue;
+      }
+      const rest = chunk.slice(head[0].length);
+      const slot = /(?:^|\s)((?:[01]?\d|2[0-3]):[0-5]\d)\s+([A-Za-z](?:-?\d+)?)(?=\s|$)/.exec(rest);
+      if (!slot) { errors.push(no + '번'); continue; }
+      const fields = rest.slice(0,slot.index).replace(/^ /,'').split('\t');
+      let subject = fields[fields.length-1].trim();
+      if (!rest.includes('\t')) {
+        subject = subject.replace(/^(?:마야\/CG|모션\/영상|시각편집|웹\/웹디자인|자격증\/OA|AI 크리에이터)\s+/, '');
+      }
+      const name = head[4].trim();
+      if (!name || !subject || /[\d*]{3,}-[\d*]+/.test(subject)) { errors.push(no + '번'); continue; }
+      rows.push({no, start:head[1], end:head[2], id:head[3], name, subject,
+        time:hhmm(slot[1]), room:slot[2].toUpperCase()});
+    }
+    return {rows, errors};
+  }
+
+  function noticeSlots() {
+    const ops = (OPS_STATE === 'ok' && OPS || []).filter(c => c && c.name && !/폐강/.test(c.st || ''))
+      .map(c => ({s:c.name,r:c.room,t1:c.time,t2:c.tend,w:c.days,o:c.start,c:c.end,tc:c.teacher,ops:true}));
+    return ops.concat(TT.rows || []);
+  }
+
+  function noticeMatches(row, slots) {
+    const same = slots.filter(s => {
+      const room = String(s.r || '').trim().toUpperCase();
+      return s.o === row.start && hhmm(s.t1) === row.time &&
+        (room === row.room || (row.room.length === 1 && room[0] === row.room));
+    });
+    const exact = same.filter(s => subjectMatch(row.subject,s.s,MAP,opsNm));
+    const pool = exact.some(s => s.ops) ? exact.filter(s => s.ops) : exact;
+    const unique = (list,matched=false) => Array.from(new Map(list.map(s =>
+      [JSON.stringify([matched ? '' : s.s,s.r,s.o,s.c,s.w,hhmm(s.t2),s.tc]),s])).values());
+    const dates = unique(pool.filter(s => s.c === row.end), true);
+    const choices = unique(same);
+    // 어림짐작으로 다른 요일의 반이나 다른 연도 시간표를 채우지 않는다.
+    return {match:dates.length === 1 ? dates[0] : null, choices,
+      reason:dates.length > 1 ? '같은 조건의 반이 여러 개입니다' :
+        pool.length ? '종강일이 다릅니다' : '일치하는 반이 없습니다'};
+  }
+
+  function noticeMessage(row, slot, compact) {
+    const letter = row.room[0], end = slot && hhmm(slot.t2);
+    const time = end ? fmtTime(row.time,end) : fmtTime(row.time,row.time).split(' - ')[0];
+    if (compact) return [row.name, row.subject, time, row.room + ' 강의실'].join(' · ');
+    return smsText({
+      subject:row.subject, room:row.room, time,
+      when:slot ? fmtDate(slot.o) + ' ~ ' + fmtDate(slot.c) : '',
+      days:daysFor(row,slot), teacher:slot && slot.tc, zoom:ZOOM[letter],
+      note:subjectValue(NOTE,row.subject,slot), month:Number(row.start.slice(5,7)) + '월'
+    },row.name);
+  }
+
+  function openRosterNotices() {
+    const dlg = document.createElement('dialog');
+    dlg.id = 'ttRoster';
+    dlg.setAttribute('aria-labelledby', 'ttRosterTitle');
+    dlg.innerHTML = `
+      <div class="tr-heading"><strong id="ttRosterTitle">개강안내 목록</strong>
+        <button type="button" class="btn btn-outline btn-sm" data-close>닫기</button></div>
+      <div class="tr-controls">
+        <label for="trPaste">강의개강 명단을 순번부터 복사해 붙여넣으세요.</label>
+        <textarea id="trPaste" rows="3" autofocus autocomplete="off" spellcheck="false" placeholder="순번 · 지점 · 개강일 · 종강일 · 강의개강 · 원서번호 · 이름 · 연락처 · … · 과목 · 시간 · 강의장"></textarea>
+        <div class="tr-tools">
+          <select aria-label="문구 형식" id="trMode"><option value="full">기존 안내 문구</option><option value="short">이름 · 과목 · 시간 · 강의장만</option></select>
+          <input type="search" id="trSearch" aria-label="명단 검색" placeholder="이름 · 원서번호 · 과목 검색">
+          <button class="btn btn-outline btn-sm" type="button" data-refresh>시간표 다시 적용</button>
+          <button class="btn btn-outline btn-sm" type="button" data-clear>비우기</button>
+        </div>
+        <div role="status" class="tr-count"></div>
+      </div>
+      <div class="tr-list"></div>
+      <div class="tr-foot">이 창에서만 사용하는 문구입니다. 학생 정보와 시간표는 바뀌지 않으며 닫으면 목록이 지워집니다.</div>`;
+    document.body.appendChild(dlg);
+    const $ = s => dlg.querySelector(s);
+    const input = $('#trPaste'), mode = $('#trMode'), search = $('#trSearch'), list = $('.tr-list'), status = $('.tr-count');
+    let rows = [], errors = [], groups = [], dirty = false;
+    const divider = '\n\n----------\n\n';
+    const compact = () => mode.value === 'short';
+    const initial = '붙여넣으면 같은 원서번호와 이름의 과목을 묶어 보여 드립니다.';
+    function filter() {
+      const q = search.value.trim().toLowerCase();
+      let visible = 0;
+      groups.forEach(g => {
+        g.el.hidden = !g.query.toLowerCase().includes(q);
+        if (!g.el.hidden) visible++;
+      });
+      const n = rows.filter(x => x.warn).length;
+      status.textContent = !input.value.trim() ? initial :
+        groups.length + '명 · 수업 ' + rows.length + '건' + (q ? ' · 검색 결과 ' + visible + '명' : '') +
+        (n ? ' · 확인 필요 ' + n + '건' : '') +
+        (errors.length ? ' · 읽지 못함 ' + errors.length + '건 (' + errors.slice(0,10).join(', ') + (errors.length > 10 ? ' 외' : '') + ')' : '');
+      status.classList.toggle('tr-warn', !!(n || errors.length));
+    }
+    async function copy(btn, fields) {
+      const text = fields.map(f => f.value).join(compact() ? '\n' : divider);
+      if (!text.trim()) return;
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+        const temp = document.createElement('textarea');
+        temp.value = text;
+        temp.style.cssText = 'position:absolute;left:0;top:0;opacity:0';
+        dlg.appendChild(temp); temp.select();
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        temp.remove();
+      }
+      if (!ok) {
+        fields[0].focus(); fields[0].select();
+        status.textContent = '복사 권한을 확인하거나 문구를 개별 선택해 복사해 주세요.';
+        return;
+      }
+      const old = btn.dataset.label || btn.textContent;
+      btn.dataset.label = old; btn.textContent = '복사됨';
+      setTimeout(() => { btn.textContent = old; },1600);
+    }
+    function render() {
+      list.replaceChildren();
+      const byStudent = new Map();
+      for (const row of rows) {
+        const key = row.id + '|' + row.name;
+        if (!byStudent.has(key)) byStudent.set(key, []);
+        byStudent.get(key).push(row);
+      }
+      groups = [];
+      for (const classes of byStudent.values()) {
+        const first = classes[0], el = document.createElement('section');
+        const fields = [];
+        el.innerHTML = '<div class="tr-person"><strong>' + esc(first.name) + '</strong><span>원서 ' + esc(first.id) +
+          ' · ' + classes.length + '건</span><button type="button" class="btn btn-brand btn-sm">' +
+          (classes.length > 1 ? '이 학생 전체 복사' : '문구 복사') + '</button></div>';
+        const btn = el.querySelector('button');
+        btn.onclick = () => copy(btn,fields);
+        groups.push({el,query:[first.name,first.id,...classes.map(x => x.subject)].join(' ')});
+        list.appendChild(el);
+        for (const row of classes) {
+          const part = document.createElement('div');
+          part.className = 'tr-part';
+          part.innerHTML = '<div class="tr-class"><b></b><span></span></div><div class="tr-source"></div>' +
+            '<textarea spellcheck="false" aria-label="안내 문구"></textarea>';
+          const title = part.querySelector('.tr-class');
+          title.querySelector('b').textContent = row.subject + ' · ' + row.time + ' · ' + row.room + ' 강의실';
+          title.querySelector('span').textContent = row.start + ' ~ ' + row.end;
+          if (classes.length > 1) {
+            const single = document.createElement('button');
+            single.type = 'button'; single.className = 'btn btn-sm btn-outline';
+            single.textContent = '과목 복사'; single.onclick = () => copy(single,[area]);
+            title.appendChild(single);
+          }
+          const area = part.querySelector('textarea'), source = part.querySelector('.tr-source');
+          fields.push(area);
+          const hint = document.createElement('span');
+          source.appendChild(hint);
+          const resize = () => {
+            area.style.height = 'auto';
+            area.style.height = Math.max(44,area.scrollHeight+4) + 'px';
+          };
+          function fill() {
+            const slot = row.slot;
+            const notes = [];
+            if (!slot) notes.push(row.reason);
+            if (slot && !hhmm(slot.t2)) notes.push('종료 시각 없음');
+            if (!compact() && !ZOOM[row.room[0]]) notes.push('강의장 Zoom 미등록');
+            if (!compact() && slot && !daysFor(row,slot)) notes.push('수업요일 없음');
+            if (slot && slot.c !== row.end) notes.push('저장된 종강일 적용');
+            if (slot && !slot.ops) notes.push('저장 시간표 기준');
+            row.warn = notes.length > 0;
+            hint.className = row.warn ? 'tr-warn' : '';
+            hint.textContent = row.warn ? '확인 필요 · ' + notes.join(' · ') : '운영계획표 일치';
+            area.value = noticeMessage(row,slot,compact());
+            area.oninput = () => { dirty = true; row.edited = true; resize(); };
+            row.edited = false;
+          }
+          if (row.choices.length && (!row.match || row.choices.length > 1)) {
+            const select = document.createElement('select');
+            select.setAttribute('aria-label','저장 시간표에서 반 선택');
+            select.add(new Option('시간표 직접 선택',''));
+            row.choices.forEach((v,i) => select.add(new Option(
+              (v.ops ? '운영' : '저장') + ' · ' + v.s + ' · ' + v.r + ' · ' + (v.w || '-') + ' · ' +
+              (v.t2 || '-') + ' 종료 · ' + (v.c || '-') + ' 종강', String(i))));
+            const selectCurrent = () => { select.value = row.slot ? String(row.choices.indexOf(row.slot)) : ''; };
+            selectCurrent();
+            select.onchange = () => {
+              if (row.edited && !confirm('수정한 문구를 선택한 반 기준으로 다시 만들까요?')) { selectCurrent(); return; }
+              row.slot = row.choices[select.value] || null;
+              fill(); resize(); filter();
+            };
+            source.appendChild(select);
+          }
+          el.appendChild(part); fill();
+        }
+      }
+      filter();
+      list.scrollTop = 0;
+      requestAnimationFrame(() => list.querySelectorAll('textarea').forEach(a => {
+        a.style.height = 'auto'; a.style.height = Math.max(44,a.scrollHeight+4) + 'px';
+      }));
+      dirty = false;
+    }
+    function parse() {
+      const result = readNoticeRoster(input.value);
+      errors = result.errors;
+      const slots = noticeSlots();
+      rows = result.rows.map(row => {
+        const found = noticeMatches(row,slots);
+        return {...row,...found,slot:found.match};
+      });
+      search.value = ''; render();
+    }
+    input.oninput = parse;
+    search.oninput = filter;
+    const resetOK = () => !dirty || confirm('직접 수정한 문구를 지우고 다시 만들까요?');
+    mode.onchange = () => {
+      if (resetOK()) render();
+      else mode.value = compact() ? 'full' : 'short';
+    };
+    $('[data-refresh]').onclick = () => { if (resetOK()) parse(); };
+    $('[data-clear]').onclick = () => {
+      if (!resetOK()) return;
+      input.value = ''; parse(); input.focus();
+    };
+    $('[data-close]').onclick = () => dlg.close();
+    dlg.addEventListener('keydown', e => e.stopPropagation());
+    dlg.addEventListener('close', () => dlg.remove(), {once:true});
+    status.textContent = initial;
+    dlg.showModal();
+  }
+
   /* 학생 한 명의 해당 월 배정을 문자 블록으로 */
   function blocksFor(stu, monthStr){
     var list = ((stu && stu.assignedClasses) || []).filter(function(a){
@@ -11455,7 +11969,7 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
       var letter = String(room).charAt(0).toUpperCase();
       return {
         subject: a.subject, ttName: toTT(a.subject), room: letter, roomFull: room,
-        zoom: ZOOM[letter] || '', note: NOTE[toTT(a.subject)] || NOTE[a.subject] || '',
+        zoom: ZOOM[letter] || '', note: subjectValue(NOTE,a.subject,r),
         when: r ? (fmtDate(r.o) + ' ~ ' + fmtDate(r.c)) : '',
         time: r ? fmtTime(r.t1, r.t2) : String(a.time || ''),
         month: a.month, found: !!r, teacher: (r && r.tc) ? r.tc : '', days: daysFor(a, r)
@@ -11580,10 +12094,15 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
       '<span class="tt-acts2">' +
         '<button class="btn btn-outline btn-sm" type="button" data-tt="map">과목 · 메모 연결</button>' +
         '<button class="btn btn-outline btn-sm" type="button" data-tt="edit">시간표 편집</button>' +
+        '<button class="btn btn-outline btn-sm" type="button" data-tt="editors" hidden>편집 권한</button>' +
         '<button class="btn btn-outline btn-sm" type="button" data-tt="dupe">중복 학생 정리</button>' +
         '<button class="btn btn-outline btn-sm" type="button" data-tt="load">시간표 넣기</button>' +
       '</span></div><div id="ttBox" hidden></div>';
     main.appendChild(sec);
+    if (typeof firebaseAuth !== 'undefined' && firebaseAuth) firebaseAuth.onAuthStateChanged(u => {
+      sec.querySelector('[data-tt="editors"]').hidden = mail(u) !== TT_OWNER;
+      if (!u || (draft && !sameLogin(draft.u))) closeModal();
+    });
 
     // 상단 도구에 버튼 두 개 — '배정관리' 버튼 옆에 붙인다
     var anchor = null;
@@ -11599,6 +12118,11 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
       b2.id = 'ttGoBtn'; b2.className = 'btn btn-outline btn-sm'; b2.type = 'button';
       b2.setAttribute('data-tt', 'go'); b2.textContent = '시간표';
       tools.insertBefore(b1, anchor.nextSibling);
+      var roster = document.createElement('button');
+      roster.id = 'ttRosterBtn'; roster.className = b1.className; roster.type = 'button';
+      roster.textContent = '안내 목록'; roster.title = '명단 붙여넣기로 개강안내 문구 만들기';
+      roster.addEventListener('click', openRosterNotices);
+      tools.insertBefore(roster, b1.nextSibling);
     }
   }
 
@@ -11684,6 +12208,8 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
 
   /* 모달 닫기: X 버튼 + ESC */
   function closeModal(){
+    if (saving) return;
+    draft = null;
     var m = document.getElementById('subjectManageModal');
     if (m) m.classList.remove('show');
   }
@@ -11713,16 +12239,18 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
       return;
     }
     if (a === 'term'){ ttTerm = b.dataset.k; paint(); return; }
-    if (a === 'map'){ openMap('subj'); return; }
+    if (['edit','map','load','editors'].includes(a)){ startTT(a); return; }
+    if (a === 'ltab' && (!draft || draft.mode !== 'map')) return;
+    if (['mapsave','editadd','editdel','editundel','editsave','loadrun'].includes(a)){
+      const mode = a === 'mapsave' ? 'map' : a === 'loadrun' ? 'load' : 'edit';
+      if (saving || !draft || draft.mode !== mode || !draft.allowed || !sameLogin(draft.u)) return;
+    }
     if (a === 'ltab'){ switchLinkTab(b.dataset.k); return; }
     if (a === 'mapsave'){ saveMap(); return; }
     if (a === 'mapclose' || a === 'x'){ closeModal(); return; }
-    if (a === 'load'){ openLoad(); return; }
-    if (a === 'edit'){ openEdit(); return; }
     if (a === 'dupe'){ openDupe(); return; }
     if (a === 'dupgo'){ runDupe(); return; }
     if (a === 'editadd'){ editAdd(''); return; }
-    if (a === 'editnew'){ editAdd(toTT(b.dataset.s || '')); return; }
     if (a === 'editdel'){ editDel(b); return; }
     if (a === 'editundel'){ editUndel(b); return; }
     if (a === 'editsave'){ saveEdit(); return; }
@@ -11764,7 +12292,7 @@ var MAP_SEED = {"포토웍스":"AI포토웍스","디일러":"AI디일러","모�
     hookPwReset();
     setTimeout(hookPwReset, 1500);
     setTimeout(hookBrief, 1500);
-    pull();
+    startupRead = pull();
     loadOps().then(opsStatus);
     var n = 0, t = setInterval(function(){ if (hookAssign() || ++n > 40) clearInterval(t); }, 300);
   }
