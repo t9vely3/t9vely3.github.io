@@ -290,7 +290,7 @@
     }
     function people(){
       const hidden = new Set(state.hiddenDefaults.map(h => h.name));
-      const added = state.employees.map(e => e.name).filter(Boolean);
+      const added = state.employees.map(e => e.name).filter(n=>n&&!hidden.has(n));
       const defaults = DEFAULT_EMPLOYEES.filter(n => !hidden.has(n));
       const seen = new Set();
       return defaults.concat(added).filter(n => { if(!n || seen.has(n)) return false; seen.add(n); return true; });
@@ -657,17 +657,17 @@
       DEFAULT_EMPLOYEES.forEach((name,i) => {
         if(!hidden.has(name)) list.push({ id:"default-"+i, name:name, isDefault:true });
       });
-      state.employees.forEach(e => list.push({ id:e.id, name:e.name, isDefault:false }));
+      state.employees.filter(e=>!hidden.has(e.name)).forEach(e => list.push({ id:e.id, name:e.name, isDefault:false }));
 
       const rows = list.length ? list.map(e => {
         const status = e.name === state.me ? `<span class="pill pill-good">현재 로그인</span>` : (e.isDefault ? `<span class="pill">기본 계정</span>` : `<span class="pill pill-neutral">추가 계정</span>`);
         const action = e.name === state.me
           ? `<span style="color:var(--text-4);font-size:11px">삭제 불가</span>`
-          : `<button class="btn-danger" onclick="window.app.deleteEmployee('${esc(e.id)}','${esc(e.name)}',${e.isDefault})">삭제</button>`;
+          : `<button class="btn-danger" onclick="window.app.deleteEmployee('${esc(e.id)}','${esc(e.name)}',${e.isDefault})">명단 제외</button>`;
         return `<tr><td class="td-strong">${esc(e.name)}</td><td>${status}</td><td style="text-align:right">${action}</td></tr>`;
       }).join("") : `<tr><td colspan="3" class="empty-row">등록된 직원 없음</td></tr>`;
 
-      const hiddenList = state.hiddenDefaults.length ? state.hiddenDefaults.map(h => `<button class="kw-card" onclick="window.app.restoreDefault('${esc(h.id)}')"><div class="kw-card-name">${esc(h.name)}</div><div class="kw-card-meta">클릭하여 복구</div></button>`).join("") : `<div class="empty-row" style="padding:24px 0">숨김 처리된 기본 계정 없음</div>`;
+      const hiddenList = state.hiddenDefaults.length ? state.hiddenDefaults.map(h => `<button class="kw-card" onclick="window.app.restoreDefault('${esc(h.id)}')"><div class="kw-card-name">${esc(h.name)}</div><div class="kw-card-meta">클릭하여 복구</div></button>`).join("") : `<div class="empty-row" style="padding:24px 0">제외한 직원 없음</div>`;
 
       return renderShell(pageHeader("직원 관리", state.status?"":"로그인 가능한 이름 목록 관리") + `
         <div class="grid-2-eq">
@@ -677,12 +677,12 @@
             <button class="btn btn-primary" style="width:100%;padding:11px" onclick="window.app.saveEmployee()">+ 직원 추가</button>
           </div>
           <div class="panel">
-            <div class="panel-head"><div><div class="panel-title">숨김 처리된 기본 계정</div><div class="panel-sub">클릭하면 다시 활성화</div></div></div>
+            <div class="panel-head"><div><div class="panel-title">제외한 직원</div><div class="panel-sub">클릭하면 다시 활성화</div></div></div>
             <div class="kw-grid">${hiddenList}</div>
           </div>
         </div>
         <div class="panel" style="margin-top:18px">
-          <div class="panel-head"><div><div class="panel-title">직원 목록 (${list.length}명)</div><div class="panel-sub">기본 계정 삭제는 숨김 처리됨 · 추가 계정 삭제는 영구 삭제</div></div></div>
+          <div class="panel-head"><div><div class="panel-title">직원 목록 (${list.length}명)</div><div class="panel-sub">명단에서 제외해도 작성 기록은 보존됩니다.</div></div></div>
           <div class="table-wrap">
             <table>
               <thead><tr><th>이름</th><th>상태</th><th style="text-align:right">작업</th></tr></thead>
@@ -1152,6 +1152,7 @@
       async saveEmployee(){
         const name = state.forms.employee.name.trim();
         if(!name) return setStatus("이름을 입력하세요", true);
+        if(state.hiddenDefaults.some(h=>h.name===name))return setStatus("제외된 직원입니다. 복구를 선택하세요",true);
         if(people().includes(name)) return setStatus("이미 등록된 이름입니다", true);
         try{
           setStatus("저장 중…");
@@ -1162,16 +1163,10 @@
       },
       async deleteEmployee(id, name, isDefault){
         if(name === state.me) return setStatus("현재 로그인 계정은 삭제할 수 없습니다", true);
-        if(!confirm(name+" 삭제?\n\n해당 직원의 작성 기록도 함께 삭제됩니다.")) return;
+        if(!confirm(name+" 님을 재직 목록에서 제외할까요? 작성 기록은 보존됩니다."))return;
         try{
-          const related = state.records.filter(r => r.employee === name);
-          await Promise.all(related.map(r => deleteDoc(doc(db, COL.records, r.id))));
-          if(isDefault){
-            await addDoc(collection(db, COL.hiddenDefaults), { name, createdAt: serverTimestamp() });
-          } else {
-            await deleteDoc(doc(db, COL.employees, id));
-          }
-          setStatus(name+" 삭제 완료 · 기록 "+related.length+"건 삭제");
+          await addDoc(collection(db,COL.hiddenDefaults),{name,createdAt:serverTimestamp()});
+          setStatus("목록에서 제외했습니다. 기존 기록은 그대로입니다.");
         } catch(e){ console.error(e); setStatus("삭제 실패: "+(e.code||e.message), true); }
       },
       async restoreDefault(id){
