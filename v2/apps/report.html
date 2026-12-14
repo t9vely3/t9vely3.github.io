@@ -2076,6 +2076,19 @@ function applyGapBtn(){ const b=$("#wGap"); if(b){ b.textContent=`구분 여백 
 
 /* ── 오전 / 퇴근 모드 ── */
 let wMode="pm";
+window.addEventListener('message',e=>{
+ if(e.source!==parent||e.origin!==location.origin||!e.data?.aixReportToday)return;
+ const {date,mentor}=e.data;
+ const focus=()=>{
+  if(![...$("#wMentor").options].some(x=>x.value===mentor))return;
+  flushDraft();$("#wDate").value=date;$("#wMentor").value=mentor;loadForm();
+  const r=findRep(date,mentor); setWMode(r?.amDone?'pm':'am');
+  const label=r?.amDone&&r?.pmDone?'오늘 오전·퇴근 보고 완료':'월간 실적 입력과 보고 완료 체크는 별도입니다.';
+  $("#wState").textContent+=' · '+label;
+ };
+ let tries=0;const ready=setInterval(()=>{if(++tries>100){clearInterval(ready);return}
+ if(![...$("#wMentor").options].some(x=>x.value===mentor))return;clearInterval(ready);focus()},200);
+});
 function setWMode(m){
   wMode=m;
   $$("#wModePills .pill").forEach(b=>b.classList.toggle("on",b.dataset.m===m));
