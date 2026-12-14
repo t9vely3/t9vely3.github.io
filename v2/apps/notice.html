@@ -803,6 +803,10 @@ function dayRel(d){
 }
 function nameList(arr){ return arr.length > 4 ? arr.slice(0,4).join(", ") + ` 외 ${arr.length-4}명` : arr.join(", "); }
 
+window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==parent||!['unread','todo'].includes(e.data?.aixNotice))return;
+ Object.assign(S,{view:'list',q:'',cat:'전체',month:'',state:e.data.aixNotice});render();
+});
 function filteredNotices(ignoreCat){
   const q = S.q.trim().toLowerCase();
   return Store.notices.filter(n => {
