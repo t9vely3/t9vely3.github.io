@@ -59,7 +59,10 @@
         <div class="adm"><span>수강생 안내 편집</span><span>모든 팀원</span></div>
         <div class="adm"><span>국취 사전접수 관리</span><span>모든 팀원</span></div>
         <div class="adm"><span>공지 분류 · 팀원 이름</span><span>모든 팀원</span></div>
-        <div class="adm"><span>가입 승인</span><span><a href="../../old.html" target="_top" style="color:inherit">예전 화면에서</a></span></div>
+        <div id="inbox"></div>
+        <div class="adm"><button class="btn" id="editTT">시간표 권한</button><button class="btn" id="editRoad">로드맵 구성</button></div>
+        <div id="lastChanges" class="muted"></div>
+        <a id="backupLink" href="../backup.html" target="_blank" rel="noopener" hidden>백업 및 복원 검사</a>
       </section>
     </aside>
   </div>
@@ -77,6 +80,59 @@
 
   function canEdit() { return !!me && (me.email || "").toLowerCase() === OWNER; }
 
+  let timeAccess=null,layoutAccess=null,admin=false;
+  function rights(email){
+    const tt=timeAccess?(email===OWNER||timeAccess.editors?.includes(email)?'편집 대상':'조회'):'확인 불가';
+    const road=layoutAccess?(!layoutAccess.admins?.length||layoutAccess.admins.some(x=>x.toLowerCase()===email)?'편집 대상':'조회'):'확인 불가';
+    return '<small>시간표 '+tt+' · 로드맵 '+road+'</small>';
+  }
+  $("#editTT").onclick=()=>parent.postMessage({aixConfig:'students'},location.origin);
+  $("#editRoad").onclick=()=>parent.postMessage({aixConfig:'roadmap'},location.origin);
+  async function settingsInfo(snap,acc){
+    const user=C.auth.currentUser;
+    admin=!!user&&snap.docs.some(d=>d.id===user.uid&&d.data().status==='approved'&&d.data().role==='admin');
+    $("#backupLink").hidden=!admin;$("#editTT").hidden=!canEdit();
+    const stamp=t=>t?new Date(t).toLocaleString("ko-KR"):'미기록';
+    const pending=snap.docs.filter(d=>d.data().status==='pending');
+    $("#inbox").replaceChildren();
+    if(admin){
+      $("#inbox").textContent='가입 승인 대기 '+pending.length+'명';
+      pending.forEach(d=>{
+        const row=document.createElement('p'),u=d.data();row.textContent=(u.name||'이름 미지정')+' · '+u.email+' ';
+        for(const [st,title] of [['approved','승인'],['rejected','반려']]){
+          const b=document.createElement('button');b.className='btn sm';b.textContent=title;
+          b.onclick=async()=>{
+            if(!admin||dirty||AIX.READ_ONLY){AIX.toast('변경한 출입 권한을 먼저 저장해 주세요.');return}
+            if(!confirm(u.email+' 계정을 '+title+'할까요?'))return;
+            const name=String(u.name||(st==='approved'?prompt('표시할 이름'):'')||'').trim();
+            if(st==='approved'&&!name)return;
+            b.disabled=true;
+            try{
+              await db.runTransaction(async tx=>{
+                const a=await tx.get(db.collection('noticeboard_users').doc(user.uid)),now=await tx.get(d.ref);
+                if(a.data()?.role!=='admin'||a.data().status!=='approved'||now.data()?.status!=='pending'||now.data().email!==u.email)throw Error('권한 또는 신청 상태 변경');
+                tx.update(d.ref,{name,status:st});
+              });
+              if(st==='approved'){try{
+                const current=await db.collection("noticeboard_users").get();
+                const emails=current.docs.map(x=>x.data()).filter(x=>x.status==='approved'&&x.email).map(x=>x.email.toLowerCase());
+                const h=await AIX.helper('guide');await h.db.doc('_staff/list').set({emails,updatedAt:Date.now()},{merge:true});
+              }catch{alert('가입은 승인됐지만 안내 편집 명단 동기화에 실패했습니다. 안내 편집 권한을 확인하세요.')}}
+              location.reload();
+            }catch(e){b.disabled=false;alert('처리 실패 · '+e.message)}
+          };row.append(b);
+        }
+        $("#inbox").append(row);
+      });
+    }
+    let h;try{h=await AIX.helper('student')}catch{}
+    if(h){
+      const [a,b]=await Promise.allSettled([h.db.doc('access/timetable_editors').get(),h.db.doc('roadmap/main').get()]);
+      timeAccess=a.value?.data()||null;layoutAccess=b.value?.data()||null;
+    }
+    $("#lastChanges").textContent='목록 변경일 · 팀 '+stamp(acc.data()?.updatedAt)+' / 시간표 '+stamp(timeAccess?.updatedAt)+' / 로드맵 '+stamp(layoutAccess?.adminsChangedAt)+' · 실제 편집은 계정 인증 및 저장 권한에 따릅니다.';
+    render();
+  }
   function render() {
     var edit = canEdit();
     $("#lockCard").hidden = edit;
@@ -85,7 +141,7 @@
       var on = u.email === OWNER || allow === null || allow.indexOf(u.email) >= 0;
       var fixed = u.email === OWNER;
       return '<div class="mrow"><span class="who">' + esc((u.name || u.email).slice(0, 1)) + '</span>' +
-        '<span class="nm"><b>' + esc(u.name || "(이름 없음)") + '</b><small>' + esc(u.email) + '</small></span>' +
+        '<span class="nm"><b>' + esc(u.name || "(이름 없음)") + '</b><small>' + esc(u.email) + '</small>'+rights(u.email)+'</span>' +
         '<span class="role">' + (fixed ? "팀장 · 관리자" : (u.role === "admin" ? "관리자" : "팀원")) + '</span>' +
         '<button type="button" class="switch" role="switch" aria-label="' + esc(u.name || u.email) + ' 3-1팀 출입" aria-checked="' + on + '" data-i="' + i + '"' + (edit && !fixed ? "" : " disabled") + '></button></div>';
     }).join("");
@@ -125,6 +181,7 @@
       users.sort(function (a, b) { return (a.email === OWNER ? -1 : b.email === OWNER ? 1 : 0) || (a.name || "").localeCompare(b.name || "", "ko"); });
       var acc = await db.doc(ACCESS_DOC).get();
       allow = acc.exists && Array.isArray(acc.data().team31) ? acc.data().team31.map(function (x) { return String(x).toLowerCase(); }) : null;
+      settingsInfo(snap,acc).catch(()=>AIX.toast("추가 권한 조회 실패"));
       render();
     } catch (err) { $("#list").innerHTML = '<div class="blank">팀원 목록을 읽지 못했어요 (' + esc(err.code || "오류") + ')</div>'; }
   });
