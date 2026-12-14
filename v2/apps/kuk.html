@@ -58,7 +58,7 @@
         <button type="button" data-f="pending">미완료</button>
         <button type="button" data-f="done">신청완료</button>
         <button type="button" data-f="pass">가능</button>
-        <button type="button" data-f="fail">미달</button>
+        <button type="button" data-f="fail">미달</button><button type="button" data-f="archive">보관함</button><button type="button" hidden id="ownerClear"></button>
       </div>
       <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
         <input type="search" id="q" placeholder="이름 또는 연락처 검색" aria-label="이름 또는 연락처 검색"></label>
@@ -112,9 +112,19 @@
   }
 
   /* ---------- 화면 ---------- */
+  let ownerFilter='';
+  window.addEventListener('message',e=>{
+    if(e.origin!==location.origin||e.source!==parent||!e.data?.aixKuk)return;
+    keyword=$("#q").value='';ownerFilter=String(e.data.owner||'');
+    $('#ownerClear').hidden=!ownerFilter;$('#ownerClear').textContent=ownerFilter+' 담당 ×';
+    $('#tabs [data-f="pending"]').click()
+  });
+  $('#ownerClear').onclick=e=>{e.stopPropagation();ownerFilter='';e.target.hidden=true;render()};
   function visible() {
     var k = keyword.trim().replace(/[^0-9가-힣a-zA-Z]/g, "");
     return ROWS.filter(function (r) {
+      if((filter==='archive')!==!!r.archivedAt)return false;
+      if(ownerFilter&&String(r.followOwner||r.mentorName||'').trim()!==ownerFilter)return false;
       if (filter === "pass" && !r.pass) return false;
       if (filter === "fail" && r.pass) return false;
       if (filter === "pending" && isDone(r)) return false;
@@ -125,11 +135,11 @@
   }
   function renderSums() {
     var today = AIX.iso(new Date());
-    var cells = [
-      ["전체 접수", ROWS.length, ""],
-      ["오늘", ROWS.filter(function (r) { return r.savedAt && AIX.iso(new Date(r.savedAt)) === today; }).length, "var(--accent-text)"],
-      ["가능 판정", ROWS.filter(function (r) { return r.pass; }).length, ""],
-      ["신청완료", ROWS.filter(isDone).length, ""]
+    const live=ROWS.filter(r=>!r.archivedAt);var cells = [
+      ["전체 접수", live.length, ""],
+      ["오늘", live.filter(function (r) { return r.savedAt && AIX.iso(new Date(r.savedAt)) === today; }).length, "var(--accent-text)"],
+      ["가능 판정", live.filter(function (r) { return r.pass; }).length, ""],
+      ["신청완료", live.filter(isDone).length, ""]
     ];
     $("#sums").innerHTML = cells.map(function (c) {
       return '<div class="stat"><span class="k">' + c[0] + '</span><span class="v" style="color:' + c[2] + '">' + c[1] + "<small>건</small></span></div>";
@@ -138,15 +148,15 @@
   function render() {
     renderSums();
     var list = visible(), wrap = $("#listWrap");
-    if (!list.length) { wrap.innerHTML = '<div class="blank">' + (ROWS.length ? "조건에 맞는 접수가 없습니다." : "아직 접수된 건이 없습니다.") + "</div>"; return; }
+    if (!list.length && noMore) { wrap.innerHTML = '<div class="blank">' + (ROWS.length ? "조건에 맞는 접수가 없습니다." : "아직 접수된 건이 없습니다.") + "</div>"; return; }
     wrap.innerHTML = '<div class="table-wrap"><table class="tbl"><thead><tr>' +
       '<th>접수</th><th>이름</th><th class="hide-sm">연락처</th><th class="hide-sm">상담 멘토</th><th class="hide-sm">기준</th><th class="r">점수</th><th>판정</th><th>신청</th>' +
       "</tr></thead><tbody>" + list.map(function (r) {
         return '<tr class="click" data-id="' + esc(r.id) + '">' +
           '<td class="num muted">' + when(r.savedAt) + "</td>" +
-          "<td><b>" + esc(r.name) + "</b></td>" +
+          "<td><b>" + esc(r.name) + "</b><br><small>"+esc([r.followAction,r.followDate].filter(Boolean).join(" · "))+"</small></td>" +
           '<td class="hide-sm num">' + (esc(r.contact) || "—") + "</td>" +
-          '<td class="hide-sm">' + (esc(r.mentorName) || '<span class="muted">—</span>') + "</td>" +
+          '<td class="hide-sm">' + (esc(r.followOwner||r.mentorName) || '<span class="muted">—</span>') + "</td>" +
           '<td class="hide-sm muted">' + esc(r.track) + "</td>" +
           '<td class="r num"><b>' + esc(r.total) + "</b></td>" +
           '<td><span class="tag ' + (r.pass ? "ok" : "bad") + '">' + (r.pass ? "가능" : "미달") + "</span></td>" +
@@ -179,6 +189,22 @@
       '<div class="grp">신청 여부</div><div class="stbtns">' +
       '<button type="button" class="btn ' + (isDone(r) ? "" : "primary") + '" data-st="pending">미완료</button>' +
       '<button type="button" class="btn ' + (isDone(r) ? "primary" : "") + '" data-st="done">신청완료</button></div>';
+    $('#delBtn').textContent=r.archivedAt?'복원':'보관함으로';
+    $('#dBody').insertAdjacentHTML('beforeend','<div class="grp">후속 조치</div><div style="display:grid;gap:10px;grid-column:1/-1"><label>다음 조치 <select id="followAction"><option value="">미지정</option><option>연락 예정</option><option>서류 대기</option><option>다시 연락</option></select></label><label>담당자 <input id="followOwner" maxlength="60"></label><label>확인일 <input type="date" id="followDate"></label><button class="btn" id="followSave">후속 조치 저장</button></div>');
+    $('#followAction').value=r.followAction||'';$('#followOwner').value=r.followOwner||r.mentorName||'';$('#followDate').value=r.followDate||'';
+    $('#followSave').onclick=async()=>{
+      const patch={followAction:$('#followAction').value,followOwner:$('#followOwner').value.trim(),followDate:$('#followDate').value};
+      try{await db.collection(COL).doc(r.id).update(patch);Object.assign(r,patch);render();AIX.toast('후속 조치 저장 완료')}catch{AIX.toast('저장 실패')}
+    };
+    if(r.archivedAt){
+      const b=document.createElement('button');b.className='btn';b.textContent='영구 삭제';
+      b.onclick=async()=>{
+       if(!confirm(r.name+' 님 접수를 영구 삭제하면 복구할 수 없습니다. 계속할까요?'))return;
+       try{const ref=db.collection(COL).doc(r.id);
+       await db.runTransaction(async tx=>{const d=await tx.get(ref);if(!d.exists||d.data().archivedAt!==r.archivedAt)throw Error();tx.delete(ref)});
+       ROWS=ROWS.filter(x=>x.id!==r.id);if(current===r)closeDetail();render()}catch{AIX.toast('삭제 실패 · 최신 상태를 확인하세요')}
+      };$('#dBody').append(b)
+    }
     $("#veil").classList.add("on");
   }
   function closeDetail() { $("#veil").classList.remove("on"); current = null; }
@@ -202,11 +228,9 @@
   }
   $("#delBtn").addEventListener("click", async function () {
     if (!current) return; var r = current;
-    if (!confirm(r.name + " 님의 접수 건을 지울까요?\n지운 뒤에는 되돌릴 수 없습니다.")) return;
-    try {
-      await db.collection(COL).doc(r.id).delete();
-      ROWS = ROWS.filter(function (x) { return x.id !== r.id; }); closeDetail(); render(); AIX.toast("삭제했습니다");
-    } catch (e) { if (e.code !== "aix/read-only") AIX.toast("삭제하지 못했습니다"); }
+    const patch={archivedAt:r.archivedAt?null:new Date().toISOString()};
+    if(!confirm(r.name+(patch.archivedAt?' 님의 접수를 보관할까요?':' 님의 접수를 복원할까요?')))return;
+    try{await db.collection(COL).doc(r.id).update(patch);Object.assign(r,patch);if(current===r)closeDetail();render();AIX.toast(patch.archivedAt?'보관 완료':'복원 완료')}catch{AIX.toast('변경 실패')}
   });
 
   /* ---------- CSV (기존과 같은 열) ---------- */
