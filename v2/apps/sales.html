@@ -21,7 +21,7 @@
   } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
   import {
     getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc,
-    onSnapshot, query, orderBy, serverTimestamp, writeBatch, getDocs
+    onSnapshot, query, orderBy, serverTimestamp, writeBatch, getDocs, runTransaction
   } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 
   const firebaseConfig = {
@@ -41,7 +41,7 @@
   window.__fb = {
     app, auth, db, provider,
     collection, doc, addDoc, setDoc, updateDoc, deleteDoc,
-    onSnapshot, query, orderBy, serverTimestamp, writeBatch, getDocs,
+    onSnapshot, query, orderBy, serverTimestamp, writeBatch, getDocs, runTransaction,
     signInWithPopup, signInWithEmailAndPassword, onAuthStateChanged, signOut
   };
 
@@ -445,7 +445,8 @@
     <!-- 완납 · COD · 미등록 · 추등 칸에서만 보이는 안내 -->
     <div id="viewBanner" style="display:none;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);font-size:13px;line-height:1.5">
       <span id="viewBannerText" style="flex:1 1 300px"></span>
-      <button id="codImportBtn" class="btn btn-sm" onclick="openCodImport()" style="display:none">COD 대장 기록 가져오기</button>
+      <button id="codCompare" class="btn btn-sm" onclick="codCompareOpen()" style="display:none">수강생 잔액 대조</button>
+<button id="codImportBtn" class="btn btn-sm" onclick="openCodImport()" style="display:none">COD 대장 기록 가져오기</button>
       <button class="btn btn-primary btn-sm" onclick="openModal()" id="viewAddBtn">＋ 새로 쓰기</button>
     </div>
     <!-- KPI -->
@@ -602,7 +603,7 @@
     </div>
     <div style="padding:14px 20px;max-height:62vh;overflow:auto">
       <div style="font-size:13px;color:var(--muted);margin-bottom:8px;line-height:1.6">예전 COD 대장에 따로 적은 기록입니다. 체크한 기록만 상담 매출에 복사돼요. COD 대장 원본은 지우지 않고, 한 번 가져온 기록은 다시 나오지 않습니다.<br>'같은 이름 있음'은 이미 상담 매출에 같은 학생이 있다는 뜻이라 체크를 빼 두었어요. 다른 사람이면 체크해서 가져오세요.</div>
-      <div id="codImportList"></div>
+      <p id="codAuditText" style="line-height:1.7"></p><div id="codImportList"></div>
     </div>
     <div style="padding:14px 20px;border-top:1px solid var(--line-soft);display:flex;gap:8px">
       <button onclick="closeCodImport()" class="btn" style="flex:1">취소</button>
@@ -1731,7 +1732,7 @@ function setView(view, name){
   if(b){
     b.style.display = view === '전체' ? 'none' : 'flex';
     document.getElementById('viewBannerText').textContent = VIEW_TEXT[view] || '';
-    document.getElementById('codImportBtn').style.display = view === 'COD' ? '' : 'none';
+    document.getElementById('codImportBtn').style.display = view === 'COD' ? '' : 'none';document.getElementById('codCompare').style.display=view==='COD'?'':'none';
     document.getElementById('viewAddBtn').textContent = '＋ ' + (name || view) + ' 상담 쓰기';
   }
   renderAll();
@@ -1964,6 +1965,56 @@ function buildRowFromForm(){
    예전 'COD 대장'(cod_records)에 따로 적은 기록을 상담 기록으로 복사합니다.
    COD 대장 기록은 지우지 않고, 한 번 가져온 기록은 다시 가져오지 않습니다(fromCod). */
 let codCandidates = [];
+
+function codAudit(old,sales){
+ const linked=sales.filter(s=>s.fromCod),group=new Map(),seen=new Set(old.map(c=>c.id));
+ for(const r of linked){if(!group.has(r.fromCod))group.set(r.fromCod,[]);group.get(r.fromCod).push(r)}
+ let prior=0,after=0,ok=0,duplicates=0,missing=0;
+ for(const r of linked)after+=Math.max(Number(r.finalPrice)-Number(r.paid),0);
+ for(const c of old){
+ const list=group.get(c.id)||[],a=Number(c.amount),b=Math.max(c.balanceManual==null?a-Number(c.cod||0):Number(c.balanceManual),0);
+ prior+=b;if(!list.length){missing++;continue}
+ if(list.length!==1){duplicates++;continue}
+ const r=list[0];
+ if(Number.isFinite(a)&&Number.isFinite(b)&&a===Number(r.finalPrice)&&b===Math.max(Number(r.finalPrice)-Number(r.paid),0)&&String(c.name||'').trim()&&String(c.name).trim()===String(r.student||'').trim())ok++;
+ }
+ const extra=linked.filter(s=>!seen.has(s.fromCod)).length;
+ const match=old.length>0&&ok===old.length&&linked.length===old.length&&prior===after;
+ return {match,group,summary:'이전 대장 '+old.length+'건 · '+prior.toLocaleString()+'원 / 이관 매출 '+linked.length+'건 · '+after.toLocaleString()+'원 / 일치 '+ok+'건 · 미이관 '+missing+'건 · 중복 '+duplicates+'건 · 원본 없음 '+extra+'건 · '+(match?'대조 완료':'확인 필요')};
+}
+
+function codCompareOpen(){
+ const box=document.createElement('dialog');
+ box.style.cssText='padding:26px;border:0;border-radius:16px;color:#1f2937;width:min(620px,95vw);max-height:88vh';
+ box.innerHTML='<h3>수강생 잔액 대조</h3><p>원서번호와 등록일, 과정, 멘토를 확인하세요. 대조 결과만 표시합니다.</p><label>상담 매출 <select style="width:100%"></select></label><p id="codInfo"></p><label>수강생 <select style="width:100%"></select></label><p><button class="btn btn-primary">같은 등록 건으로 확인</button> <button class="btn">닫기</button></p><strong></strong>';
+ const [a,b]=box.querySelectorAll('select'),[verify,close]=box.querySelectorAll('button'),out=box.querySelector('strong'),info=box.querySelector('#codInfo');
+ const choices=rows.filter(r=>r.student&&(r.displayResult==='COD'||(Number(r.finalPrice)>Number(r.paid)&&Number(r.paid)>0)));
+ a.add(new Option('매출 선택',''));choices.forEach((r,i)=>a.add(new Option([r.date,r.student,r.mentor,r.course,format(r.finalPrice)+'원',r.id].join(' · '),i)));
+ let found=[],seq=0;
+ verify.disabled=true;
+ a.onchange=async()=>{
+ const token=++seq;b.replaceChildren(new Option('원서 선택',''));found=[];verify.disabled=true;info.textContent=out.textContent='';
+ const r=choices[a.value];if(!r)return;
+ try{
+ info.textContent='조회 중';
+ const h=await parent.AIX.helper('student');
+ const snap=await h.db.collection('students').where('name','==',String(r.student).trim()).get();
+ if(token!==seq)return;
+ found=snap.docs.map(d=>({...d.data(),id:d.id}));
+ found.forEach((s,i)=>b.add(new Option([s.appNum||s.id,s.name,s.mentor||'멘토 미지정',s.course||'과정선택안됨',s.regDate||'등록일 미입력',s.contact?'끝 '+String(s.contact).slice(-4):'',s.isRefunded?'환불':''].join(' · '),i)));
+ info.textContent=found.length?'동명이인 및 재등록 여부를 확인하세요.':'이름이 일치하는 수강생이 없습니다.';
+ }catch{if(token===seq)info.textContent='조회 실패 · 인트라넷 로그인과 수강생 조회 권한을 확인하세요.'}
+ };
+ b.onchange=()=>{verify.disabled=!found[b.value];out.textContent=''};
+ verify.onclick=()=>{
+ const r=choices[a.value],s=found[b.value];if(!s||!r)return;
+ if(!rows.includes(r)){out.textContent='매출이 갱신되었습니다. 다시 열어 주세요.';return}
+ if([r.paid,r.finalPrice,s.codBalance].some(x=>x==null||String(x).trim()===''||!Number.isFinite(Number(x)))){out.textContent='금액 미입력 · 잔액을 확인하세요.';return}
+ const sale=Math.max(0,Number(r.finalPrice)-Number(r.paid)),diff=Number(s.codBalance)-sale;
+ out.textContent='수강생 '+Number(s.codBalance).toLocaleString()+'원 − 매출 잔액 '+sale.toLocaleString()+'원 = '+diff.toLocaleString()+'원';
+ };
+ close.onclick=()=>box.close();box.onclose=()=>box.remove();document.body.append(box);box.showModal();
+}
 async function openCodImport(){
   const fb = window.__fb;
   const box = document.getElementById('codImportList');
@@ -1971,9 +2022,13 @@ async function openCodImport(){
   box.innerHTML = '<div class="panel-empty">COD 대장을 읽는 중...</div>';
   try{
     const snap = await fb.getDocs(fb.collection(fb.db, 'cod_records'));
-    const done = new Set(rows.map(r => r.fromCod).filter(Boolean));
+    const sales=await fb.getDocs(fbCollection());
+    if(snap.metadata.fromCache||sales.metadata.fromCache)throw Error('온라인 상태에서 다시 시도하세요');
+    const audit=codAudit(snap.docs.map(d=>({...d.data(),id:d.id})),sales.docs.map(d=>d.data()));
+    document.getElementById('codAuditText').textContent=audit.summary;
+    const done=new Set(audit.group.keys());
     const names = new Set(rows.map(r => String(r.student||'').replace(/\s/g,'')).filter(Boolean));
-    codCandidates = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+    codCandidates = snap.docs.map(d => ({ ...d.data(),id:d.id }))
       .filter(c => !done.has(c.id) && String(c.name||'').trim())
       .map(c => {
         const amount = Number(c.amount||0), cod = Number(c.cod||0);
@@ -1981,7 +2036,7 @@ async function openCodImport(){
         return { ...c, amount, paidAmt: Math.max(amount - bal, 0), bal: Math.max(bal,0), same: names.has(String(c.name).replace(/\s/g,'')) };
       })
       .sort((a,b) => String(b.date||'').localeCompare(String(a.date||'')));
-    if(!codCandidates.length){ box.innerHTML = '<div class="panel-empty">가져올 기록이 없어요. COD 대장 기록이 모두 상담 매출에 들어와 있습니다.</div>'; return; }
+    if(!codCandidates.length){ box.innerHTML = '<div class="panel-empty">추가로 가져올 수 있는 기록이 없습니다. 위 대조 결과를 확인하세요.</div>'; return; }
     box.innerHTML = codCandidates.map((c,i) => `
       <label style="display:grid;grid-template-columns:24px 92px 1fr 90px 120px 120px;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid var(--line-soft);font-size:13px;cursor:pointer">
         <input type="checkbox" data-i="${i}" ${c.same ? '' : 'checked'} style="width:18px;height:18px">
@@ -2038,6 +2093,7 @@ function toServerRow(obj){
   return {
     id: obj.id || '',
     date: obj.date,
+    ...(obj.fromCod?{fromCod:obj.fromCod}:{}),
     deadline: obj.deadline,
     student: obj.student,
     mentor: obj.mentor,
@@ -2102,6 +2158,15 @@ async function apiCall(action, payload){
       row.createdAt = fb.serverTimestamp();
       row.updatedAt = fb.serverTimestamp();
       row.updatedBy = currentUserEmail || null;
+      if(row.fromCod){
+       const ref=fb.doc(fbCollection(),'legacy_'+row.fromCod);
+       await fb.runTransaction(fb.db,async tx=>{
+        if((await tx.get(ref)).exists())throw Error('이미 이관한 건입니다');
+        const src=await tx.get(fb.doc(fb.db,'cod_records',row.fromCod)),c=src.data();
+        if(!c||String(c.name||'').trim()!==row.student||Number(c.amount)!==row.finalPrice||Math.max(0,Number(c.amount)-Number(c.balanceManual??(c.amount-Number(c.cod||0))))!==row.paid)throw Error('대장이 바뀌었습니다. 다시 대조하세요');
+        tx.set(ref,row);
+       });return {ok:true,id:ref.id};
+      }
       const ref = await fb.addDoc(fbCollection(), row);
       return { ok:true, id: ref.id };
     }
