@@ -476,7 +476,16 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
   .q-summary-box, .q-bottom-section, .q-promotions-box, .q-policies { page-break-inside: avoid; break-inside: avoid; }
 }
 </style>
-</head>
+<style>
+.qtools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.qtools button,.qtools input,#qReview button{font:inherit;font-size:12px;border:1px solid #cdd6d3;padding:7px 9px;border-radius:7px;background:#fff;color:#213733}
+.qtools button,#qReview button{cursor:pointer}.qtools button:first-child{background:#164f45;color:#fff}
+.qtools button:disabled{opacity:.55}.qlead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#eff6f3;color:#143d37;font-size:12px;margin-bottom:13px;border-radius:9px;overflow-wrap:anywhere}
+.qlead strong{font-size:20px;white-space:nowrap}.qlead b{display:block;font-size:14px}
+#qReview:not(:empty),#qDiff:not(:empty){font-size:12px;background:#fff4dd;color:#68420a;padding:10px;white-space:pre-line;line-height:1.6;border-radius:8px}
+#qDiff{margin:0 20px;max-height:128px;overflow:auto}.col-student small{display:block;font-weight:400;font-size:10px;color:#627271;overflow-wrap:anywhere}
+@media(max-width:650px){.qlead{flex-wrap:wrap}}
+</style></head>
 <body>
 
 <div class="lock-screen" id="lockScreen">
@@ -502,8 +511,9 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
       <span id="editingBannerText"></span>
       <button onclick="cancelEditing()">새 견적으로 전환</button>
     </div>
-    <h1>견적서 작성</h1>
-    <div class="sub">SBS ACADEMY AIX · HONGDAE <span style="color:#0F8A5F; margin-left:6px; font-weight:700;">● FIRESTORE</span></div>
+    <h1>견적서 작성</h1><div class="qtools"><button onclick="saveQuoteFlow()">저장</button><button onclick="printQuotation()">인쇄 미리보기</button><button onclick="openHistory()">이력 · 비교</button></div>
+<div id="qSource" style="font-size:12px;line-height:1.55;margin:6px 0"></div><div id="qReview" role="status"></div>
+    <div class="sub">SBS ACADEMY AIX · HONGDAE </div>
 
     <div class="doc-tabs">
       <button class="doc-tab active" data-doc="normal">일반 견적서</button>
@@ -581,15 +591,13 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
 <div class="fab-wrap" id="fabWrap">
   <div class="fab-menu" id="fabMenu">
     <div class="who" id="fabWho"></div>
-    <button class="primary" onclick="fabRun(printQuotation)">📄 PDF 저장 / 인쇄</button>
-    <button onclick="fabRun(saveQuoteFlow)">💾 견적 저장</button>
-    <button onclick="fabRun(openHistory)">📋 저장 이력</button>
+    <button class="primary" onclick="fabRun(()=>saveQuoteFlow(true))">저장 후 인쇄</button>
     <div class="sep"></div>
     <button onclick="fabRun(openMaster)">⚙ 마스터 편집</button>
     <button onclick="fabRun(resetAll)">↺ 초기화</button>
     <button onclick="fabRun(logout)">→ 로그아웃</button>
   </div>
-  <button class="fab-btn" id="fabBtn" onclick="toggleFab(event)">메뉴 <span class="caret">▲</span></button>
+  <button class="fab-btn" id="fabBtn" onclick="toggleFab(event)">관리 <span class="caret">▲</span></button>
 </div>
 
 <div class="modal-overlay" id="masterModal">
@@ -694,7 +702,12 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
       <button class="close" onclick="closeHistory()">×</button>
     </div>
     <div class="modal-body" style="padding: 0;">
-      <div class="mentor-tabs" id="mentorTabs"></div>
+      <div class="qtools" style="padding:0 20px">
+<input id="hWord" type="search" placeholder="이름 · 연락처 끝자리 · 번호" oninput="renderHistory()">
+<select id="hDateMode" aria-label="날짜 기준" onchange="renderHistory()"><option value="issued">발행일</option><option value="saved">저장일</option></select><input id="hFrom" aria-label="발행 시작일" type="date" onchange="renderHistory()"> ~
+<input id="hTo" aria-label="발행 종료일" type="date" onchange="renderHistory()">
+<button id="hOlder" onclick="olderQuotes(this)">이전 기록 더 보기</button>
+<button onclick="compareQuotes()">두 견적 비교</button></div><div id="qDiff" role="status"></div><div class="mentor-tabs" id="mentorTabs"></div>
       <div id="historyList"></div>
     </div>
     <div class="modal-footer">
@@ -851,6 +864,68 @@ setupLockScreen();
 
 const DEFAULT_DATA = {"version": 3, "departments": [{"id": "d0", "name": "아트웍", "processes": [{"id": "d0p0", "name": "기본", "duration": "", "courses": [{"id": "d0p0c0", "subject": "발상과표현", "desc": "아이디어와 표현 (머리속에 떠오르는 아이디어나 기획들을 핸드 드로잉으로 표현하는 과정)", "fee": 400000}, {"id": "d0p0c1", "subject": "색채학", "desc": "색에 대한 이해 (색이주는 효과 / 감정 / 느낌을 시각화 하는 과정)", "fee": 400000}, {"id": "d0p0c2", "subject": "해부학", "desc": "인체 및 캐릭터 드로잉을 하기 위한 드로잉 과정 (관절 / 인체 / 비율 / 움직임)", "fee": 400000}, {"id": "d0p0c3", "subject": "조소", "desc": "인체 및 캐릭터 드로잉을 하기 위한 모형제작 과정 (관절 / 인체 / 비율 / 움직임 / 근육)", "fee": 400000}]}]}, {"id": "d1", "name": "디지털드로잉", "processes": [{"id": "d1p0", "name": "기본", "duration": "", "courses": [{"id": "d1p0c0", "subject": "디지털드로잉1", "desc": "인물이나 캐릭터 중심의 핸드 드로잉 과정 (연필/크로키북 필요)", "fee": 500000}, {"id": "d1p0c1", "subject": "디지털드로잉2", "desc": "포토샵을 사용한 디지털 타블렛에 피드백 드로잉 수업을 진행", "fee": 500000}, {"id": "d1p0c2", "subject": "디지털드로잉PO", "desc": "모작 -> 창작 변경 / 타블렛 개인 드로잉 포트폴리오 준비 과정", "fee": 500000}, {"id": "d1p0c3", "subject": "Ai아트웍", "desc": "Ai 명령어 활용 / 아트웍 이미지 제작과정", "fee": 600000}, {"id": "d1p0c4", "subject": "스토리보드", "desc": "테블렛을 활용한 시나리오 / 스토리 기획 연출 제작 과정", "fee": 500000}, {"id": "d1p0c5", "subject": "크리에이터굿즈", "desc": "공모전 및 굿즈 관련 저작권등록 기획 연출 제작 과정 (굿즈작가 활동 및 SNS 활동 포함)", "fee": 600000}]}]}, {"id": "d2", "name": "편집디자인", "processes": [{"id": "d2p0", "name": "기본", "duration": "", "courses": [{"id": "d2p0c0", "subject": "포토샵", "desc": "픽셀형식 / 이미지나 사진을 보정, 효과, 합성, 리터칭 하는 편집 프로그램", "fee": 350000}, {"id": "d2p0c1", "subject": "일러스트", "desc": "벡터기반 / 그래픽 생성형 이미지로 도형, 픽토그램, 이모티콘, 아이콘, 로고 등 그래픽 생성 작업", "fee": 350000}, {"id": "d2p0c2", "subject": "포토웍스", "desc": "포토샵 심화 실습 과정으로 포토샵의 모든 기능을 활용한 실전 포토샵 작업 경험 수업", "fee": 400000}, {"id": "d2p0c3", "subject": "디일러", "desc": "일러스트 심화 그래픽 드로잉 생성 과정으로 인물/폴리곤/팝아트/제품/3D 등 그래픽 경험 수업", "fee": 400000}, {"id": "d2p0c4", "subject": "인디자인", "desc": "그래픽 시각 자료를 인쇄, 출판, 출력물 형태에 맞춰 레이아웃 페이지 설정하는 프로그램", "fee": 400000}, {"id": "d2p0c5", "subject": "어드밴스디자인", "desc": "앨범자켓, 포스터 등 실제 시각디자이너들이 하는 실무 업무들을 경험하는 수업", "fee": 400000}, {"id": "d2p0c6", "subject": "브랜딩디자인", "desc": "브랜드의 제품의 특징과 정보에 맞게 시각 이미지로 제작하는 과정 (패키지,상품,브랜딩디자인)", "fee": 500000}, {"id": "d2p0c7", "subject": "Ai심화 편집", "desc": "GPT / 미드저니 / 런웨이 등 시각편집 전문 AI 프로그램을 활용한 시각편집 디자인 심화 과정", "fee": 600000}, {"id": "d2p0c8", "subject": "편집포폴1", "desc": "편집 디자인 포트폴리오 기획 / 연출 / 컨셉 과정 (포폴 기초 설계 및 방향 설정)", "fee": 500000}, {"id": "d2p0c9", "subject": "편집포폴2", "desc": "편집 디자인 포트폴리오 제작 과정", "fee": 500000}, {"id": "d2p0c10", "subject": "편집포폴3", "desc": "편집 디자인 포트폴리오 제작 과정", "fee": 500000}]}]}, {"id": "d3", "name": "웹디자인", "processes": [{"id": "d3p0", "name": "기본", "duration": "", "courses": [{"id": "d3p0c0", "subject": "UI/UX", "desc": "웹 페이지를 구현하기 전에 사용자 경험을 활용 및 아이디어 도출을 알려주는 기획을 팀으로 진행", "fee": 500000}, {"id": "d3p0c1", "subject": "피그마1", "desc": "피그마를 통한 프로토타입구현 (UI/UX는 사용자를 고려한 인터페이스와 레이아웃 제작)", "fee": 500000}, {"id": "d3p0c2", "subject": "피그마2", "desc": "페르소나 선정을 하여 모션의 기획 및 개인작업을 통해 프로토타입 및 기획서까지의 준포폴", "fee": 500000}, {"id": "d3p0c3", "subject": "웹1", "desc": "HTML + CSS 기초 코딩 과정 (기초 웹 사이트 제작)", "fee": 450000}, {"id": "d3p0c4", "subject": "웹2", "desc": "HTML5 + CSS3 최신 웹 사이트 코딩 과정 (트렌디한 웹 사이트 제작-반응형, 모바일웹제작)", "fee": 450000}, {"id": "d3p0c5", "subject": "웹3", "desc": "자바스크립트 + 제이쿼리 (만들어진 웹 페이지에 기능 / 모션 / 움직임을 설정하는 과정)", "fee": 450000}, {"id": "d3p0c6", "subject": "AI 웹디자인", "desc": "피그마 MAKE와 AI툴을 활용하여 Ai로 웹사이트 제작(반응형)", "fee": 600000}, {"id": "d3p0c7", "subject": "디자인포폴", "desc": "웹디자인 상세페이지 등 기획과정", "fee": 500000}, {"id": "d3p0c8", "subject": "편집포폴", "desc": "디자인 포트폴리오 작업 진행 과정", "fee": 500000}, {"id": "d3p0c9", "subject": "코딩포폴", "desc": "웹퍼블리싱 / 반응형 웹 코딩 포트폴리오 준비 과정", "fee": 500000}]}]}, {"id": "d4", "name": "실내건축", "processes": [{"id": "d4p0", "name": "기본", "duration": "", "courses": [{"id": "d4p0c0", "subject": "실내건축자격증1", "desc": "실내건축자격증 캐드 대비반 (부족할 경우 재수강 or 정규 캐드 수업 참여)", "fee": 450000}, {"id": "d4p0c1", "subject": "실내건축자격증2", "desc": "실내건축자격증 스케치업 대비반 (부족할 경우 재수강 or 정규 스케치업 수업 참여)", "fee": 450000}, {"id": "d4p0c2", "subject": "실내건축자격증3", "desc": "실내건축 기능사/산업기사/기사 대비/모의테스트(기초 이론부터 자격증 시험 대비까지 진행)", "fee": 450000}, {"id": "d4p0c3", "subject": "실내건축자격증4", "desc": "실내건축 기능사/산업기사/기사 대비/모의테스트(기초 이론부터 자격증 시험 대비까지 진행)", "fee": 450000}, {"id": "d4p0c4", "subject": "실내건축자격증5", "desc": "실내건축 기능사/산업기사/기사 대비/모의테스트(기초 이론부터 자격증 시험 대비까지 진행)", "fee": 450000}, {"id": "d4p0c5", "subject": "실내건축자격증6", "desc": "실내건축 기능사/산업기사/기사 대비/모의테스트(기초 이론부터 자격증 시험 대비까지 진행)", "fee": 450000}, {"id": "d4p0c6", "subject": "스케치1", "desc": "기초 선연습 / 공간감각 연습 / 소점 개념 공부 / 마감재 스케치", "fee": 450000}, {"id": "d4p0c7", "subject": "스케치2", "desc": "1소점 공간 스케치 (연필), 2소점 공감 스케치(연필), 마카 작업", "fee": 450000}, {"id": "d4p0c8", "subject": "스케치3", "desc": "상세 컷 공산 스케치 , 건축 스케치 , 개별작업", "fee": 450000}, {"id": "d4p0c9", "subject": "제품 스케치", "desc": "제품디자인 관련 스케치 수업", "fee": 450000}, {"id": "d4p0c10", "subject": "배경 스케치", "desc": "배경,공간 디자인 관련 스케치 수업", "fee": 450000}, {"id": "d4p0c11", "subject": "캐드1", "desc": "캐드 프로그램 기초과정으로 기본 인터페이스 / 명령어 / 단축키 등 캐드 프로그램 배우는 수업", "fee": 400000}, {"id": "d4p0c12", "subject": "캐드2", "desc": "건축 & 인테리어 용도로 실무 도면 설계 과정", "fee": 400000}, {"id": "d4p0c13", "subject": "스케치업1", "desc": "교재 중심 인터페이스 모델링 기초(외부 건축 인테리어 중심 벽/뼈대 등 공간,루비 포함,렌더링)", "fee": 500000}, {"id": "d4p0c14", "subject": "스케치업2", "desc": "모델링 심화 (실내 인테리어 중심)", "fee": 500000}, {"id": "d4p0c15", "subject": "스케치업3", "desc": "스케치업 렌더링 종합반 (V-Ray 심화 + 엔스케이프 작업)", "fee": 500000}, {"id": "d4p0c16", "subject": "맥스1", "desc": "교재 활용 / 직선 위주의 모델링 작업 진행 (벽 / 뼈대 등 공간 모델링)", "fee": 450000}, {"id": "d4p0c17", "subject": "맥스2", "desc": "모델링 예제 진행 / 곡선 위주의 모델링 작업 진행 (제품 / 사물 / 기물 / 가구 등 사물 모델링)", "fee": 450000}, {"id": "d4p0c18", "subject": "V-ray", "desc": "맥스 모델링-현실적이고 감각있는 결과물로 변환하기 위한 랜더링 과정 (조명/빛/재질 등)", "fee": 450000}, {"id": "d4p0c19", "subject": "라이노", "desc": "넙스 (NURBS) 기반 3D 모델링", "fee": 550000}, {"id": "d4p0c20", "subject": "BIM1", "desc": "레빗 기초진행 (바닥 /계단 / 벽 / 천장 / 지붕 / 문 등 구성요소 제작, 매스 모델링, 렌더링 기초)", "fee": 500000}, {"id": "d4p0c21", "subject": "BIM2", "desc": "레빗 심화진행 (평면도 주석표현 / 면적도 작성 / 입면도 작성 / 모델링 주요 작업)", "fee": 500000}, {"id": "d4p0c22", "subject": "인포폴1", "desc": "포트폴리오 기획 및 방향성 설정 / 포트폴리오 제작 준비 과정", "fee": 500000}, {"id": "d4p0c23", "subject": "인포폴2", "desc": "인테리어 과정 / 취업 포트폴리오 제작과정", "fee": 500000}, {"id": "d4p0c24", "subject": "인포폴3", "desc": "인테리어 과정 / 취업 포트폴리오 제작과정", "fee": 500000}]}]}, {"id": "d5", "name": "모션그래픽", "processes": [{"id": "d5p0", "name": "기본", "duration": "", "courses": [{"id": "d5p0c0", "subject": "프리미어", "desc": "영상편집 과정 (컷 편집 / BGM / 자막 / 필터)", "fee": 500000}, {"id": "d5p0c1", "subject": "에펙1", "desc": "에펙기초 과정 (인터페이스 / 명령어 / 단축키 / 기능 위주 수업)", "fee": 550000}, {"id": "d5p0c2", "subject": "에펙2", "desc": "에펙심화 과정 (에펙 비쥬얼 이펙트 효과 위주 수업) + 플러그인 포함 수업", "fee": 550000}, {"id": "d5p0c3", "subject": "합성에펙", "desc": "에펙고급 과정 (포토샵을 활용한 합성 이펙트 위주 수업 / 드라마, 영화 인트로 / 콜라주)", "fee": 550000}, {"id": "d5p0c4", "subject": "플랫모션", "desc": "에펙고급 과정 (일러스트 플랫 소스 모션작업 / 애니메이션 위주 수업)", "fee": 550000}, {"id": "d5p0c5", "subject": "유크리1", "desc": "기획 - 유튜브 채널 생성 및 운영 (썸네일 제작부터 수익구조 등 컨셉 도출 및 유튜브 시작단계)", "fee": 600000}, {"id": "d5p0c6", "subject": "유크리2", "desc": "촬영-유튜브 컨셉에 맞는 장비를 활용한 실제 촬영 실습(장비선택/촬영구도 등 실전 수업)", "fee": 600000}, {"id": "d5p0c7", "subject": "유크리3", "desc": "편집 - 유튜브 영상 수준의 에펙 & 프리미어 활용 실전 수업", "fee": 600000}, {"id": "d5p0c8", "subject": "AI크리에이터 유튜브1", "desc": "AI의 기본 원리 파악 및 유튜브 채널 운영실습을 통한 구체화 및 영상제작&업로드", "fee": 600000}, {"id": "d5p0c9", "subject": "AI크리에이터 유튜브2", "desc": "AI유튜브크리에이터 1에서 업로드한 영상을 기반으로 데이터분석 및 채널 운영방향성 수정", "fee": 600000}, {"id": "d5p0c10", "subject": "영상편집실전", "desc": "영상 촬영본으로 영상툴을 활용해 영상 제작 실습(feat. 숏폼콘텐츠, 유튜브 콘텐츠, 취업연계)", "fee": 500000}, {"id": "d5p0c11", "subject": "영상편집포폴", "desc": "포폴과정(기획-촬영-편집 과정)포폴로 나오는 것: 기획안 1개,기획안에서 나온 편집본 1개", "fee": 500000}, {"id": "d5p0c12", "subject": "2D모션포폴", "desc": "2D모션그래픽 포트폴리오 작업 - 결과물 생성 과정", "fee": 500000}, {"id": "d5p0c13", "subject": "Ai심화 모션", "desc": "GPT/Sora/런웨이/C4D/에펙 등 영상디자인 전문 AI 프로그램을 활용한 모션 디자인 심화과정", "fee": 600000}, {"id": "d5p0c14", "subject": "시포디1", "desc": "3D 모델링 과정", "fee": 600000}, {"id": "d5p0c15", "subject": "시포디2", "desc": "애니메이팅 / 리깅 과정", "fee": 600000}, {"id": "d5p0c16", "subject": "시포디3", "desc": "옥테인 랜더링 기초 과정 (쉐이딩 / 맵핑 / 텍스쳐링 / 재질테스트 / 빛계산)", "fee": 600000}, {"id": "d5p0c17", "subject": "비주얼모션1", "desc": "옥테인 프로그램 습득 (렌더링 고급과정)", "fee": 600000}, {"id": "d5p0c18", "subject": "비주얼모션2", "desc": "에펙 & C4D 합성 과정", "fee": 600000}, {"id": "d5p0c19", "subject": "비주얼모션3", "desc": "VFX 특수효과 (물/불/연기/폭발 등 특수효과 제작)를 활용 포트폴리오 기획 및 제작 빌드업", "fee": 600000}, {"id": "d5p0c20", "subject": "3D모션포폴1", "desc": "포폴 기획 & 연출 (컨셉 / 스토리보드 / 자료수집)", "fee": 500000}, {"id": "d5p0c21", "subject": "3D모션포폴2", "desc": "포폴 소스 제작 (제작에 필요한 소스 생성 및 수집)", "fee": 500000}, {"id": "d5p0c22", "subject": "3D모션포폴3", "desc": "포폴 제작 (최종 결과물로 완성)", "fee": 500000}]}]}, {"id": "d6", "name": "마야", "processes": [{"id": "d6p0", "name": "기본", "duration": "", "courses": [{"id": "d6p0c0", "subject": "마야기초1", "desc": "마야과정 기초 선수강 과정 (인터페이스 / 단축키 / 명령어 / 기능)", "fee": 600000}, {"id": "d6p0c1", "subject": "마야기초2", "desc": "마야과정 기초 선수강 과정 (인터페이스 / 단축키 / 명령어 / 기능)", "fee": 600000}, {"id": "d6p0c2", "subject": "모델링1", "desc": "모델링 기초 (메카닉 모델링 / 자동차, 기차, 제품 등)", "fee": 600000}, {"id": "d6p0c3", "subject": "모델링2", "desc": "모델링 심화1 (캐릭터 모델링 / 하드서페이스 모델링)", "fee": 600000}, {"id": "d6p0c4", "subject": "모델링3", "desc": "모델링 심화2 (인체 모델링 / Zbrush 활용한 스컬핑 모델링)", "fee": 600000}, {"id": "d6p0c5", "subject": "룩뎁1", "desc": "룩뎁 기초 (UV 맵핑 / 쉐이딩 / 텍스쳐링 / 라이팅)", "fee": 600000}, {"id": "d6p0c6", "subject": "룩뎁2", "desc": "룩뎁 심화1 (서브스텐스 페인터 / 아놀드 렌더 기초 심화)", "fee": 600000}, {"id": "d6p0c7", "subject": "룩뎁3", "desc": "룩뎁 심화2 (마블러스 / 서브스텐스 페인터 심화)", "fee": 600000}, {"id": "d6p0c8", "subject": "애니1", "desc": "애니메이션 기초 (리깅 기초 -> 리깅 심화 / 뼈대작업, 관절)", "fee": 600000}, {"id": "d6p0c9", "subject": "애니2", "desc": "애니메이션 심화1 (리깅 심화 / 애니메이션 12법칙 적용)", "fee": 600000}, {"id": "d6p0c10", "subject": "애니3", "desc": "애니메이션 심화2 (애니메이션 심화 예제 실습 작업)", "fee": 600000}, {"id": "d6p0c11", "subject": "후디니1", "desc": "프로스듀얼 모델링 (후디니 사용법)", "fee": 600000}, {"id": "d6p0c12", "subject": "후디니2", "desc": "후디니 VFX (액체 작업) + 후디니 VFX (불 / 불꽃 / 폭발)", "fee": 600000}, {"id": "d6p0c13", "subject": "후디니3", "desc": "후디니 VFX (기체 작업)", "fee": 600000}, {"id": "d6p0c14", "subject": "언리얼엔진1", "desc": "언리얼엔진 tool 기초 (인터페이스 / 단축키 / 명령어 / 기능)", "fee": 600000}, {"id": "d6p0c15", "subject": "언리얼엔진2", "desc": "얼리얼엔진 심화1 (심화 예제 실습 작업 / 모델링, 렌더링)", "fee": 600000}, {"id": "d6p0c16", "subject": "언리얼엔진3", "desc": "언리얼엔진 심화2 (심화 예제 실습 작업 / 애니메이팅, 다이나믹 이펙트)", "fee": 600000}, {"id": "d6p0c17", "subject": "컴포지팅1", "desc": "합성 컴포지팅 누크 기초과정 (매치무비 / 간판교체 합성 / 크로마키 / 리무빙 / 누끼)", "fee": 600000}, {"id": "d6p0c18", "subject": "컴포지팅2", "desc": "합성 컴포지팅 누크 심화과정 (3D 누크 / 3D 라이팅 / 트레킹 / 우주배경 / 매트페인팅)", "fee": 600000}, {"id": "d6p0c19", "subject": "컴포지팅3", "desc": "합성 컴포지팅 에펙 / 누크 연동 매트페인팅 실무", "fee": 600000}, {"id": "d6p0c20", "subject": "지브러쉬1", "desc": "지브러시 기초 인터페이스 / 캐릭터 제작 진행", "fee": 600000}, {"id": "d6p0c21", "subject": "지브러쉬2", "desc": "지브러시 심화 리얼리티 크리처 제작 > 디테일 > 텍스처링", "fee": 600000}, {"id": "d6p0c22", "subject": "블렌더", "desc": "3D 프로그램 모델링 과정", "fee": 600000}, {"id": "d6p0c23", "subject": "마야포폴", "desc": "종합 PO 진행", "fee": 600000}, {"id": "d6p0c24", "subject": "모델링/룩뎁PO", "desc": "모델링 / 렌더링 / 룩뎁 포트폴리오 1-6개월", "fee": 600000}, {"id": "d6p0c25", "subject": "애니PO", "desc": "애니메이션 포트폴리오 작업 1-6개월", "fee": 600000}, {"id": "d6p0c26", "subject": "VFXPO", "desc": "CG 특수효과 포트폴리오 작업 1-6개월", "fee": 600000}, {"id": "d6p0c27", "subject": "합성PO", "desc": "합성 컴포지팅 포트폴리오 작업 1-6개월", "fee": 600000}]}]}, {"id": "d7", "name": "OA", "processes": [{"id": "d7p0", "name": "기본", "duration": "", "courses": [{"id": "d7p0c0", "subject": "모스", "desc": "마이크로소프트사주관 국제공인자격증 엑셀 / 파워포인트 / 액세스 / 워드", "fee": 350000}, {"id": "d7p0c1", "subject": "엑셀실무", "desc": "컴활2급 실기 시험 대비 (엑셀 중급) + 엑셀 실무 스킬업", "fee": 350000}, {"id": "d7p0c2", "subject": "컴활", "desc": "컴활1급 실기 시험 대비 (엑셀 상급 + 엑세스 상급)", "fee": 350000}, {"id": "d7p0c3", "subject": "전산회계1급", "desc": "회계원리 / 원가회계 / 세무회계(부가가치세법)", "fee": 600000}, {"id": "d7p0c4", "subject": "전산세무2급", "desc": "재무회계 / 원가회계 / 세무회계(부가가치세법, 소득세법)", "fee": 600000}, {"id": "d7p0c5", "subject": "전산세무1급", "desc": "세무회계(법인세법, 부가가치세법, 소득세법, 조세특례제한법)", "fee": 750000}]}]}, {"id": "d8", "name": "자격증대비", "processes": [{"id": "d8p0", "name": "기본", "duration": "", "courses": [{"id": "d8p0c0", "subject": "컬러리스트", "desc": "컬러리스트산업기사/기사 자격증 실기 대비반", "fee": 550000}, {"id": "d8p0c1", "subject": "컴퓨터그래픽기능사", "desc": "컴퓨터 그래픽스 기능사 자격증 실기 대비반 (포토샵/일러스트/인디자인 활용)", "fee": 250000}, {"id": "d8p0c2", "subject": "웹디자인기능사", "desc": "웹디자인 기능사 자격증 실기 대비반 (포토샵/일러스트/웹1~3 활용)", "fee": 500000}, {"id": "d8p0c3", "subject": "전산응용건축제도", "desc": "산업인력 공단에서 주관하는 건축캐드 국가 공인 기술 자격증 과정 (캐드1-2 활용)", "fee": 500000}, {"id": "d8p0c4", "subject": "전산응용기계제도", "desc": "산업인력 공단에서 주관하는 기계캐드+인벤터 국가 공인 기술 자격증 과정 (캐드1 / 인벤터 활용)", "fee": 550000}, {"id": "d8p0c5", "subject": "인벤터", "desc": "기계제도 기능사 3D 작업 대비 인벤터 기초 -> 심화 과정", "fee": 400000}]}]}, {"id": "d9", "name": "코딩", "processes": [{"id": "d9p0", "name": "기본", "duration": "", "courses": [{"id": "d9p0c0", "subject": "C언어", "desc": "C언어 기초 코딩 (기초 문법 / 조건문 / 반복문 / 포인터 / 함수 / 구조체)", "fee": 400000}, {"id": "d9p0c1", "subject": "자바", "desc": "JAVA 코딩 (변수와자료형 / 연산자 / 제어문 / 배열 / 클래스 / 메서드 / 상속 / 다영성 / 예외처리 / 프로젝트)", "fee": 400000}, {"id": "d9p0c2", "subject": "파이썬1", "desc": "Python 기초 코딩 (변수와자료형 / 기본입출력 / 연산자 / 조건문 / 반복문 / 함수 / 예외처리 / 프로젝트)", "fee": 400000}]}]}, {"id": "d10", "name": "AI", "processes": [{"id": "d10p0", "name": "기본", "duration": "", "courses": [{"id": "d10p0c0", "subject": "AI프롬프트1", "desc": "뤼튼 / 챗 GPT 를 활용한 프롬프트 원리 (후카츠 프롬프트), 뤼튼 자격증 취득", "fee": 600000}, {"id": "d10p0c1", "subject": "AI프롬프트2", "desc": "미드저니 등 다양한 AI 프로그램을 활용한 이미지 및 영상 소스 생성", "fee": 600000}, {"id": "d10p0c2", "subject": "AICE", "desc": "파이썬 기초활용, 데이터 전처리, 데이터 시각화, 머신러닝, 딥러닝 (국가공인자격증 취득 가능)", "fee": 800000}]}]}, {"id": "d11", "name": "방학특강", "processes": [{"id": "d11p0", "name": "기본", "duration": "", "courses": [{"id": "d11p0c0", "subject": "포토샵1/방학", "desc": "픽셀형식 / 이미지나 사진을 보정, 효과, 합성, 리터칭 하는 편집 프로그램", "fee": 300000}, {"id": "d11p0c1", "subject": "포토샵2/방학", "desc": "픽셀형식 / 이미지나 사진을 보정, 효과, 합성, 리터칭 하는 편집 프로그램", "fee": 300000}, {"id": "d11p0c2", "subject": "일러스트1/방학", "desc": "벡터기반 / 그래픽 생성형 이미지로 도형, 픽토그램, 이모티콘, 아이콘, 로고 등 그래픽 생성 작업", "fee": 300000}, {"id": "d11p0c3", "subject": "일러스트2/방학", "desc": "벡터기반 / 그래픽 생성형 이미지로 도형, 픽토그램, 이모티콘, 아이콘, 로고 등 그래픽 생성 작업", "fee": 300000}, {"id": "d11p0c4", "subject": "캐드1/방학", "desc": "캐드 프로그램 기초과정으로 기본 인터페이스 / 명령어 / 단축키 등 캐드 프로그램 배우는 수업", "fee": 300000}, {"id": "d11p0c5", "subject": "캐드2/방학", "desc": "건축 & 인테리어 용도로 실무 도면 설계 과정", "fee": 300000}, {"id": "d11p0c6", "subject": "라이노1/방학", "desc": "넙스 (NURBS) 기반 3D 모델링", "fee": 350000}, {"id": "d11p0c7", "subject": "라이노2/방학", "desc": "넙스 (NURBS) 기반 3D 모델링", "fee": 350000}]}]}, {"id": "d12", "name": "기타", "processes": [{"id": "d12p0", "name": "기본", "duration": "", "courses": [{"id": "d12p0c0", "subject": "포폴디렉터", "desc": "자기 분석 및 AI를 활용한 본인만의 장단첨 도출", "fee": 600000}]}]}], "addons": {"ddajua": [{"label": "따즈아 1년", "fee": 320000}, {"label": "따즈아 2년", "fee": 390000}, {"label": "따즈아 3년", "fee": 500000}, {"label": "따즈아 평생", "fee": 990000}], "acp": [{"label": "ACP 1과목", "fee": 70000}, {"label": "ACP 2과목", "fee": 130000}, {"label": "ACP 3과목", "fee": 190000}, {"label": "ACP 4과목", "fee": 250000}, {"label": "ACP 5과목", "fee": 310000}]}};
 
+let quoteNo=uid('Q').toUpperCase(), quoteRev=1, quoteSource='기본 가격표', quoteStamp='', quotePrint=false, quoteBusy=false, quoteIssues=[], quoteLast=null, quoteCursor=null;
+const qEl=id=>document.getElementById(id);
+const qToday=()=>new Date(Date.now()+9*3600000).toISOString().slice(0,10);
+const quoteChecks=new Set();
+function quoteOrigin(name,date){
+ quoteSource=name;quoteStamp=date?new Date(date).toLocaleString('ko-KR'):'갱신일 미확인';
+ qEl('qSource').textContent=name+' · '+quoteStamp+(name==='서버 가격표'?'':' · 발행 전 최신 가격 확인');
+}
+function qCheck(){
+ const r=calc(),problems=[];
+ if(quoteIssues.length)problems.push('로드맵 과목 확인 필요 · '+quoteIssues.join(', '));
+ for(const i of state.selected){
+  if(state.isMinor&&!(Number(i.course.hours)>0))problems.push(i.course.subject+' 시수 미입력');
+  if(state.discountMode==='free' && i.free) continue;
+  if(!(Number(i.course.fee)>0)) problems.push(i.course.subject+' 가격 미정');
+  
+ }
+ const when=qEl('issued').value||qToday();
+ for(const p of state.promotions)if(p.name&&p.deadline&&(p.deadline<when||p.deadline<qToday()))problems.push('기간 종료 · '+p.name);
+ if(problems.length){alert([...new Set(problems)].join('\n')+'\n내용을 확인한 뒤 다시 진행해 주세요.');return false}
+ if(masterConflict){alert('공유 가격표가 바뀌었습니다. 최신 가격표를 확인해 주세요.');return false}
+ if((quoteSource!=='서버 가격표'||quoteStamp==='갱신일 미확인')&&!confirm(quoteSource+'를 사용 중입니다. 최신 금액과 대조했나요?'))return false;
+ return true;
+}
+async function olderQuotes(btn){
+ if(!quoteCursor)return;
+ btn.disabled=true;
+ try{
+ const res=await db.collection('sbs_quotes').orderBy('savedAt','desc').startAfter(quoteCursor).limit(300).get();
+ const seen=new Set(HISTORY_CACHE.map(x=>x.id));
+ for(const d of res.docs)if(!seen.has(d.id))HISTORY_CACHE.push({...d.data(),id:d.id});
+ quoteCursor=res.size===300?res.docs.at(-1):null; renderHistory();
+ }catch(e){alert('이전 기록을 읽지 못했습니다. 다시 시도해 주세요.')}finally{btn.disabled=!quoteCursor}
+}
+function compareQuotes(){
+ const two=[...quoteChecks].map(id=>HISTORY_CACHE.find(q=>q.id===id)).filter(Boolean);
+ if(two.length!==2){alert('비교할 두 견적을 체크해 주세요.');return}
+ const amount=h=>Number(h.docType==='ktp'?h.payable:h.finalTotal)||0;
+ qEl('qDiff').textContent=two.map((h,i)=>(i?'B':'A')+' · '+h.student+' · '+fmt(amount(h))+'원  /  '+(h.snapshot?.selected||[]).map(x=>x.course.subject+(x.free&&h.snapshot.discountMode==='free'?'(무료)':'')).join(', ')).join('\n')+'\n납부액 차이 (B − A)  '+fmt(amount(two[1])-amount(two[0]))+'원';
+}
+function qReview(){
+ const el=qEl('qReview');el.replaceChildren();
+ if(quoteIssues.length) el.append('로드맵에서 연결하지 못한 과목 · '+quoteIssues.join(', ')+'\n과목표에서 연결하거나 직접 추가한 뒤 확인하세요. ',Object.assign(document.createElement('button'),{textContent:'직접 대조 완료',onclick(){if(confirm('빠진 과목과 금액을 모두 대조했나요?')){quoteIssues=[];qReview()}}}));
+ if(quoteLast?.pdfPending)el.append(' 견적 저장됨 · PDF 미완료 ',Object.assign(document.createElement('button'),{textContent:'PDF 재시도',onclick:retryQuotePDF}));
+}
+async function qDigest(){
+ const data=new TextEncoder().encode(qEl('quotation').innerHTML.replace(/data-(sid|remove)="[^"]*"/g,''));
+ const hash=await crypto.subtle.digest('SHA-256',data);
+ return Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('');
+}
+async function retryQuotePDF(){
+ if(quoteBusy||!quoteLast?.pdfPending)return;
+ const saved=quoteLast;
+ quoteBusy=true;
+ try{
+  if(!saved.proof||saved.proof!==await qDigest())throw Error('견적 내용이 달라졌습니다. 이력에서 해당 버전을 열거나 새 버전으로 저장하세요.');
+  const url=await generateAndUploadPDF(saved.id,saved.student);
+  if(!url)throw Error('파일 업로드 실패. 잠시 후 다시 시도하세요.');
+  await db.collection('sbs_quotes').doc(saved.id).update({pdfUrl:url,pdfPending:false});
+  Object.assign(saved,{pdfUrl:url,pdfPending:false});qReview();toast('PDF 첨부 완료');
+ }catch(e){alert(e.message)}finally{quoteBusy=false}
+}
 let MASTER = null;
 let state = {
   selectedDept: null,
@@ -949,6 +1024,8 @@ async function loadMaster() {
     if (doc.exists) {
       const raw = doc.data() || {};
       masterRev = Number(raw.rev) || 0;
+      const stamp=raw.updatedAt?.toDate?.()||raw.updatedAt||null;
+      quoteOrigin(doc.metadata?.fromCache?'기기 저장본':'서버 가격표',stamp);try{localStorage.setItem('aix.priceAt',String(new Date(stamp).getTime()))}catch{}
       delete raw.rev;
       delete raw.updatedAt;
       MASTER = migrate(raw);
@@ -962,8 +1039,9 @@ async function loadMaster() {
   // 2. 로컬 캐시
   const local = localStorage.getItem('sbsMasterV3');
   if (local) {
-    try { MASTER = migrate(JSON.parse(local)); return; } catch(e) {}
+    try { MASTER = migrate(JSON.parse(local)); quoteOrigin('기기 저장본',Number(localStorage.getItem('aix.priceAt'))); return; } catch(e) {}
   }
+  quoteOrigin('기본 가격표',null);
   // 3. 동봉된 data.json
   try {
     const res = await fetch('data.json');
@@ -1005,7 +1083,7 @@ async function pushMaster() {
       tx.set(ref, Object.assign({}, payload, { rev: rev, updatedAt: new Date().toISOString() }));
       return rev;
     });
-    masterRev = nextRev;
+    masterRev = nextRev; quoteOrigin('서버 가격표',Date.now());
   } catch (e) {
     if (e && e.name === 'MasterConflict') {
       masterConflict = true;
@@ -1294,6 +1372,7 @@ function renderCourseList() {
 function addCourse(courseId) {
   const found = findCourseDeep(courseId);
   if (!found) return;
+  if(state.selected.some(i=>i.course.id===courseId)&&!confirm(found.course.subject+' 과목이 이미 있습니다. 반복 수강으로 한 번 더 추가할까요?'))return;
   state.selected.push({
     selId: nextSelId++,
     course: {...found.course},
@@ -1314,8 +1393,10 @@ function toggleFree(selId) {
 function bulkAddCurrentProcess() {
   const proc = getCurrentProc();
   const dept = getCurrentDept();
+  const beforeCount=state.selected.length;
   if (!proc || !dept) return;
-  proc.courses.forEach(c => {
+  proc.courses.forEach(c => { 
+    if(state.selected.some(i=>i.course.id===c.id))return;
     state.selected.push({
       selId: nextSelId++,
       course: {...c},
@@ -1325,7 +1406,7 @@ function bulkAddCurrentProcess() {
     });
   });
   render();
-  toast(`${proc.name} 과정 ${proc.courses.length}과목 추가됨`);
+  toast(`신규 ${state.selected.length-beforeCount}과목 추가 · 이미 담은 과목 제외`);
 }
 document.getElementById('bulkAddBtn').onclick = bulkAddCurrentProcess;
 
@@ -1463,13 +1544,13 @@ function renderPreview() {
     contact: document.getElementById('contact').value,
     mentor: getSelectedMentor(),
     counselor: getSelectedCounselor(),
-    issued: document.getElementById('issued').value || new Date().toISOString().slice(0,10),
+    issued: document.getElementById('issued').value || qToday(),
     program: document.getElementById('program').value,
   };
   const r = calc();
   const dateStr = meta.issued.replace(/-/g, '.');
-  const docNo = meta.issued.slice(0, 4) + ' — ' + meta.issued.slice(5).replace(/-/g, '');
-
+  const docNo=esc(quoteNo)+' · '+quoteRev+'차';
+  const limit=state.promotions.filter(p=>p.name&&p.deadline).map(p=>p.deadline).sort()[0];
   const procSummary = getSelectedProcessSummary();
   const autoProgram = procSummary.map(s => `${s.dept.name} ${s.proc.name}${s.proc.duration ? ' ('+s.proc.duration+')' : ''}`).join(' + ');
   const programDisplay = meta.program || autoProgram || '—';
@@ -1611,6 +1692,7 @@ function renderPreview() {
         ${meta.counselor && meta.counselor !== meta.mentor ? `<div><span class="mk">상담자</span>${esc(meta.counselor)}</div>` : ''}
       </div>
     </div>
+    <div class="qlead"><div><b>${esc(programDisplay)}</b>${limit?'가장 빠른 혜택 기한 '+esc(limit):'발급일 '+esc(dateStr)}</div><div style="text-align:right">${r.isKtp?'자비 부담액':'최종 납부액'} <strong>${fmt(r.payable)}원</strong>${r.isKtp?'<br>총액 '+fmt(r.finalTotal)+'원 · 지원 '+fmt(r.support)+'원':''}</div></div>
     <div class="q-info${r.isKtp ? ' ktp' : ''}">
       <div class="q-info-item"><div class="label">수강생</div><div class="value">${esc(meta.student) || '—'}${state.isMinor ? '<span class="minor-tag">미성년자 기준</span>' : ''}</div></div>
       <div class="q-info-item"><div class="label">프로그램</div><div class="value">${esc(programDisplay)}</div></div>
@@ -2293,6 +2375,7 @@ let HISTORY_CACHE = [];
 async function fetchHistory() {
   try {
     const snap = await db.collection('sbs_quotes').orderBy('savedAt', 'desc').limit(300).get();
+    quoteCursor=snap.size===300?snap.docs.at(-1):null;
     HISTORY_CACHE = snap.docs.map(doc => {
       const d = doc.data();
       return { ...d, id: doc.id,
@@ -2305,7 +2388,7 @@ async function fetchHistory() {
     });
     return HISTORY_CACHE;
   } catch (e) {
-    console.warn('Firestore 견적 이력 로드 실패', e);
+    console.warn('Firestore 견적 이력 로드 실패', e);qEl('qDiff').textContent='이력 조회 실패 · 이전에 읽은 자료만 표시합니다.';
     return HISTORY_CACHE;
   }
 }
@@ -2364,7 +2447,7 @@ function buildQuoteSnapshot(asNew) {
     contact: document.getElementById('contact').value.trim(),
     mentor: getSelectedMentor(),
     counselor: getSelectedCounselor(),
-    issued: document.getElementById('issued').value || new Date().toISOString().slice(0,10),
+    issued: document.getElementById('issued').value || qToday(),
     program: document.getElementById('program').value.trim(),
   };
   const procSummary = getSelectedProcessSummary();
@@ -2396,8 +2479,8 @@ function buildQuoteSnapshot(asNew) {
     // 풀 복원용 데이터
     snapshot: {
       selected: state.selected.map(s => ({
-        course: s.course,
-        free: s.free,
+        course: {...s.course},
+        fromRoadmap:!!s.fromRoadmap,free: s.free,
         deptId: s.deptId,
         procId: s.procId,
       })),
@@ -2409,13 +2492,15 @@ function buildQuoteSnapshot(asNew) {
       months: state.months,
       ddajua: state.ddajua,
       acp: state.acp,
-      promotions: state.promotions,
+      promotions: state.promotions.map(p=>({...p})),
       programInput: meta.program,
     },
   };
 }
 
-function saveQuoteFlow() {
+function saveQuoteFlow(print=false) {
+  if(quoteBusy)return;
+  quotePrint=print===true;
   const r = calc();
   const student = document.getElementById('student').value.trim();
   if (!student) { alert('학생명을 입력해 주세요.'); document.getElementById('student').focus(); return; }
@@ -2452,7 +2537,7 @@ function showSaveDialog(isEditing) {
       <button class="btn btn-secondary" style="padding:9px 14px;" onclick="closeSaveDialog()">취소</button>
       <div style="display:flex; gap:8px;">
         <button class="btn btn-secondary" style="padding:9px 14px;" onclick="confirmSave('new')">새 견적으로 저장</button>
-        <button class="btn btn-primary" style="padding:9px 14px;" onclick="confirmSave('overwrite')">덮어쓰기</button>
+        <button class="btn btn-primary" style="padding:9px 14px;" onclick="confirmSave('overwrite')">수정본 저장</button>
       </div>
     `;
   } else {
@@ -2466,28 +2551,43 @@ function showSaveDialog(isEditing) {
 function closeSaveDialog() { document.getElementById('saveDialog').classList.remove('show'); }
 
 async function confirmSave(mode) {
-  const snap = buildQuoteSnapshot(mode === 'new');
-  const btns = document.querySelectorAll('#saveDialogFooter button');
-  btns.forEach(b => b.disabled = true);
-  try {
-    // PDF 생성 + Storage 업로드
-    const pdfUrl = await generateAndUploadPDF(snap.id, snap.student);
-    if (pdfUrl) snap.pdfUrl = pdfUrl;
-    // Firestore에 저장
-    await saveQuoteToServer(snap);
-    state.editingQuoteId = snap.id;
-    HISTORY_CACHE = HISTORY_CACHE.filter(h => h.id !== snap.id);
-    HISTORY_CACHE.unshift(snap);
-    updateEditingBanner();
-    closeSaveDialog();
-    toast(mode === 'overwrite' ? '견적이 덮어쓰기 저장되었습니다' : '견적이 저장되었습니다 (전체 공유)');
-  } catch (e) {
-    alert('저장 실패: ' + e.message);
-    btns.forEach(b => b.disabled = false);
-  }
+ if(quoteBusy||!qCheck())return;
+ const current=quoteLast, oldNum=quoteNo,oldRev=quoteRev;
+ const edit=mode==='overwrite' && current;
+ if(edit){quoteRev=Number(current.revision||1)+1;quoteNo=current.quoteNo||current.id}
+ else if(state.editingQuoteId){quoteNo=uid('Q').toUpperCase();quoteRev=1}
+ quoteBusy=true;const controls=document.querySelectorAll('#saveDialogFooter button');controls.forEach(b=>b.disabled=true);
+ try{
+  renderPreview();
+  const snap=buildQuoteSnapshot(true);
+  Object.assign(snap,{quoteNo,revision:quoteRev,previousId:edit?current.id:null,createdAt:edit?current.createdAt||current.savedAt||snap.savedAt:snap.savedAt,pdfPending:true,proof:await qDigest()});
+  await saveQuoteToServer(snap);
+  state.editingQuoteId=snap.id;quoteLast=snap;HISTORY_CACHE.unshift(snap);
+  const url=snap.proof===await qDigest()?await generateAndUploadPDF(snap.id,snap.student):null;
+  if(url){try{await db.collection('sbs_quotes').doc(snap.id).update({pdfUrl:url,pdfPending:false});Object.assign(snap,{pdfUrl:url,pdfPending:false})}catch(e){console.error(e)}}
+  updateEditingBanner();closeSaveDialog();qReview();
+  if(snap.pdfPending)alert('견적은 저장됐지만 PDF가 첨부되지 않았습니다. 상단에서 PDF를 재시도할 수 있습니다.');
+  else toast('견적과 PDF를 저장했습니다');
+  if(quotePrint&&snap.proof===await qDigest())window.print();
+ }catch(e){if(quoteLast===current){quoteNo=oldNum;quoteRev=oldRev;renderPreview()}alert('견적 저장 확인 필요 · '+e.message)}
+ finally{quoteBusy=false;controls.forEach(b=>b.disabled=false)}
 }
-
+window.addEventListener('message',e=>{
+ if(e.source!==parent||e.origin!==location.origin||!e.data?.aixHistory)return;
+ const {date,mentor}=e.data;
+ let tries=0;
+ const timer=setInterval(async()=>{
+   if(!MASTER&&++tries<100)return;
+   clearInterval(timer);if(!MASTER)return;
+   qEl('hFrom').value=qEl('hTo').value=date;qEl('hDateMode').value='saved';qEl('hWord').value='';
+   historyMentorFilter=mentor||'__all__';await openHistory();
+   while(quoteCursor&&HISTORY_CACHE.at(-1)?.savedAt>=new Date(date+'T00:00:00+09:00').toISOString()){
+    const before=quoteCursor;await olderQuotes(qEl('hOlder'));if(before===quoteCursor)break;
+   }
+ },200);
+});
 async function openHistory() {
+  quoteChecks.clear();qEl('qDiff').textContent='';
   document.getElementById('historyModal').classList.add('show');
   // 캐시된 데이터 즉시 표시
   if (HISTORY_CACHE.length > 0) {
@@ -2541,9 +2641,13 @@ function renderHistory() {
   const list = document.getElementById('historyList');
   const all = loadHistory();
   renderMentorTabs(all);
-  const hist = historyMentorFilter === '__all__'
-    ? all
-    : all.filter(h => (h.mentor || '(미지정)') === historyMentorFilter);
+  const word=qEl('hWord').value.trim().toLowerCase(), start=qEl('hFrom').value,end=qEl('hTo').value;
+  const hist=all.filter(h=>{
+    const date=qEl('hDateMode').value==='saved'&&Number.isFinite(Date.parse(h.savedAt))?new Date(Date.parse(h.savedAt)+32400000).toISOString().slice(0,10):String(h.issued||h.savedAt||'').slice(0,10);
+    return (historyMentorFilter==='__all__'||(h.mentor||'(미지정)')===historyMentorFilter)&&
+     (!start||date>=start)&&(!end||date<=end)&&[h.student,String(h.contact||'').replace(/\D/g,''),h.quoteNo||h.id].join(' ').toLowerCase().includes(word);
+  });
+  qEl('hOlder').disabled=!quoteCursor;
   list.innerHTML = '';
   if (hist.length === 0) {
     list.innerHTML = '<div class="history-empty">저장된 견적이 없습니다.</div>';
@@ -2568,16 +2672,27 @@ function renderHistory() {
     const pdfHref = safeUrl(h.pdfUrl);
     row.innerHTML = `
       <div class="col-date">${esc(shortDate)}</div>
-      <div class="col-student">${esc(h.student) || '—'}</div>
+      <div class="col-student"><input type="checkbox" aria-label="견적 비교" ${quoteChecks.has(h.id)?'checked':''}> ${esc(h.student)||'—'}<small>${esc(h.quoteNo||h.id)} · ${Number(h.revision)||1}차 ${h.pdfPending?'· PDF 미완료':''}</small></div>
       <div class="col-contact">${esc(h.contact) || '—'}</div>
       <div class="col-mentor">${esc(mentorStr)}</div>
       <div class="col-amount">${fmt(amount)}${isKtp ? '<span class="ktp-tag">국취</span>' : ''}</div>
       <div class="col-actions">
         ${pdfHref ? `<a href="${esc(pdfHref)}" target="_blank" rel="noopener noreferrer" class="hist-btn" title="PDF 열기" onclick="event.stopPropagation()">📄</a>` : ''}
+        ${h.previousId?'<button class="hist-btn" data-prev="1" title="이전 견적 열기">이전</button>':''}
         <button class="hist-btn del" data-del="${esc(h.id)}" title="삭제">×</button>
       </div>
     `;
     row.onclick = async (e) => {
+      if(e.target.type==='checkbox'){if(e.target.checked&&quoteChecks.size===2){e.target.checked=false;alert('두 건만 선택하세요');return}
+       if(e.target.checked)quoteChecks.add(h.id);else quoteChecks.delete(h.id);qEl('qDiff').textContent='';return}
+      if(e.target.dataset.prev){
+       try{
+        const d=await db.collection('sbs_quotes').doc(h.previousId).get();
+        if(!d.exists||!d.data().snapshot)throw Error();
+        restoreQuote({...d.data(),id:d.id});closeHistory();
+       }catch{alert('이전 버전을 불러오지 못했습니다. 이력과 접근 권한을 확인하세요.')}
+       return;
+      }
       if (e.target.dataset.del) {
         if (confirm(`"${h.student}" 견적을 삭제할까요? (전체 공유 데이터에서 삭제됩니다)`)) {
           try {
@@ -2604,8 +2719,8 @@ function restoreQuote(h) {
   // 복원
   state.selected = (snap.selected || []).map(s => ({
     selId: nextSelId++,
-    course: s.course,
-    free: s.free,
+    course: {...s.course},
+    fromRoadmap:!!s.fromRoadmap,free: s.free,
     deptId: s.deptId,
     procId: s.procId,
   }));
@@ -2617,8 +2732,8 @@ function restoreQuote(h) {
   state.isMinor = !!(snap.isMinor || h.isMinor);
   state.ddajua = snap.ddajua || '';
   state.acp = snap.acp || '';
-  state.promotions = snap.promotions || [];
-  state.editingQuoteId = h.id;
+  state.promotions = (snap.promotions||[]).map(p=>({...p}));
+  quoteIssues=[];state.editingQuoteId = h.id; quoteLast=h;quoteNo=h.quoteNo||h.id;quoteRev=h.revision||1;qReview();
   // input fields
   document.getElementById('student').value = h.student || '';
   document.getElementById('isMinor').checked = state.isMinor;
@@ -2662,6 +2777,7 @@ function cancelEditing() {
   updateEditingBanner();
 }
 function resetAllSilent() {
+  quoteNo=uid('Q').toUpperCase();quoteRev=1;quoteLast=null;quoteIssues=[];qReview();
   state.selected = [];
   state.percent = 0; state.direct = 0; state.months = 0;
   state.docType = 'normal';
@@ -2708,7 +2824,7 @@ function exportHistory() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `sbs_quotes_${new Date().toISOString().slice(0,10)}.json`;
+  a.download = `sbs_quotes_${qToday()}.json`;
   a.click();
   URL.revokeObjectURL(url);
   toast('견적 이력을 내보냈습니다');
@@ -2749,20 +2865,8 @@ let printRequested = false;
 function printQuotation() {
   const r = calc();
   if (r.items.length === 0 && !r.ddObj) { alert('과목을 1개 이상 선택해 주세요.'); return; }
-  printRequested = true;
-  window.print();
+  if(qCheck())window.print();
 }
-// 인쇄 버튼을 눌러 대화상자를 닫은 경우에만 저장을 권유한다
-window.addEventListener('afterprint', () => {
-  if (!printRequested) return;
-  printRequested = false;
-  setTimeout(() => {
-    const r = calc();
-    if (r.items.length === 0 && !r.ddObj) return;
-    if (!document.getElementById('student').value.trim()) return;
-    if (confirm('이 견적을 저장 이력에 추가할까요?')) saveQuoteFlow();
-  }, 300);
-});
 
 // ============ INIT ============
 document.addEventListener('keydown', (e) => {
@@ -2787,6 +2891,7 @@ function showCurrentUserBadge() {
 }
 
 async function initApp() {
+  quoteOrigin('기본 가격표');
   try {
     await loadMaster();
   } catch (e) {
@@ -2797,7 +2902,7 @@ async function initApp() {
   }
   state.selectedDept = MASTER.departments[0]?.id || null;
   state.selectedProc = getCurrentDept()?.processes[0]?.id || null;
-  document.getElementById('issued').value = new Date().toISOString().slice(0,10);
+  document.getElementById('issued').value = qToday();
   render();
   showCurrentUserBadge();
   applyStaffDefaultSelects();
@@ -2915,5 +3020,38 @@ async function initApp() {
 })();
 
 </script>
-</body>
+<script>
+(function(){
+ if(parent===window||new URLSearchParams(location.search).get('embed')!=='roadmap')return;
+ let plan=null,queued=null;
+ const send=(aixQuote,data={})=>parent.postMessage({aixQuote,...data},location.origin);
+ const courses=()=>MASTER.departments.flatMap(d=>(d.processes||[]).flatMap(p=>(p.courses||[]).map(c=>({d,p,c}))));
+ const norm=s=>String(s||'').toLowerCase().replace(/[\s()\[\]·.,_\-]/g,'');
+ function apply(m){
+  if(quoteBusy){queued=m;return}
+  if(plan!==m.planId){plan=m.planId;state.editingQuoteId=null;resetAllSilent();updateEditingBanner();qEl('issued').value=qToday()}
+  qEl('student').value=m.student||'';
+  const manual=state.selected.filter(x=>!x.fromRoadmap),keep=new Map(state.selected.filter(x=>x.fromRoadmap).map(x=>[x.course.id,x.free]));
+  const all=courses(),added=[],missing=[],pending=[],mapped=[];
+  for(const g of m.groups||[]){
+   let hits=[];
+   for(const a of [...(g.alts||[]),g.label]){hits=all.filter(x=>norm(x.c.subject)===norm(a));if(hits.length)break}
+   if(!hits.length||new Set(hits.map(x=>[Number(x.c.fee)||0,Number(x.c.hours)||0].join('/'))).size>1){missing.push(g.label);continue}
+   const {d,p,c}=hits[0];mapped.push(c.subject);
+   if(!+c.fee)pending.push(c.subject);
+   if([...added,...manual].some(x=>x.course.id===c.id))continue;
+   added.push({selId:nextSelId++,course:{...c},free:!!keep.get(c.id),deptId:d.id,procId:p.id,fromRoadmap:true});
+  }
+  state.selected=added.concat(manual);quoteIssues=missing;qReview();render();
+  send('result',{missing,pending,mapped,planId:plan});
+ }
+ window.addEventListener('message',e=>{
+  if(e.origin!==location.origin||e.source!==parent||!e.data?.aixRoadmap||!MASTER)return;
+  if(e.data.aixRoadmap==='master')send('master',{courses:courses().map(({c,d})=>({subject:c.subject,fee:Number(c.fee)||0,hours:Number(c.hours)||0,dept:d.name,roadmapPendingFee:!Number(c.fee)}))});
+  if(e.data.aixRoadmap==='sync')apply(e.data);
+ });
+ let ready=false;
+ setInterval(()=>{if(!ready&&MASTER?.departments){send('ready');ready=true} if(queued&&!quoteBusy){const m=queued;queued=null;apply(m)}},400);
+})();
+</script></body>
 </html>
