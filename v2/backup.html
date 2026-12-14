@@ -32,19 +32,25 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
 <div class="wrap">
   <div>
     <h1>AIX 데이터 백업</h1>
-    <p>모든 업무 사이트의 저장 내용을 읽어서 파일 하나로 내려받습니다. 읽기만 하고 아무것도 고치거나 지우지 않습니다.</p>
+    <p>학생 명단, 날짜별 학생 백업, 운영계획표, 로드맵과 견적 PDF 등 아래 목록의 자료를 읽어 JSON 파일로 만듭니다. 백업 중 업무 자료를 수정하지 않습니다. 파일에 개인정보가 포함되므로 공개 저장소에 올리지 마세요.</p>
   </div>
 
   <div class="card">
-    <form id="f">
+    <form id="f" method="post" autocomplete="off">
+      <strong style="width:100%">인트라넷과 운영계획표</strong>
       <input id="email" type="email" placeholder="인트라넷 로그인 이메일" autocomplete="username" required>
       <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" required>
-      <button id="go" type="submit">백업 시작</button>
+      <button id="go" type="submit" disabled>백업 시작</button>
+      <details style="width:100%"><summary>운영계획표 로그인 정보가 다른 경우</summary>
+        <input autocomplete="off" type="email" id="opsEmail" placeholder="운영계획표 이메일">
+        <input autocomplete="off" type="password" id="opsPw" placeholder="운영계획표 비밀번호">
+      </details>
+      <p>기본 입력값으로 위 두 서비스와 아래 업무 시스템에 로그인합니다. 운영계획표 계정이 다르면 위에서 따로 입력하세요.</p>
     </form>
   </div>
 
   <div class="card">
-    <div class="sum" id="sum">대기 중</div>
+    <div class="sum" id="sum">백업 준비 중입니다. 이 문구가 계속 보이면 네트워크 연결을 확인하세요.</div>
     <div class="scroll">
       <table>
         <thead><tr><th>사이트</th><th>저장 칸</th><th style="text-align:right">건수</th><th>상태</th></tr></thead>
@@ -53,24 +59,106 @@ td.num{font-variant-numeric:tabular-nums;text-align:right}
     </div>
   </div>
 
+  <div class="card">
+    <h3>복원 사전 점검</h3>
+    <p>파일에는 개인 정보가 포함됩니다. 접근이 제한된 곳에 보관하세요. 아래 검사는 선택한 JSON을 이 기기에서만 읽습니다. 운영 서버에 복원하지 않습니다.</p>
+    <input type="file" accept=".json" id="testFile"><p id="testResult" role="status"></p>
+    <div id="fileCount"></div>
+  </div>
   <div class="card" id="doneBox" hidden>
-    <p style="color:var(--fg);margin-bottom:12px">백업 파일이 내려받아졌습니다. 다운로드 폴더에서 <b id="fname"></b> 파일을 안전한 곳(구글 드라이브 등)에 옮겨 두세요.</p>
+    <p style="color:var(--fg);margin-bottom:12px">파일 다운로드를 요청했습니다. 다운로드 폴더에서 <b id="fname"></b> 파일을 확인하세요. INCOMPLETE가 붙은 파일에는 누락 또는 오류가 있습니다.</p>
     <button class="ghost" id="again" type="button">파일 다시 받기</button>
   </div>
 </div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, Timestamp, GeoPoint, DocumentReference, Bytes } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, getDocsFromServer, Timestamp, GeoPoint, DocumentReference, Bytes } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
+import {getStorage,ref,getBlob} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+function pdfOK(raw){
+ try{if(typeof raw!=='string')return false;
+ const bin=atob(raw);return bin.startsWith('%PDF-')&&bin.slice(-1024).includes('%%EOF')}catch{return false}
+}
+function verifyBackup(out){
+ const all=out.projects;if(!all||!Object.keys(all).length)throw Error('형식 오류');
+ let bad=0,photos=0,pdfs=0;
+ for(const p of P){
+ const source=all[p.id];
+ if(!source||source.error){bad++;continue}
+ for(const k of p.cols){const docs=source.collections?.[k]; if(!docs||typeof docs!=="object"||Array.isArray(docs)||docs.__error)bad++}
+ }
+ const school=all['student-f3e8a'],roster=school?.collections?.students;
+ if(roster&&!roster.__error&&(!Object.keys(roster).length||Object.entries(roster).some(([id,v])=>!v||typeof v!=='object'||Array.isArray(v)||v.id!=null&&String(v.id)!==id)))bad++;
+ const ops=all['hongdae-ops']?.collections;
+ const n=docs=>docs&&!docs.__error?Object.keys(docs).length:0;
+ const rosters=ops?.ops_students;
+ const rosterDocs=Object.keys(rosters||{}).filter(k=>!k.startsWith('_'));
+ if(ops&&(!rosterDocs.length||!n(ops.ops_months)||!n(ops.ops_calls)))bad++;
+ if(rosterDocs.some(k=>!Array.isArray(rosters[k]?.rows)))bad++;
+ const headers=school?.collections?.backups||{};
+ let verifiedDays=0,invalidDays=0;
+ if(!headers.__error)for(const [day,h] of Object.entries(headers)){
+   try{
+     const chunks=school.backupParts?.[day];
+     if(!Number.isSafeInteger(h.parts)||h.parts<1||!Number.isSafeInteger(h.count)||h.count<1||
+        !chunks||chunks.__error||Object.keys(chunks).length!==h.parts)throw Error();
+     const found=new Set();
+     for(let i=0;i<h.parts;i++){
+       const rows=JSON.parse(chunks[i].d);
+       if(!Array.isArray(rows)||!rows.length)throw Error();
+       for(const row of rows){
+         const id=String(row?.id??'').trim();
+         if(!id||found.has(id))throw Error();
+         found.add(id);
+       }
+     }
+     if(found.size!==h.count)throw Error();
+     verifiedDays++;
+   }catch{bad++;invalidDays++}
+ }
+ const road=all['student-f3e8a']?.collections?.roadmap||{},idx=road.imgidx||{};
+ const ids=new Set(Object.values(idx.map||{}).flat());
+ for(const list of Object.values(idx.posts||{}))for(const post of list||[]){
+  for(const id of post.imgs||[])ids.add(id);if(post.th)ids.add(post.th)
+ }
+ for(const id of ids){
+ const d=road['img_'+id];let data=d?.data||'';
+ if(d?.parts){
+  if(!Number.isInteger(d.parts)||d.parts<1||d.parts>1000){bad++;continue}
+  const parts=Array.from({length:d.parts},(_,i)=>road['img_'+id+'_p'+i]?.d);
+  data=parts.every(Boolean)?parts.join(''):''
+ }
+ try{if(!/^data:image\/[^;]+;base64,/.test(data)||!atob(data.split(',')[1]).length)throw Error();photos++}catch{bad++}
+ }
+ const cash=all['cash-eabc1'],quotes=cash?.collections?.sbs_quotes||{};
+ if(!quotes.__error)for(const id of Object.keys(quotes)){if(pdfOK(cash.pdfFiles?.[id]))pdfs++;else bad++}
+ const plans=Object.values(road).filter(r=>r?.rmType==='plan').length;
+ return {bad,msg:'학생 문서 '+n(roster)+'건 · 운영계획표 반별 명단 '+rosterDocs.length+'건 · 날짜별 학생 백업 검사 통과 '+verifiedDays+'일 · 실패 '+invalidDays+'일 · 상담안 '+plans+'건 · 사진 조립 '+photos+' / '+ids.size+'장 · PDF 형식 확인 '+pdfs+'건 · '+(bad?'누락 또는 오류 '+bad+'곳':'구조 점검 통과')+' · 실제 복원은 별도 확인 필요'};
+}
+document.getElementById('testFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const result=document.getElementById('testResult');
+ try{result.textContent=verifyBackup(JSON.parse(await file.text())).msg}catch{result.textContent='파일을 확인할 수 없습니다. 백업 JSON을 선택하세요.'}
+};
 const P = [
+  {id:'hongdae-ops',name:'운영계획표',login:true,cfg:{
+  apiKey: "AIzaSyAY0UqcUw0zgsOWvhZHK7lTB65RFB1rLPE",
+  authDomain: "hongdae-ops.firebaseapp.com",
+  projectId: "hongdae-ops",
+  storageBucket: "hongdae-ops.firebasestorage.app",
+  messagingSenderId: "1074230015310",
+  appId: "1:1074230015310:web:7e22af71a7000dc819da1f"
+},
+   cols:['ops_students','ops_months','ops_common','ops_calls','ops_meta','ops_users','ops_activity_users','ops_activity_sessions']},
   { id: "noticecheck-80980", name: "공지 체크 · 통합 계정", login: true,
     cfg: { apiKey: "AIzaSyCQix_uMdvMdGKvo3ZSe7KgIoD7HJEXp0g", authDomain: "noticecheck-80980.firebaseapp.com", projectId: "noticecheck-80980", appId: "1:251674052066:web:9edd72d52728a1486425bb" },
     cols: ["noticeboard_notices", "noticeboard_meta", "noticeboard_log", "noticeboard_users", "noticeboard_files"] },
   { id: "student-f3e8a", name: "수강생 관리 · 학사일정", login: true,
     cfg: { apiKey: "AIzaSyCb6Evq51skrbDw_cbz9_S9LsjcY1fy9hA", authDomain: "student-f3e8a.firebaseapp.com", projectId: "student-f3e8a" },
-    cols: ["students", "trash", "backups", "config", "parts", "access"] },
+    cols: ["students", "trash", "backups", "config", "parts", "access", "roadmap"] },
   { id: "cash-eabc1", name: "견적서", login: true,
     cfg: { apiKey: "AIzaSyB8qZIVzINN5BGSNd6ojqshNC9RXh7jqKU", authDomain: "cash-eabc1.firebaseapp.com", projectId: "cash-eabc1", appId: "1:8436628517:web:3a072098e57c02397353cc" },
     cols: ["sbs_quotes", "sbs_master", "sbs_auth"] },
@@ -88,7 +176,7 @@ const P = [
     cols: ["team31", "team31/main/reports", "team31/main/events", "team31/main/config"] },
   { id: "complete-55019", name: "3-1팀 상담 매출", login: true,
     cfg: { apiKey: "AIzaSyCQofo_Tp-5W5CdNWGD0tu1yuU62rE4pWY", authDomain: "complete-55019.firebaseapp.com", projectId: "complete-55019", appId: "1:157946979859:web:e0e6012454622defe441e6" },
-    cols: ["consults", "appSettings"] },
+    cols: ["consults", "appSettings", "cod_records"] },
   { id: "customer-6b236", name: "상담 자료실", login: true,
     cfg: { apiKey: "AIzaSyCHB-qL2PvtO7oEA5fDEHGaMZMcHDKyH0Q", authDomain: "customer-6b236.firebaseapp.com", projectId: "customer-6b236", appId: "1:689962334329:web:8236176ec0fa89a8e0bca8" },
     cols: ["app", "items"] },
@@ -105,7 +193,7 @@ function enc(v) {
   if (v instanceof DocumentReference) return { __t: "ref", path: v.path };
   if (v instanceof Bytes) return { __t: "bytes", b64: v.toBase64() };
   if (Array.isArray(v)) return v.map(enc);
-  if (typeof v === "object") { const o = {}; for (const k of Object.keys(v)) o[k] = enc(v[k]); return o; }
+  if (typeof v === "object") { const o = Object.create(null); for (const k of Object.keys(v)) o[k] = enc(v[k]); return o; }
   return v;
 }
 
@@ -124,25 +212,40 @@ function set(cell, text, cls) { cell.textContent = text; cell.className = cls ||
 function save() {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(lastBlob); a.download = lastName;
-  document.body.appendChild(a); a.click(); a.remove();
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
 
 document.getElementById("f").addEventListener("submit", async (e) => {
   e.preventDefault();
   const email = document.getElementById("email").value.trim();
   const pw = document.getElementById("pw").value;
+  const opsEmail=document.getElementById("opsEmail").value.trim()||email;
+  const opsPw=document.getElementById("opsPw").value||pw;
+  document.getElementById("pw").value=document.getElementById("opsPw").value="";
+  if(document.getElementById("go").disabled)return;
   const btn = document.getElementById("go");
   btn.disabled = true; rows.innerHTML = ""; document.getElementById("doneBox").hidden = true;
-  const out = { createdAt: new Date().toISOString(), by: email, note: "AIX 업무 사이트 전체 백업 (읽기 전용)", projects: {} };
+  lastBlob=null;lastName='';sum.className='sum';sum.textContent='서버에서 자료를 읽는 중입니다.';
+  document.getElementById("fileCount").textContent='';
+  document.getElementById("testResult").textContent='';
+  try{
+  const out = { createdAt: new Date().toISOString(), by: email, note: "AIX 지정 업무 자료 내보내기 (비동시 조회, 복원 미검증)", projects: {} };
   let total = 0, problems = 0;
 
   for (const p of P) {
     const cells = p.cols.map((c) => row(p.name, c));
     const app = initializeApp(p.cfg, p.id + "-" + Date.now());
+    let auth;
+    try {
+    sum.textContent=p.name+' 자료 읽는 중…';
     const db = getFirestore(app);
     out.projects[p.id] = { name: p.name, collections: {} };
     if (p.login) {
-      try { await signInWithEmailAndPassword(getAuth(app), email, pw); }
+      try {
+        auth=initializeAuth(app,{persistence:inMemoryPersistence});
+        const isOps=p.id==='hongdae-ops';
+        await signInWithEmailAndPassword(auth,isOps?opsEmail:email,isOps?opsPw:pw);
+      }
       catch (err) {
         problems++;
         cells.forEach((c) => { set(c.s, "로그인 실패 (" + (err.code || "오류") + ")", "bad"); });
@@ -154,10 +257,37 @@ document.getElementById("f").addEventListener("submit", async (e) => {
       const name = p.cols[i], c = cells[i];
       set(c.s, "읽는 중…", "warn");
       try {
-        const snap = await getDocs(collection(db, ...name.split("/")));
-        const docs = {};
+        const snap = await getDocsFromServer(collection(db, ...name.split("/")));
+        const docs = Object.create(null);
         snap.forEach((d) => { docs[d.id] = enc(d.data()); });
         out.projects[p.id].collections[name] = docs;
+        if(name==='backups'&&p.id==='student-f3e8a'){
+          const parts=out.projects[p.id].backupParts=Object.create(null);
+          for(const day of Object.keys(docs)){
+            try{
+              const snapParts=await getDocsFromServer(collection(db,'backups',day,'parts'));
+              const chunks=parts[day]=Object.create(null);
+              snapParts.forEach(d=>{chunks[d.id]=enc(d.data())});
+              total+=snapParts.size;
+            }catch(e){parts[day]={__error:e.code||'read-failed'}}
+          }
+        }
+        if(name==='sbs_quotes'){
+          const files=out.projects[p.id].pdfFiles=Object.create(null),label=document.getElementById('fileCount');
+          let ok=0,fail=0;
+          const items=Object.keys(docs);
+          for(const id of items){
+           label.textContent='견적 PDF 확인 중 '+(ok+fail+1)+' / '+items.length;
+           try{
+            const storage=getStorage(app,'gs://cash-eabc1.firebasestorage.app');
+            const blob=await getBlob(ref(storage,'quotation_pdfs/'+id+'.pdf'),50*1024*1024);
+            const raw=await new Promise((resolve,reject)=>{const f=new FileReader();f.onload=()=>resolve(f.result.split(',')[1]);f.onerror=()=>reject(f.error);f.readAsDataURL(blob)});
+            if(!pdfOK(raw))throw Error('invalid');
+            files[id]=raw;ok++;
+           }catch(e){files[id]={__error:e.code||'pdf-unavailable'};fail++}
+          }
+          label.textContent='견적 PDF 포함 '+ok+'건 · 없거나 읽기 실패 '+fail+'건';
+        }
         total += snap.size;
         set(c.n, String(snap.size)); set(c.s, snap.size ? "완료" : "비어 있음", snap.size ? "ok" : "");
       } catch (err) {
@@ -166,19 +296,29 @@ document.getElementById("f").addEventListener("submit", async (e) => {
         set(c.s, "읽기 실패 (" + (err.code || "오류") + ")", "bad");
       }
     }
+    }finally{
+      if(auth?.currentUser)await signOut(auth).catch(()=>{});
+      await deleteApp(app).catch(()=>{});
+    }
   }
-
+  out.finishedAt=new Date().toISOString();
+  const report=verifyBackup(out);document.getElementById('testResult').textContent=report.msg;
+  problems=Math.max(problems,report.bad);out.incomplete=!!problems;
   const stamp = new Date().toISOString().slice(0, 16).replace(/[-:T]/g, "");
-  lastName = `aix-backup-${stamp}.json`;
-  lastBlob = new Blob([JSON.stringify(out, null, 1)], { type: "application/json" });
-  sum.textContent = `총 ${total.toLocaleString()}건 백업` + (problems ? ` · 확인 필요 ${problems}곳` : " · 문제 없음");
+  lastName = `aix-backup-${stamp}${problems?"-INCOMPLETE":""}.json`;
+  try{lastBlob = new Blob([JSON.stringify(out)], { type: "application/json" })}catch(e){btn.disabled=false;sum.textContent='파일 생성 실패 · 용량을 확인하세요. 백업이 완료되지 않았습니다.';return}
+  sum.textContent = `총 ${total.toLocaleString()}건 백업` + (problems ? ` · 일부 자료 누락 또는 오류 · 교체 보류` : " · 구조 점검 통과 · 실제 복원 미확인");
   sum.className = "sum " + (problems ? "warn" : "ok");
   document.getElementById("fname").textContent = lastName;
   document.getElementById("doneBox").hidden = false;
   save();
-  btn.disabled = false;
+  }catch(err){
+    sum.className='sum bad';sum.textContent='백업이 중단되었습니다. 로그인 및 네트워크를 확인하고 다시 시도하세요.';
+  }finally{btn.disabled=false}
 });
 document.getElementById("again").addEventListener("click", () => lastBlob && save());
+document.getElementById('go').disabled=false;
+sum.textContent='대기 중 · 운영계획표 포함 · 읽기 전용';
 </script>
 </body>
 </html>
