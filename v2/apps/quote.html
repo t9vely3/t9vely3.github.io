@@ -2924,7 +2924,7 @@ async function initApp() {
    ========================================================= */
 (function(){
   if (window.parent === window) return;
-  var lastPlan = null;
+  var lastPlan = null, hooked = false;
   function norm(t){ return String(t || '').toLowerCase().replace(/[\s()\[\]·.,_\-]/g, ''); }
   function post(m){ try{ parent.postMessage(m, location.origin); }catch(e){} }
   function ready(){ try { return typeof MASTER !== 'undefined' && !!MASTER && Array.isArray(MASTER.departments); } catch (e) { return false; } }
@@ -2966,6 +2966,23 @@ async function initApp() {
     if (e.origin !== location.origin || !e.data || !e.data.aixRoadmap) return;
     if (e.data.aixRoadmap === 'sync') apply(e.data);
     else if (e.data.aixRoadmap === 'master') sendMaster();
+    else if (e.data.aixRoadmap === 'printHook' && !hooked) {
+      /* 로드맵 C 탭 안에서는 'PDF 저장 / 인쇄'를 누르면 로드맵의 인쇄 고르기 창(로드맵·시간표·견적서)을 띄움 */
+      hooked = true;
+      window.printQuotation = function(){
+        var r = calc();
+        if (r.items.length === 0 && !r.ddObj) { alert('과목을 1개 이상 선택해 주세요.'); return; }
+        post({ aixQuote: 'print' });
+      };
+    }
+    else if (e.data.aixRoadmap === 'afterprint') {
+      setTimeout(function(){
+        var r = calc();
+        if (r.items.length === 0 && !r.ddObj) return;
+        if (!document.getElementById('student').value.trim()) return;
+        if (confirm('이 견적을 저장 이력에 추가할까요?')) saveQuoteFlow();
+      }, 300);
+    }
   });
   var t = setInterval(function(){ if (ready()) { clearInterval(t); post({ aixQuote: 'ready' }); sendMaster(); } }, 300);
 })();

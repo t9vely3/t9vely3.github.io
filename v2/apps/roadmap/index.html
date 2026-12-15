@@ -149,6 +149,7 @@ button.brand{border:0;background:none;padding:0;font:inherit;cursor:pointer;colo
 .pdlg .chk{font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:9px}
 .pdlg small{color:var(--sub);font-weight:500}
 .pdlg-n{font-size:12.5px;color:var(--sub);margin:4px 0 0}
+.pdlg-pre{display:flex;flex-wrap:wrap;gap:6px}
 @media print{
   body.printing>*:not(#printDoc){display:none!important}
   body.printing{background:#fff!important}
@@ -2029,7 +2030,7 @@ function printFit() {
   document.querySelectorAll(".pg").forEach((el, i) => el.style.setProperty("--pz", zs[i].toFixed(3)));
 }
 /* ───── 인쇄 전용 문서 (화면과 따로 만들어 A4 가로 한 장씩 깔끔하게) ───── */
-const PRINT_OPT = { road: true, sched: true, imgs: false };
+const PRINT_OPT = { road: true, sched: true, imgs: false, quote: false };
 function pRoom(p, rowLabel, i, v, sfx = "") {
   try { if (S.pub) return (p.rooms || {})[cellKeyOf(rowLabel, i) + sfx] || ""; const r = roomOf(v, rowLabel, p, i); return r ? r.text : ""; } catch (e) { return ""; }
 }
@@ -2242,7 +2243,8 @@ function buildPrintDoc(opt = PRINT_OPT) {
   if (opt.road) pages.push(pRoad2(p));
   if (opt.sched && p) pages.push(pSched2(p));
   if (opt.imgs && p) pages.push(pImgPages(p));
-  el.innerHTML = pages.join("") || pRoad2(p);
+  const qp = opt.quote && p ? quotePrintHTML() : "";
+  el.innerHTML = (pages.join("") || (qp ? "" : pRoad2(p))) + qp;
   el.className = "ln";
   document.body.classList.add("printing");
   /* 한 장에 맞게 내용 크기 조절 (줄이기만, 너무 작으면 조금 키움) */
@@ -2262,23 +2264,71 @@ function buildPrintDoc(opt = PRINT_OPT) {
   el.style.cssText = "";
 }
 function doPrint(opt) { flushAll(); buildPrintDoc(opt); setTimeout(() => window.print(), 60); }
-function printDialog() {
-  const p = curPlan(), imgN = p ? printSubjects(p).reduce((n, x) => n + x.ids.length, 0) : 0;
-  const o = { ...PRINT_OPT };
+/* C 과정안내(견적서)를 다른 인쇄물과 함께 뽑기: 견적서 화면의 인쇄용 모양을 그대로 가져와 A4 세로 한 장으로 붙임 */
+function quoteReady() {
+  try { const w = $("#qframe").contentWindow, d = w.document.getElementById("quotation"); if (!Q.ready || !d) return false; const r = w.calc && w.calc(); return !r || r.items.length > 0 || !!r.ddObj; } catch (e) { return false; }
+}
+function scopeCSS(rules, out) {
+  for (const r of rules) {
+    if (r.type === 1) {
+      const sel = r.selectorText.split(",").map(x => { x = x.trim(); if (/^(html|body|:root)\b/.test(x)) return x.replace(/^(html|body|:root)(\s*,?\s*(html|body))?/, ".qpx"); return ".qpx " + x; }).join(",");
+      out.push(`${sel}{${r.style.cssText}}`);
+    } else if (r.type === 4) { const inner = []; scopeCSS(r.cssRules, inner); out.push(`@media ${r.media.mediaText}{${inner.join("")}}`); }
+    else if (r.type === 5 || r.type === 7) out.push(r.cssText);
+  }
+}
+function quotePrintCSS() {
+  if (document.getElementById("qpcss")) return;
+  const d = $("#qframe").contentDocument, out = [], links = [];
+  for (const sh of d.styleSheets) {
+    let rules; try { rules = sh.cssRules; } catch (e) { if (sh.href) links.push(sh.href); continue; }
+    for (const r of rules) if (r.type === 3 && r.href) links.push(r.href);
+    scopeCSS(rules, out);
+  }
+  links.forEach(h => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = h; document.head.appendChild(l); });
+  const st = document.createElement("style"); st.id = "qpcss";
+  st.textContent = out.join("\n") + `
+@page qport{size:A4 portrait;margin:8mm}
+#printDoc .qpage{page:qport;break-before:page;font-family:'Noto Sans KR',Pretendard,sans-serif}
+#printDoc .qpage:first-child{break-before:auto}`;
+  document.head.appendChild(st);
+}
+function quotePrintHTML() {
+  try { quotePrintCSS(); const q = $("#qframe").contentDocument.getElementById("quotation"); return `<section class="qpage"><div class="qpx">${q.outerHTML}</div></section>`; }
+  catch (e) { console.error(e); toast("견적서를 인쇄물에 넣지 못했어요"); return ""; }
+}
+function printDialog(fromQuote) {
+  const p = curPlan(), imgN = p ? printSubjects(p).reduce((n, x) => n + x.ids.length, 0) : 0, qok = !!p && quoteReady();
+  const o = { ...PRINT_OPT }; if (fromQuote) { o.quote = true; if (!PRINT_OPT.quoteSet) { o.road = false; o.sched = false; } }
+  const pre = (k, n) => `<button type="button" class="btn sm" data-pre="${k}">${n}</button>`;
   const box = modal({ title: "인쇄할 내용 고르기", body: `<div class="pdlg">
-      <label class="chk"><input type="checkbox" id="po-road"${o.road ? " checked" : ""}> 수강 로드맵 <small>(1장)</small></label>
-      <label class="chk"><input type="checkbox" id="po-sched"${o.sched && p ? " checked" : ""}${p ? "" : " disabled"}> 수업 일정 · 학사일정 <small>(1장)</small></label>
+      <div class="pdlg-pre">${pre("road", "1. 로드맵")}${pre("sched", "2. 수강 시간표")}${qok ? pre("quote", "3. 견적서") : ""}${pre("all", qok ? "4. 셋 다 합쳐서" : "4. 둘 다 합쳐서")}</div>
+      <p class="pdlg-n" style="margin:0">5. 직접 고르기: 아래에서 넣을 것을 체크하세요.</p>
+      <label class="chk"><input type="checkbox" id="po-road"${o.road ? " checked" : ""}> 수강 로드맵 <small>(A4 가로 1장)</small></label>
+      <label class="chk"><input type="checkbox" id="po-sched"${o.sched && p ? " checked" : ""}${p ? "" : " disabled"}> 수강 시간표 · 학사일정 <small>(A4 가로 1장)</small></label>
+      <label class="chk"><input type="checkbox" id="po-quote"${o.quote && qok ? " checked" : ""}${qok ? "" : " disabled"}> 과정안내(견적서) <small>(${qok ? "A4 세로 1장" : p ? "견적서에 담긴 과목이 없어요" : "학생을 먼저 골라 주세요"})</small></label>
       <label class="chk"><input type="checkbox" id="po-imgs"${imgN ? "" : " disabled"}> 수강 과목 커리큘럼 이미지 <small>(${imgN ? imgN + "장" : "올린 이미지 없음"})</small></label>
-      <p class="pdlg-n">인쇄 창에서 용지는 A4 가로, ‘배경 그래픽’을 켜 주세요.</p></div>`,
+      <p class="pdlg-n">인쇄 창에서 ‘배경 그래픽’을 켜 주세요. 로드맵·시간표는 가로, 견적서는 세로로 자동으로 나옵니다.</p></div>`,
     actions: [{ label: "취소" }, { label: "인쇄", cls: "pri", fn: async m => {
-      const opt = { road: $("#po-road", m).checked, sched: $("#po-sched", m).checked, imgs: $("#po-imgs", m).checked };
-      if (!opt.road && !opt.sched && !opt.imgs) { toast("인쇄할 내용을 하나 이상 골라 주세요"); return false; }
-      Object.assign(PRINT_OPT, { road: opt.road, sched: opt.sched });
+      const opt = { road: $("#po-road", m).checked, sched: $("#po-sched", m).checked, imgs: $("#po-imgs", m).checked, quote: $("#po-quote", m).checked };
+      if (!opt.road && !opt.sched && !opt.imgs && !opt.quote) { toast("인쇄할 내용을 하나 이상 골라 주세요"); return false; }
+      Object.assign(PRINT_OPT, { road: opt.road, sched: opt.sched, quote: opt.quote, quoteSet: true });
       if (opt.imgs) await preloadPrintImgs();
+      PRINT_Q.pending = opt.quote;
       setTimeout(() => doPrint(opt), 50);
     } }] });
+  try {
+    const m = box && box.nodeType ? box : document.querySelector("#layer .mask:last-child") || document;
+    m.querySelectorAll("[data-pre]").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.pre, set = (id, v) => { const x = m.querySelector("#" + id); if (x && !x.disabled) x.checked = v; };
+      set("po-road", k === "road" || k === "all"); set("po-sched", k === "sched" || k === "all"); set("po-quote", k === "quote" || k === "all");
+      m.querySelectorAll("[data-pre]").forEach(x => x.classList.toggle("pri", x === b));
+    }));
+  } catch (e) { console.warn(e); }
   return box;
 }
+const PRINT_Q = { pending: false };
+window.addEventListener("afterprint", () => { if (!PRINT_Q.pending) return; PRINT_Q.pending = false; try { $("#qframe").contentWindow.postMessage({ aixRoadmap: "afterprint" }, location.origin); } catch (e) {} });
 window.addEventListener("beforeprint", () => { try { if (!document.body.classList.contains("printing")) buildPrintDoc(); } catch (e) { console.error(e); } });
 window.addEventListener("afterprint", () => { document.body.classList.remove("printing"); });
 function setTopH() { const t = $(".top"); if (t) document.documentElement.style.setProperty("--toph", t.offsetHeight + "px"); }
@@ -2575,8 +2625,12 @@ function qSync() {
   if (!p) return;
   if (!Q.tried) {
     Q.tried = true; fr.src = QUOTE_URL;
-    Q.timer = setTimeout(() => { if (Q.ready) return; fr.classList.add("hide"); const o = $("#qoff"); o.classList.remove("hide");
-      o.innerHTML = "견적서를 불러오지 못했습니다.<br>이 화면은 인트라넷과 같은 주소(t9vely3.github.io) 안에 올려야 인트라넷 견적서가 함께 열립니다."; }, 12000);
+    /* 견적서는 따로 로그인(견적서 계정)이 필요함: 로그인 화면이 떠 있으면 숨기지 않고 그대로 보여 줌 */
+    const qLock = () => { try { const l = fr.contentDocument && fr.contentDocument.getElementById("lockScreen"); return !!l && getComputedStyle(l).display !== "none"; } catch (e) { return false; } };
+    Q.timer = setTimeout(function chk() { if (Q.ready) { $("#qoff").classList.add("hide"); return; }
+      const o = $("#qoff"); o.classList.remove("hide");
+      if (qLock()) { fr.classList.remove("hide"); o.innerHTML = "견적서는 따로 로그인이 필요합니다. 아래 견적서 화면에서 한 번 로그인해 주세요. (한 번 하면 이 기기에서는 계속 유지됩니다)"; Q.timer = setTimeout(chk, 1500); return; }
+      fr.classList.add("hide"); o.innerHTML = "견적서를 불러오지 못했습니다.<br>인터넷 연결을 확인하고 새로고침(Ctrl+F5) 해 주세요. 이 화면은 인트라넷과 같은 주소(t9vely3.github.io) 안에서만 견적서가 함께 열립니다."; Q.timer = setTimeout(chk, 3000); }, 4000);
   }
   if (!Q.ready) return;
   const ck = checkedOf(p), groups = [], seen = new Set();
@@ -2588,7 +2642,8 @@ function qSync() {
 window.addEventListener("message", e => {
   if (e.origin !== location.origin || e.source !== $("#qframe")?.contentWindow || !e.data || !e.data.aixQuote) return;
   const d = e.data;
-  if (d.aixQuote === "ready") { Q.ready = true; Q.last = ""; clearTimeout(Q.timer); try { $("#qframe").contentWindow.postMessage({ aixRoadmap: "master" }, location.origin); } catch (err) {} qSync(); }
+  if (d.aixQuote === "ready") { Q.ready = true; Q.last = ""; clearTimeout(Q.timer); $("#qoff")?.classList.add("hide"); $("#qframe")?.classList.remove("hide"); try { $("#qframe").contentWindow.postMessage({ aixRoadmap: "master" }, location.origin); $("#qframe").contentWindow.postMessage({ aixRoadmap: "printHook" }, location.origin); } catch (err) {} qSync(); }
+  else if (d.aixQuote === "print") { printDialog(true); }
   else if (d.aixQuote === "master") { S.qmaster = d.courses || []; Q.last = ""; if (S.view !== "quote") render(); else qSync(); }
   else if (d.aixQuote === "result") {
     const box = $("#qmiss"), miss = d.missing || [];
@@ -4234,8 +4289,10 @@ setInterval(() => {
   LIVE.off = Store.ref("plan_" + id).onSnapshot(snap => {
     if (!snap.exists) return;
     const d = snap.data(), i = S.plans.findIndex(x => x.id === d.id); if (i < 0) return;
-    if ((d.updatedAt || 0) <= (S.plans[i].updatedAt || 0)) return;
+    /* 기기마다 시계가 달라서 시간 비교 대신: 내 저장이 아직 안 끝난 것만 건너뛰고, 내용이 바뀌었으면 받음 */
+    if (snap.metadata && snap.metadata.hasPendingWrites) return;
     if (timers["plan_" + d.id]) return;   /* 이 화면에서 저장 대기 중인 변경이 있으면 저장할 때 합쳐짐 */
+    if (JSON.stringify(d) === JSON.stringify(S.plans[i])) { BASE[d.id] = clone(d); return; }
     S.plans[i] = d; BASE[d.id] = clone(d);
     const a = document.activeElement;
     if (document.querySelector("#layer .mask") || (a && a.matches && a.matches("input,textarea,select"))) return;
