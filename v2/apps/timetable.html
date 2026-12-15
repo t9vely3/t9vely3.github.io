@@ -3107,7 +3107,7 @@ function openCal(keep){const pl=planItems();if(!pl.length)return;const yms=pl.ma
     }
     if(b.dataset.setSpan){st.deptSpan=+b.dataset.setSpan;render();return}
     if(b.dataset.addSpan){const v=+b.dataset.addSpan;st.deptSpan=Math.max(1,Math.min(PRED_END-CUR+1,displaySpan()+v));const y=scrollY;render();scrollTo(0,y);if(v>0)document.querySelectorAll('.dept-scroll').forEach(x=>x.scrollLeft=x.scrollWidth);return}
-    if(b.dataset.qd!==undefined){st.qd=b.dataset.qd;updateCourse();return}
+    if(b.dataset.qd!==undefined){st.qd=b.dataset.qd;document.querySelectorAll('button[data-qd]').forEach(x=>x.classList.toggle('on',x.dataset.qd===st.qd));updateCourse();return}
     if(b.dataset.daymode){st.dayMode=b.dataset.daymode;try{localStorage.setItem('aix_daymode',st.dayMode)}catch(e){}render();return}
     if(b.dataset.cview){st.cview=b.dataset.cview;try{localStorage.setItem('aix_cview',st.cview)}catch(e){}updateCourse();return}
     if(b.dataset.cmore){st.cmonths=b.dataset.cmore==='-1'?12:(st.cmonths||12)+6;updateCourse();return}
