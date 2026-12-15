@@ -798,6 +798,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .acad-v{font-size:12px;color:var(--sub);margin-top:10px}
 .tt td .ri em{font-style:normal;color:var(--faint);margin-left:3px}
 .tt td .ri em.full{color:var(--danger);font-weight:700}
+.tt td .ri.dy{color:var(--ac,#e2475f);font-weight:600}
+small.dy{font-weight:500;opacity:.75}
 .opsn{font-size:12px}
 .opsn a{color:var(--ac);font-weight:600;margin-left:4px}
 .acg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px}
@@ -863,6 +865,19 @@ table.sl{width:100%;border-collapse:collapse;font-size:13.5px}
 /* 견적서 · 시간표 강의장 */
 .qwrap{padding-top:0;padding-bottom:60px;margin-top:-60px}
 #qframe{display:block;width:100%;height:calc(100vh - 90px);min-height:720px;border:0;border-top:1px solid var(--hair);border-radius:0 0 14px 14px;background:#fff}
+/* 학생 한 명 안에서 A 로드맵 · B 시간표 · C 과정안내 오가기 */
+.stabs{max-width:1760px;margin:0 auto;padding:0 28px 10px;display:flex;align-items:center;gap:8px}
+.stabs .who{font-size:14px;font-weight:700;margin-right:6px;white-space:nowrap}
+.stabs .who small{font-weight:500;color:var(--sub);margin-left:4px}
+.stabs .stab{font:inherit;font-size:14px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:7px 16px;cursor:pointer;display:flex;align-items:center;gap:7px}
+.stabs .stab i{font-style:normal;font-weight:800;font-size:12px;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;background:var(--hair,#eef0f3);color:var(--sub)}
+.stabs .stab:hover{border-color:var(--ac)}
+.stabs .stab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.stabs .stab.on i{background:var(--ac);color:#fff}
+.tdock{padding-top:14px;padding-bottom:20px}
+#tframe{display:block;width:100%;height:calc(100vh - var(--toph,110px) - 34px);min-height:640px;border:1px solid var(--line);border-radius:14px;background:#fff}
+#toff{padding:28px 24px;line-height:1.7}
+@media print{.stabs,.tdock{display:none!important}}
 .qmiss{margin:12px 24px 0;padding:9px 13px;border-radius:9px;background:#fff7e8;border:1px solid #f0dcb0;font-size:12.5px;color:#7a5a12;line-height:1.55}
 .qmiss b{color:#5b420a}
 #qoff{padding:28px 24px;line-height:1.7}
@@ -1501,7 +1516,7 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 </style>
 </head>
 <body>
-<div class="top"><div class="top-in" id="top"></div></div>
+<div class="top"><div class="top-in" id="top"></div><div class="stabs hide" id="stabs"></div></div>
 <div class="wrap" id="app"><div class="empty">불러오는 중입니다…</div></div>
 <div class="wrap qwrap hide" id="qdock">
   <section class="panel">
@@ -1511,6 +1526,7 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
     <iframe id="qframe" title="견적서"></iframe>
   </section>
 </div>
+<div class="wrap tdock hide" id="tdock"><iframe id="tframe" title="개설 시간표"></iframe><div class="empty hide" id="toff"></div></div>
 <div id="layer"></div>
 <input type="file" id="file" accept="image/*" multiple class="hide">
 
@@ -1765,7 +1781,7 @@ function flushAll() { Object.values(timers).forEach(x => { clearTimeout(x.t); x.
 window.addEventListener("pagehide", flushAll);
 const saveMain = (now) => queue("main", () => Store.set("main", S.main), now ? 0 : 600);
 /* 상담 내용(plan_)은 로그인한 직원만 읽음. 학생에게는 링크 번호 + 휴대폰 뒷번호로만 찾을 수 있는 사본(view_)을 따로 둠 */
-const PUB_KEYS = ["id", "name", "checked", "cells", "rooms", "startMonth", "startYear", "updatedAt"];
+const PUB_KEYS = ["id", "name", "checked", "cells", "rooms", "startMonth", "startYear", "updatedAt", "months", "ttMeta"];
 async function viewKey(id, p4) {
   const raw = "aix-roadmap:" + id + ":" + p4;
   try { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)); return "view_" + Array.from(new Uint8Array(h), b => b.toString(16).padStart(2, "0")).join("").slice(0, 40); }
@@ -1779,6 +1795,27 @@ function syncRooms(p) {
   if (JSON.stringify(next) === JSON.stringify(p.rooms || {})) return false;
   p.rooms = next; return true;
 }
+/* 같은 학생을 다른 화면(개설 시간표 등)에서 동시에 고쳐도 덮어쓰지 않도록:
+   마지막으로 받은 내용(BASE)과 비교해 이 화면에서 바꾼 것만 최신 저장본 위에 얹어 저장 */
+const BASE = {};
+const MERGE_MAPS = ["cells", "rooms", "extraSlots", "checked", "ttMeta", "ttChecked"];
+async function mergeLatest(p) {
+  const b = BASE[p.id]; if (!Store.cloud || !b) return;
+  let srv = null; try { srv = await Store.get("plan_" + p.id); } catch (e) { return; }
+  if (!srv || (srv.updatedAt || 0) === (b.updatedAt || 0)) return;
+  const same = (x, y) => JSON.stringify(x === undefined ? null : x) === JSON.stringify(y === undefined ? null : y);
+  const keys = new Set([...Object.keys(p), ...Object.keys(b), ...Object.keys(srv)]);
+  keys.forEach(k => {
+    if (k === "updatedAt" || k === "viewKey") return;
+    if (MERGE_MAPS.includes(k)) {
+      const out = { ...(srv[k] || {}) }, L = p[k] || {}, B = b[k] || {};
+      new Set([...Object.keys(L), ...Object.keys(B)]).forEach(x => { if (same(L[x], B[x])) return; if (L[x] === undefined) delete out[x]; else out[x] = L[x]; });
+      p[k] = out;
+    } else if (same(p[k], b[k])) { if (srv[k] === undefined) delete p[k]; else p[k] = srv[k]; }
+  });
+  const a = document.activeElement;
+  if (!document.querySelector("#layer .mask") && !(a && a.matches && a.matches("input,textarea,select"))) setTimeout(() => render(), 0);
+}
 function savePlan(p, now) {
   if (S.pub) return;
   syncRooms(p);
@@ -1787,7 +1824,9 @@ function savePlan(p, now) {
     const key = /^\d{4}$/.test(p.phone4 || "") ? await viewKey(p.id, p.phone4) : "";
     if (p.viewKey && p.viewKey !== key) { await Store.del(p.viewKey).catch(() => {}); }
     p.viewKey = key;
+    await mergeLatest(p);
     await Store.set("plan_" + p.id, p);
+    BASE[p.id] = clone(p);
     if (key) { const pub = { rmType: "view" }; PUB_KEYS.forEach(k => { if (p[k] !== undefined) pub[k] = p[k]; }); await Store.set(key, pub); }
   }, now ? 0 : 600);
 }
@@ -1865,7 +1904,7 @@ function restoreUI() {
   if (!u || !!u.pub !== !!S.pub || (u.link || "") !== LINK_ID) { saveUI(); return; }
   if (!S.pub) {
     if (u.cur && visiblePlans().some(p => p.id === u.cur)) S.cur = u.cur;
-    S.view = ["road", "students", "quote"].includes(u.view) ? u.view : "road";
+    S.view = ["road", "students", "quote", "tt"].includes(u.view) ? u.view : "road";
     if (u.mode === "check" || (u.mode === "edit" && isAdmin())) S.mode = u.mode;
     S.onlySel = !!u.onlySel && !!curPlan();
     render();
@@ -1895,6 +1934,9 @@ function render() {
   const app = $("#app");
   document.documentElement.style.setProperty("--ac", "rgb(" + themeRGB().join(",") + ")");
   app.className = "wrap mode-" + S.mode + (p && Object.values(checkedOf(p)).some(Boolean) ? " dim" : "") + (S.onlySel ? " only-print-sel" : "");
+  try { ttSync(); } catch (e) { console.error(e); }
+  const ttOnly = S.view === "tt" && !S.pub && !!p && !S.warn; app.style.display = ttOnly ? "none" : "";
+  if (S.view === "tt" && !S.pub) { app.innerHTML = (S.warn ? `<div class="banner noprint">${esc(S.warn)}</div>` : "") + (p ? "" : `<section class="panel"><div class="empty">시간표를 보려면 ‘학생 목록’에서 학생을 고르거나 추가해 주세요.</div></section>`); try { qSync(); } catch (e) {} return; }
   if (S.view === "students" && !S.pub) { app.innerHTML = (S.warn ? `<div class="banner noprint">${esc(S.warn)}</div>` : "") + studentsPage(); const q = $("#stuQ"); return; }
   app.innerHTML = (S.warn ? `<div class="banner noprint">${esc(S.warn)}</div>` : "") + (S.view === "quote" && !S.pub ? heroHTML(p) : "") + (S.view === "quote" && !S.pub
     ? (p ? "" : `<section class="panel"><div class="empty">과정안내서를 보려면 ‘학생 목록’에서 학생을 고르거나 추가해 주세요.</div></section>`)
@@ -1930,8 +1972,31 @@ function renderTop() {
     <span class="save" id="save"></span>
     <div class="acct">${Store.cloud ? `<span class="em">${esc(S.user?.email || "")}</span> <button class="btn sm ghost" data-act="logout">로그아웃</button>` : (S.canLogin ? `<button class="btn sm" data-act="showLogin">로그인</button>` : "")}</div>`;
   setSave(saveState);
+  renderTabs();
   setTopH();
 }
+function renderTabs() {
+  const box = $("#stabs"); if (!box) return;
+  const p = S.pub ? null : curPlan(), show = !!p && S.view !== "students" && S.mode !== "edit";
+  box.classList.toggle("hide", !show); if (!show) { box.innerHTML = ""; return; }
+  const t = (v, k, n) => `<button class="stab${S.view === v ? " on" : ""}" data-act="tab" data-v="${v}"><i>${k}</i>${n}</button>`;
+  box.innerHTML = `<span class="who">${esc(p.name || "")} 님${p.mentor ? `<small>${esc(p.mentor)}</small>` : ""}</span>${t("road", "A", "로드맵")}${t("tt", "B", "시간표")}${t("quote", "C", "과정안내(견적서)")}`;
+}
+/* B 시간표: 인트라넷 개설 시간표를 이 학생으로 고정해 띄움. 한 번 연 뒤에는 탭을 오가도 다시 불러오지 않음 */
+const TT_URL = "/v2/apps/timetable.html?embed=roadmap";
+const T = { loaded: false, plan: null };
+function ttSync() {
+  const p = S.pub ? null : curPlan(), dock = $("#tdock"), fr = $("#tframe"); if (!dock || !fr) return;
+  const show = !!p && S.view === "tt";
+  dock.classList.toggle("hide", !show);
+  if (!p) return;
+  if (!T.loaded) { if (!show) return; T.loaded = true; T.plan = p.id; fr.src = TT_URL + "&plan=" + encodeURIComponent(p.id); return; }
+  if (T.plan !== p.id) { T.plan = p.id; try { fr.contentWindow.postMessage({ aixRoadmap: "plan", planId: p.id }, location.origin); } catch (e) {} }
+}
+window.addEventListener("message", e => {
+  if (e.origin !== location.origin || e.source !== $("#tframe")?.contentWindow || !e.data || !e.data.aixTT) return;
+  if (e.data.aixTT === "quote") { S.view = "quote"; renderTop(); render(); scrollTo(0, 0); }
+});
 /* 인쇄: 로드맵(체크한 과목)·시간표를 각각 A4 가로 한 장에 맞춤 */
 let printRestore = null;
 function printFit() {
@@ -2023,7 +2088,7 @@ function pSchedPage(p) {
   const used = r => months.some(mo => ["", "|2"].some(sfx => String((p.cells || {})[r.id + "|" + mo.i + sfx] || "").trim()));
   const anyUsed = S.main.sched.groups.some(g => g.rows.some(used));
   const groups = S.main.sched.groups.map(g => ({ ...g, rows: anyUsed ? g.rows.filter(used) : g.rows })).filter(g => g.rows.length);
-  const tt = groups.map(g => g.rows.map((r, ri) => `<tr${ri === 0 ? ' class="gtop"' : ""}>${ri === 0 ? `<th class="pg" rowspan="${g.rows.length}">${esc(g.label)}</th>` : ""}<th class="ptm">${esc(r.label)}</th>${months.map(mo => { const L = ["", "|2"].map(sfx => [String((p.cells || {})[r.id + "|" + mo.i + sfx] || "").trim(), sfx]).filter(x => x[0]); if (!L.length) return "<td></td>"; return `<td${L.length > 1 ? ' class="two"' : ""}>${L.map(([v, sfx]) => { const room = pRoom(p, r.label, mo.i, v, sfx); return `<div class="pcl" style="--ac:${subjColor(v)}"><b>${esc(v)}</b>${room ? `<small>${esc(room)}</small>` : ""}</div>`; }).join("")}</td>`; }).join("")}</tr>`).join("")).join("");
+  const tt = groups.map(g => g.rows.map((r, ri) => `<tr${ri === 0 ? ' class="gtop"' : ""}>${ri === 0 ? `<th class="pg" rowspan="${g.rows.length}">${esc(g.label)}</th>` : ""}<th class="ptm">${esc(r.label)}</th>${months.map(mo => { const L = ["", "|2"].map(sfx => [String((p.cells || {})[r.id + "|" + mo.i + sfx] || "").trim(), sfx]).filter(x => x[0]); if (!L.length) return "<td></td>"; return `<td${L.length > 1 ? ' class="two"' : ""}>${L.map(([v, sfx]) => { const room = pRoom(p, r.label, mo.i, v, sfx); return `<div class="pcl" style="--ac:${subjColor(v)}"><b>${esc(v)}${dayTag(p, r.id + "|" + mo.i + sfx, v)}</b>${room ? `<small>${esc(room)}</small>` : ""}</div>`; }).join("")}</td>`; }).join("")}</tr>`).join("")).join("");
   const timetable = `<div class="psec"><h3><i></i>시간표</h3><table class="pcal">${cols}<thead><tr><th colspan="2" class="pcorner">시간</th>${months.map(mo => `<th class="pmh">${mo.m}월${mo.m === 1 || mo.i === 0 ? `<small>${mo.y}</small>` : ""}</th>`).join("")}</tr></thead><tbody>${tt}</tbody></table></div>`;
   /* 전체 학사일정: 평일반·주말반 따로, 달마다 개강·종강 */
   /* 수업 목록: 듣는 순서대로 달·시간·과목·강의장 */
@@ -2089,7 +2154,7 @@ function pSched2(p) {
   const used = g => g.rows.some(r => months.some(mo => val(r, mo.i).length));
   const gs = S.main.sched.groups.some(used) ? S.main.sched.groups.filter(used) : S.main.sched.groups;
   const cols = `<colgroup><col style="width:10mm"><col style="width:23mm">${months.map(() => "<col>").join("")}</colgroup>`;
-  const tt = gs.map(g => g.rows.map((r, ri) => `<tr${ri === 0 ? ' class="gtop"' : ""}>${ri === 0 ? `<th class="pg" rowspan="${g.rows.length}">${esc(g.label)}</th>` : ""}<th class="ptm">${esc(r.label)}</th>${months.map(mo => { const L = val(r, mo.i); if (!L.length) return "<td></td>"; return `<td${L.length > 1 ? ' class="two"' : ""}>${L.map(([v, sfx]) => { const room = pRoom(p, r.label, mo.i, v, sfx); return `<div class="pcl" style="--ac:${subjColor(v)}"><b>${esc(v)}</b>${room ? `<small>${esc(room)}</small>` : ""}</div>`; }).join("")}</td>`; }).join("")}</tr>`).join("")).join("");
+  const tt = gs.map(g => g.rows.map((r, ri) => `<tr${ri === 0 ? ' class="gtop"' : ""}>${ri === 0 ? `<th class="pg" rowspan="${g.rows.length}">${esc(g.label)}</th>` : ""}<th class="ptm">${esc(r.label)}</th>${months.map(mo => { const L = val(r, mo.i); if (!L.length) return "<td></td>"; return `<td${L.length > 1 ? ' class="two"' : ""}>${L.map(([v, sfx]) => { const room = pRoom(p, r.label, mo.i, v, sfx); return `<div class="pcl" style="--ac:${subjColor(v)}"><b>${esc(v)}${dayTag(p, r.id + "|" + mo.i + sfx, v)}</b>${room ? `<small>${esc(room)}</small>` : ""}</div>`; }).join("")}</td>`; }).join("")}</tr>`).join("")).join("");
   const timetable = `<div class="psec"><h3><i></i>시간표</h3><table class="pcal">${cols}<thead><tr><th colspan="2" class="pcorner">시간</th>${months.map(mo => `<th class="pmh">${mo.m}월${mo.m === 1 || mo.i === 0 ? `<small>${mo.y}</small>` : ""}</th>`).join("")}</tr></thead><tbody>${tt}</tbody></table></div>`;
   const yms = new Set(months.map(mo => mo.y + "-" + String(mo.m).padStart(2, "0"))), kinds = acadKinds(p);
   const wd = d => { const x = ymd(d); return x ? WD[x.getDay()] : ""; };
@@ -2148,7 +2213,7 @@ function cSchedPage(p) {
   const val = (r, i) => ["", "|2"].map(sfx => [String((p.cells || {})[r.id + "|" + i + sfx] || "").trim(), sfx]).filter(x => x[0]);
   const used = g => g.rows.some(r => months.some(mo => val(r, mo.i).length));
   const gs = S.main.sched.groups.some(used) ? S.main.sched.groups.filter(used) : S.main.sched.groups;
-  const tt = gs.map(g => g.rows.map((r, ri) => `<tr>${ri === 0 ? `<th class="cg" rowspan="${g.rows.length}">${esc(g.label)}</th>` : ""}<th class="ct">${esc(r.label)}</th>${months.map(mo => { const L = val(r, mo.i); return `<td>${L.map(([v, sfx]) => { const room = pRoom(p, r.label, mo.i, v, sfx); return `<div class="cv"><b>${esc(v)}</b>${room ? `<small>(${esc(room)})</small>` : ""}</div>`; }).join("")}</td>`; }).join("")}</tr>`).join("")).join("");
+  const tt = gs.map(g => g.rows.map((r, ri) => `<tr>${ri === 0 ? `<th class="cg" rowspan="${g.rows.length}">${esc(g.label)}</th>` : ""}<th class="ct">${esc(r.label)}</th>${months.map(mo => { const L = val(r, mo.i); return `<td>${L.map(([v, sfx]) => { const room = pRoom(p, r.label, mo.i, v, sfx); return `<div class="cv"><b>${esc(v)}${dayTag(p, r.id + "|" + mo.i + sfx, v)}</b>${room ? `<small>(${esc(room)})</small>` : ""}</div>`; }).join("")}</td>`; }).join("")}</tr>`).join("")).join("");
   const timetable = `<table class="ctt"><colgroup><col style="width:9mm"><col style="width:24mm">${months.map(() => "<col>").join("")}</colgroup>
     <thead><tr><th colspan="${n + 2}" class="ccap">시간표</th></tr><tr><th colspan="2">시간</th>${months.map(mo => `<th>${mo.m}월${mo.i === 0 || mo.m === 1 ? `<small>${mo.y}</small>` : ""}</th>`).join("")}</tr></thead><tbody>${tt}</tbody></table>`;
   const yms = new Set(months.map(mo => mo.y + "-" + String(mo.m).padStart(2, "0"))), kinds = acadKinds(p);
@@ -2619,9 +2684,15 @@ function startYM(p) {
   return { y, m };
 }
 function colYM(p, i) { const { y, m } = startYM(p), k = m - 1 + i; return { y: y + Math.floor(k / 12), m: (k % 12) + 1 }; }
+/* 표시 기간: 학생별로 늘린 개월 수(개설 시간표에서 먼 달을 담으면 자동으로 늘어남)가 있으면 그것, 없으면 공통 개월 수 */
+const PLAN_MAXM = 36;
+function planMonths(p) { const n = Number(p && p.months); return n > 0 ? Math.min(PLAN_MAXM, n) : Math.max(1, Math.min(24, Number(S.main.sched.months) || 12)); }
+/* 개설 시간표에서 담은 과목의 요일 (칸 글자를 직접 바꾸면 표시하지 않음) */
+function dayTagText(p, key, v) { const m = p && p.ttMeta && p.ttMeta[key]; if (!m || !m.dl) return ""; if (m.name && String(m.name).replace(/\s/g, "") !== String(v || "").trim().replace(/\s/g, "")) return ""; return m.dl; }
+function dayTag(p, key, v) { const t = dayTagText(p, key, v); return t ? ` <small class="dy">(${esc(t)})</small>` : ""; }
 function monthLabels(p) {
-  const n = Math.max(1, Math.min(24, Number(S.main.sched.months) || 12));
-  return Array.from({ length: n }, (_, i) => colYM(p, i).m + "월");
+  const n = planMonths(p);
+  return Array.from({ length: n }, (_, i) => { const c = colYM(p, i); return n > 12 && (i === 0 || c.m === 1) ? `${String(c.y).slice(2)}년 ${c.m}월` : c.m + "월"; });
 }
 /* 관리파일의 강의장 시간표(개강안내)에서 과목·시간대·기수로 강의장 찾기 */
 function dayText(w) {
@@ -2758,7 +2829,7 @@ function cellTD(r, i, labels, p, cells) {
     const key=k+sfx, filled=!!String(v).trim();
     return `<div class="slot${filled ? " f" : ""}"${filled ? ` style="--sc:${subjColor(String(v).trim())}"` : ""}>
       <input autocomplete="off" data-cell="${esc(key)}" data-tl="${esc(r.label)}" value="${esc(v)}" ${can ? "" : "disabled"} aria-label="${esc(r.label)} ${labels[i]} ${n}번째 과목"${n === 2 ? ' placeholder="과목 2"' : ""}>
-      ${riHTML(String(v).trim(), r.label, p, i, sfx)}${can ? `<div class="slot-tools noprint">${n===1 && !two ? `<button type="button" data-act="addTwo" data-k="${esc(k)}" title="과목 추가 (Shift+Enter)" aria-label="과목 추가">+</button>` : ""}<button type="button" class="slot-grip" draggable="true" data-sched-move="${esc(key)}" title="다른 시간으로 이동" aria-label="과목 이동">⠿</button><button type="button" class="slot-del" data-act="delSchedSlot" data-k="${esc(key)}" data-primary="${n===1 && !two ? 1 : 0}" title="이 과목 삭제" aria-label="이 과목 삭제">×</button></div>` : ""}</div>`;
+      ${(t => t ? `<span class="ri dy">${esc(t)}</span>` : "")(dayTagText(p, key, String(v).trim()))}${riHTML(String(v).trim(), r.label, p, i, sfx)}${can ? `<div class="slot-tools noprint">${n===1 && !two ? `<button type="button" data-act="addTwo" data-k="${esc(k)}" title="과목 추가 (Shift+Enter)" aria-label="과목 추가">+</button>` : ""}<button type="button" class="slot-grip" draggable="true" data-sched-move="${esc(key)}" title="다른 시간으로 이동" aria-label="과목 이동">⠿</button><button type="button" class="slot-del" data-act="delSchedSlot" data-k="${esc(key)}" data-primary="${n===1 && !two ? 1 : 0}" title="이 과목 삭제" aria-label="이 과목 삭제">×</button></div>` : ""}</div>`;
   };
   return `<td${can ? ` data-sched-key="${esc(k)}"` : ""} class="${String(v1).trim() || String(v2).trim() ? "f" : ""}${two ? " two" : ""}">${slot(v1, "", 1)}${two ? slot(v2, "|2", 2) : ""}</td>`;
 }
@@ -2829,8 +2900,10 @@ function schedHTML(p) {
         ${p && !S.pub ? `<label class="noprint" style="font-size:13px;color:var(--sub)">시작 <select id="startYear">${[0, 1, 2].map(k => { const y = new Date().getFullYear() - 1 + k; return `<option value="${y}"${y === startYM(p).y ? " selected" : ""}>${y}년</option>`; }).join("")}</select> <select id="startMonth">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${i + 1 === start ? " selected" : ""}>${i + 1}월</option>`).join("")}</select></label>` : (S.pub ? "" : `<span class="hint noprint">상담 대상을 고르면 칸에 과목을 적을 수 있습니다.</span>`)}
         <div class="grow"></div>
         ${!S.pub && Store.cloud ? `<span class="hint noprint opsn">${S.opsState === "ok" ? `강의장: 운영계획표 시간표 기준 (${S.ops.length}반)` : S.opsState === "login" ? `강의장: 운영계획표에 로그인하면 그 시간표로 표시됩니다 <a href="/hongdae/" target="_blank" rel="noopener">운영계획표 열기</a>` : S.opsState === "wait" ? "강의장 자료 불러오는 중…" : S.tt ? "강의장: 관리파일 강의장 시간표 기준" : ""}</span>` : ""}
+        ${p && !S.pub ? `<a class="btn noprint" href="/v2/apps/timetable.html?plan=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">개설 시간표에서 잡기</a>` : ""}
         ${p && Store.cloud && !S.pub ? `<button class="btn noprint" data-act="sendMgmt">${p.studentId ? "관리파일에 다시 보내기" : "수강생 관리파일로 보내기"}</button>` : ""}
-        ${ed ? `<span class="noprint" style="font-size:13px;color:var(--sub)">개월 수 <button class="btn sm" data-act="months" data-d="-1">−</button> <b>${labels.length}</b> <button class="btn sm" data-act="months" data-d="1">+</button></span>` : ""}
+        ${ed ? `<span class="noprint" style="font-size:13px;color:var(--sub)">공통 개월 수 <button class="btn sm" data-act="months" data-d="-1">−</button> <b>${Math.max(1, Math.min(24, Number(S.main.sched.months) || 12))}</b> <button class="btn sm" data-act="months" data-d="1">+</button></span>` : ""}
+        ${p && !S.pub ? `<span class="noprint" style="font-size:13px;color:var(--sub)" title="이 학생만 표시 기간을 바꿉니다. 개설 시간표에서 먼 달 과목을 담으면 자동으로 늘어납니다.">이 학생 <button class="btn sm" data-act="pmonths" data-d="-1">−</button> <b>${labels.length}</b>개월 <button class="btn sm" data-act="pmonths" data-d="1">+</button></span>` : ""}
       </div>
       <div class="sbody">${S.pub ? `<p class="student-tt-hint noprint">좌우로 밀어 전체 월별 시간표를 확인하세요.</p>` : ""}<div class="tscroll${S.pub ? " student-tt" : ""}"${S.pub ? ' tabindex="0" role="region" aria-label="월별 전체 시간표"' : ""}><table class="tt">
         <thead><tr><th colspan="2">시간</th>${labels.map(l => `<th>${l}</th>`).join("")}</tr></thead>
@@ -3829,8 +3902,9 @@ document.addEventListener("click", async e => {
   if (S.pub && a === "subj") { const c2 = findCourse(t.dataset.c), s2 = c2 && locate(c2, t.dataset.s)?.s; if (s2) openSubject(c2, s2); return; }
   if (a === "shareLink") { shareLink(curPlan()); return; }
   if (a === "mode" && t.dataset.mode === "edit" && !isAdmin()) { toast("구성 편집은 팀장만 할 수 있어요"); return; }
-  if (a === "qview") { S.view = "quote"; render(); scrollTo(0, 0); return; }
-  if (a === "backRoad") { S.view = "road"; render(); return; }
+  if (a === "tab") { const v = t.dataset.v; if (!["road", "tt", "quote"].includes(v)) return; S.view = v; if (S.mode === "edit") S.mode = "view"; renderTop(); render(); scrollTo(0, 0); return; }
+  if (a === "qview") { S.view = "quote"; renderTop(); render(); scrollTo(0, 0); return; }
+  if (a === "backRoad") { S.view = "road"; renderTop(); render(); return; }
   if (a === "toggleCheck") { S.view = "road"; S.mode = S.mode === "check" ? "view" : "check"; if (S.mode === "check" && !curPlan()) toast("‘학생 목록’에서 학생을 고르거나 추가해 주세요"); render(); return; }
   if (a === "startEdit") { if (!isAdmin()) { toast("구성 편집은 팀장만 할 수 있어요"); return; } S.view = "road"; S.mode = "edit"; render(); return; }
   if (a === "endEdit") { S.mode = "view"; render(); return; }
@@ -3885,6 +3959,7 @@ document.addEventListener("click", async e => {
   else if (a === "resetTpl") confirmBox("과정·과목 구성을 처음 기본 로드맵으로 되돌릴까요? 지금까지 고친 과정·과목 구성이 사라집니다. (올린 이미지와 상담 내용은 그대로 남습니다)", "되돌리기", () => { const t0 = buildTemplate(); S.main.courses = t0.courses; S.main.stages = t0.stages; saveMain(true); render(); });
   else if (a === "editCourse" && c) courseForm(c);
   else if (a === "moveCourse" && c) { const i = S.main.courses.indexOf(c), d = Number(t.dataset.d); S.main.courses.splice(i, 1); S.main.courses.splice(i + d, 0, c); saveMain(true); render(); }
+  else if (a === "pmonths") { const p = curPlan(); if (!p) return; const used = Object.entries(p.cells || {}).filter(([, v]) => String(v || "").trim()).reduce((m, [k]) => Math.max(m, Number(k.split("|")[1]) + 1), 1); const n = Math.max(used, Math.min(PLAN_MAXM, planMonths(p) + Number(t.dataset.d))); if (n === planMonths(p)) { toast(Number(t.dataset.d) < 0 ? "그 달에 과목이 있어 더 줄일 수 없어요" : `최대 ${PLAN_MAXM}개월까지예요`); return; } p.months = n; savePlan(p, true); render(); }
   else if (a === "months") { S.main.sched.months = Math.max(1, Math.min(24, (Number(S.main.sched.months) || 12) + Number(t.dataset.d))); saveMain(true); render(); }
   else if (a === "addRow") { const g = S.main.sched.groups.find(x => x.id === t.dataset.g); g.rows.push({ id: uid("r"), label: "00:00~00:00" }); saveMain(true); render(); }
   else if (a === "delRow") { const g = S.main.sched.groups.find(x => x.id === t.dataset.g); if (g.rows.length <= 1) { toast("시간 줄은 하나 이상 있어야 해요"); return; } g.rows = g.rows.filter(r => r.id !== t.dataset.r); saveMain(true); render(); }
@@ -3923,7 +3998,7 @@ document.addEventListener("change", e => {
   addEventListener("dragend", () => { drag = false; }, true); addEventListener("drop", () => { drag = false; }, true);
   const touchOnly = matchMedia("(hover: none)").matches;
   addEventListener("scroll", () => {
-    if (touchOnly || drag || S.view === "quote" || document.querySelector("#layer .mask")) return;
+    if (touchOnly || drag || S.view === "quote" || S.view === "tt" || document.querySelector("#layer .mask")) return;
     if (!tm) sh.classList.add("on"); else clearTimeout(tm);
     tm = setTimeout(() => { tm = 0; sh.classList.remove("on"); }, 160);
   }, { passive: true });
@@ -4073,6 +4148,7 @@ async function loadAll() {
     loadOps().then(() => { const p = curPlan(); if (p && syncRooms(p)) savePlan(p, true); if (!document.querySelector(".mask")) render(); });
   }
   S.plans = (plans || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  S.plans.forEach(x => { BASE[x.id] = clone(x); });
   if (!visiblePlans().some(p => p.id === S.cur)) S.cur = null;
   if (S.mode === "edit" && !isAdmin()) S.mode = "view";
   render();
@@ -4148,6 +4224,24 @@ function gate(msg) {
     loadPublic(v, "x");
   });
 }
+/* 개설 시간표 연동: 지금 보고 있는 상담을 저장 공간에서 지켜보다가, 개설 시간표에서 과목을 담거나 빼면 바로 다시 그림 */
+const LIVE = { id: null, off: null };
+setInterval(() => {
+  if (!Store.cloud || S.pub || !Store.db) { if (LIVE.off) { LIVE.off(); LIVE.off = null; LIVE.id = null; } return; }
+  const id = S.cur || null; if (id === LIVE.id) return;
+  if (LIVE.off) { LIVE.off(); LIVE.off = null; }
+  LIVE.id = id; if (!id) return;
+  LIVE.off = Store.ref("plan_" + id).onSnapshot(snap => {
+    if (!snap.exists) return;
+    const d = snap.data(), i = S.plans.findIndex(x => x.id === d.id); if (i < 0) return;
+    if ((d.updatedAt || 0) <= (S.plans[i].updatedAt || 0)) return;
+    if (timers["plan_" + d.id]) return;   /* 이 화면에서 저장 대기 중인 변경이 있으면 저장할 때 합쳐짐 */
+    S.plans[i] = d; BASE[d.id] = clone(d);
+    const a = document.activeElement;
+    if (document.querySelector("#layer .mask") || (a && a.matches && a.matches("input,textarea,select"))) return;
+    render(); if (S.view === "quote") qSync();
+  }, e => console.warn("시간표 연동", e));
+}, 1000);
 (function start() {
   let ok = false;
   try { if (window.firebase && firebase.initializeApp) { firebase.initializeApp(FIREBASE_CONFIG); Store.db = firebase.firestore(); ok = true; } } catch (e) { console.error(e); }

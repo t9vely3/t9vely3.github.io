@@ -1,0 +1,3041 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AIX 홍대 — 개설 시간표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* ==========================================================================
+   PASTEL SAAS DESIGN TOKENS
+   ========================================================================== */
+:root{
+  --bg:#f8fafc;
+  --sf:#ffffff;
+  --sf2:#f1f5f9;
+  --sf3:#f8fafc;
+  --ink:#0f172a;
+  --ink2:#334155;
+  --mute:#64748b;
+  --faint:#94a3b8;
+  --hair:#e2e8f0;
+  --hair2:#cbd5e1;
+  --row-sep:#cbd5e1;
+  --sub-sep:#e2e8f0;
+  --acc:#2563eb;
+  --acc-soft:#eff6ff;
+  --acc-ring:rgba(37,99,235,.22);
+  --acc-ink:#1d4ed8;
+  --amber:#f59e0b;
+  --amber-soft:#fffbeb;
+  --red:#dc2626;
+  --red-soft:#fef2f2;
+  --ok:#059669;
+
+  /* 8 Balanced, Clearly Distinct Soft Pastel Palettes (Reference-Matched, Zero Glare) */
+  --p0-bg:#f1ebfe; --p0-ink:#5b32a8; --p0-bd:#d3bffa; /* Soft Lavender */
+  --p1-bg:#fff0db; --p1-ink:#a35212; --p1-bd:#f5ce93; /* Soft Peach */
+  --p2-bg:#e7f0fe; --p2-ink:#1d4ea0; --p2-bd:#b8d2fb; /* Soft Periwinkle */
+  --p3-bg:#dff7ee; --p3-ink:#12694b; --p3-bd:#9ee3c9; /* Soft Mint */
+  --p4-bg:#fce9ec; --p4-ink:#a12a46; --p4-bd:#f3bcc7; /* Soft Blush */
+  --p5-bg:#f9f2d0; --p5-ink:#7a5d07; --p5-bd:#e7d783; /* Soft Butter */
+  --p6-bg:#e0f4fa; --p6-ink:#0f5f75; --p6-bd:#a2dce9; /* Soft Sky Cyan */
+  --p7-bg:#edf1f6; --p7-ink:#334155; --p7-bd:#cbd5e1; /* Soft Cool Slate */
+
+  /* Department Dot Colors */
+  --d-AI:#6366f1;
+  --d-AI디자인:#8b5cf6;
+  --d-웹:#0ea5e9;
+  --d-편집:#f97316;
+  --d-아트웍:#ec4899;
+  --d-모션:#10b981;
+  --d-유튜브:#ef4444;
+  --d-인테리어:#d97706;
+  --d-마야:#14b8a6;
+  --d-국가자격증:#64748b;
+  --d-CG:#14b8a6;
+  --d-프로젝트:#8b5cf6;
+
+  --shadow-card:0 1px 3px rgba(15,23,42,.04), 0 1px 2px rgba(15,23,42,.02);
+  --shadow-sm:0 1px 2px rgba(15,23,42,.05);
+}
+
+html.dark{
+  --bg:#0b1120;
+  --sf:#111827;
+  --sf2:#1e293b;
+  --sf3:#151f32;
+  --ink:#f1f5f9;
+  --ink2:#cbd5e1;
+  --mute:#94a3b8;
+  --faint:#64748b;
+  --hair:#1e293b;
+  --hair2:#334155;
+  --row-sep:#334155;
+  --sub-sep:#1e293b;
+  --acc:#60a5fa;
+  --acc-soft:rgba(59,130,246,.16);
+  --acc-ring:rgba(96,165,250,.30);
+  --acc-ink:#93c5fd;
+  --amber:#fbbf24;
+  --amber-soft:rgba(251,191,36,.12);
+  --red:#f87171;
+  --red-soft:rgba(248,113,113,.14);
+  --ok:#34d399;
+
+  --p0-bg:rgba(167,139,250,.18); --p0-ink:#e9d5ff; --p0-bd:#7c3aed;
+  --p1-bg:rgba(251,146,60,.18);  --p1-ink:#fed7aa; --p1-bd:#c2410c;
+  --p2-bg:rgba(96,165,250,.18);  --p2-ink:#dbeafe; --p2-bd:#2563eb;
+  --p3-bg:rgba(52,211,153,.18);  --p3-ink:#d1fae5; --p3-bd:#059669;
+  --p4-bg:rgba(251,113,133,.18); --p4-ink:#ffe4e6; --p4-bd:#be123c;
+  --p5-bg:rgba(250,204,21,.16);  --p5-ink:#fef3c7; --p5-bd:#a16207;
+  --p6-bg:rgba(34,211,238,.16);  --p6-ink:#cffafe; --p6-bd:#0e7490;
+  --p7-bg:rgba(148,163,184,.18); --p7-ink:#e2e8f0; --p7-bd:#64748b;
+
+  --shadow-card:0 2px 8px rgba(0,0,0,.35);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  font-family:'Noto Sans KR','Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  font-size:13.5px;
+  line-height:1.5;
+  letter-spacing:-0.015em;
+  font-feature-settings:"tnum" 1,"cv05" 1;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  word-break:keep-all;
+  background:var(--bg);
+  color:var(--ink);
+  overflow-x:clip;
+}
+button,input{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4,p,ul{margin:0;padding:0}
+ul{list-style:none}
+
+/* ==========================================================================
+   TOP BAR (CLEAN 54px)
+   ========================================================================== */
+.topbar{
+  position:sticky;top:0;z-index:80;
+  height:54px;
+  background:color-mix(in srgb, var(--sf) 92%, transparent);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--hair);
+  display:flex;align-items:center;gap:12px;
+  padding:0 18px;
+}
+.brand{display:flex;align-items:center;gap:8px;flex:none}
+.brand-mark{
+  width:28px;height:28px;border-radius:8px;
+  background:linear-gradient(135deg,#2563eb,#4f46e5);
+  color:#fff;font-size:11px;font-weight:800;letter-spacing:-.02em;
+  display:grid;place-items:center;
+}
+.brand-name{font-size:14.5px;font-weight:800;letter-spacing:-.025em;white-space:nowrap}
+
+.nav{display:flex;align-items:center;gap:2px;flex:none;background:var(--sf2);padding:3px;border-radius:10px}
+.nav button{
+  height:30px;padding:0 12px;border-radius:7px;
+  font-size:13px;font-weight:600;color:var(--mute);
+  transition:all .14s;white-space:nowrap;
+}
+.nav button:hover{color:var(--ink)}
+.nav button.on{background:var(--sf);color:var(--acc-ink);font-weight:700;box-shadow:var(--shadow-sm)}
+
+.top-divider{width:1px;height:20px;background:var(--hair);flex:none}
+
+.top-months{display:flex;align-items:center;gap:2px;overflow-x:auto;flex:1;padding:2px 0;scrollbar-width:thin}
+.yr-sep{
+  display:inline-flex;align-items:center;font-size:11px;font-weight:750;
+  color:var(--acc-ink);padding:0 5px 0 7px;margin-left:3px;
+  border-left:2px solid var(--acc);flex:none;
+}
+.yr-sep:first-child{margin-left:0;border-left:0;padding-left:2px}
+.top-months button{
+  flex:none;height:28px;padding:0 8px;border-radius:7px;
+  font-size:12.5px;font-weight:600;color:var(--mute);transition:all .12s;
+}
+.top-months button:hover{background:var(--sf2);color:var(--ink)}
+.top-months button.on{background:var(--acc);color:#fff;font-weight:700}
+.top-months button.now:not(.on){color:var(--acc-ink);background:var(--acc-soft)}
+
+.top-right{display:flex;align-items:center;gap:6px;flex:none}
+.seg{
+  display:inline-flex;align-items:center;
+  background:var(--sf2);padding:3px;border-radius:9px;border:1px solid var(--hair);
+}
+.seg button{
+  height:26px;padding:0 10px;border-radius:6px;
+  font-size:12px;font-weight:600;color:var(--mute);white-space:nowrap;transition:all .12s;
+}
+.seg button:hover:not(:disabled){color:var(--ink)}
+.seg button.on{background:var(--sf);color:var(--acc-ink);font-weight:700;box-shadow:var(--shadow-sm)}
+.seg button:disabled{opacity:.38;cursor:not-allowed}
+
+.icon-btn{
+  height:32px;padding:0 11px;border-radius:9px;
+  border:1px solid var(--hair);background:var(--sf);
+  font-size:12px;font-weight:600;color:var(--ink2);
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  transition:all .12s;
+}
+.icon-btn:hover{border-color:var(--hair2);background:var(--sf2)}
+.icon-btn.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc-ink)}
+
+/* ==========================================================================
+   SPLIT-SCREEN WORKSPACE
+   ========================================================================== */
+.workspace{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 316px;
+  min-height:calc(100vh - 54px);
+}
+.main-pane{min-width:0;padding:16px 20px 36px;display:flex;flex-direction:column;gap:14px}
+
+.side-pane{
+  border-left:1px solid var(--hair);
+  background:var(--sf);
+  position:sticky;top:54px;height:calc(100vh - 54px);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+
+/* ==========================================================================
+   FILTER BAR & MULTI-EXCLUDE DEPT CHIPS
+   ========================================================================== */
+.toolbar-wrap{display:flex;flex-direction:column;gap:8px}
+.dept-strip{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dept-ctrl-btn{
+  flex:none;height:28px;padding:0 10px;border-radius:8px;
+  border:1px solid var(--hair);background:var(--sf);
+  font-size:12px;font-weight:650;color:var(--ink2);transition:all .12s;
+}
+.dept-ctrl-btn:hover{border-color:var(--acc);color:var(--acc-ink);background:var(--acc-soft)}
+
+.chip{
+  flex:none;display:inline-flex;align-items:center;gap:6px;
+  height:28px;padding:0 9px 0 10px;border-radius:999px;
+  border:1px solid var(--hair);background:var(--sf);
+  font-size:12.5px;font-weight:600;color:var(--ink2);
+  transition:all .12s;white-space:nowrap;
+}
+.chip:hover{border-color:var(--hair2);background:var(--sf2)}
+.chip.included{
+  border-color:var(--hair2);
+  background:var(--sf);
+  color:var(--ink);
+}
+.chip.excluded{
+  background:var(--sf2);border-style:dashed;border-color:var(--hair2);
+  color:var(--faint);
+}
+.chip.excluded .dot{opacity:.35}
+.chip.on{
+  border-color:var(--dc,var(--acc));
+  background:color-mix(in srgb,var(--dc,var(--acc)) 12%,var(--sf));
+  color:var(--ink);font-weight:700;
+}
+.chip-x{
+  font-size:11px;font-weight:700;color:var(--faint);
+  line-height:1;margin-left:1px;transition:color .12s;
+}
+.chip.included:hover .chip-x{color:var(--red)}
+.chip.excluded:hover .chip-x{color:var(--acc-ink)}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+
+.sub-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search-mini{
+  position:relative;display:inline-flex;align-items:center;
+  background:var(--sf);border:1px solid var(--hair);border-radius:9px;
+  height:32px;padding:0 10px;width:210px;transition:border-color .14s,box-shadow .14s;
+}
+.search-mini:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-ring)}
+.search-mini input{border:0;outline:0;background:none;width:100%;font-size:12.5px}
+.search-mini input::placeholder{color:var(--faint)}
+.tgl-btn{
+  height:32px;padding:0 11px;border-radius:9px;
+  border:1px solid var(--hair);background:var(--sf);
+  font-size:12px;font-weight:600;color:var(--mute);
+  display:inline-flex;align-items:center;gap:5px;white-space:nowrap;transition:all .12s;
+}
+.tgl-btn:hover{border-color:var(--hair2);color:var(--ink)}
+.tgl-btn.on{border-color:var(--acc);background:var(--acc-soft);color:var(--acc-ink);font-weight:700}
+
+/* ==========================================================================
+   PASTEL SAAS TIMETABLE CARD (INSPIRED BY REFERENCE)
+   ========================================================================== */
+.sheet-card{
+  background:var(--sf);
+  border:1px solid var(--hair);
+  border-radius:14px;
+  box-shadow:var(--shadow-card);
+  overflow:hidden;
+}
+.sheet-card.fit{width:fit-content;max-width:100%}
+
+/* Card Header Bar (< 2026년 12월 – 2027년 5월 >   [3개월 | 6개월 | 1년]) */
+.card-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+  padding:12px 16px;
+  border-bottom:1px solid var(--hair);
+  background:var(--sf);
+}
+.card-title-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.card-title{font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.card-badge{
+  font-size:11.5px;font-weight:650;color:var(--mute);
+  background:var(--sf2);padding:2px 8px;border-radius:999px;
+}
+
+.period-nav{display:inline-flex;align-items:center;gap:6px}
+.nav-arrow{
+  width:28px;height:28px;border-radius:8px;
+  border:1px solid var(--hair);background:var(--sf);
+  color:var(--ink2);font-size:13px;font-weight:700;
+  display:grid;place-items:center;transition:all .12s;
+}
+.nav-arrow:hover:not(:disabled){background:var(--sf2);border-color:var(--hair2)}
+.nav-arrow:disabled{opacity:.35;cursor:not-allowed}
+.period-label{
+  display:inline-flex;align-items:center;gap:6px;
+  height:28px;padding:0 10px;border-radius:8px;
+  font-size:13.5px;font-weight:750;color:var(--ink);letter-spacing:-.015em;
+}
+.period-controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+.table-scroll{overflow:auto;max-height:calc(100vh - 210px)}
+.table-scroll.dept-scroll{max-height:none}
+
+/* ==========================================================================
+   TIMETABLE GRID — AIRY ROW-SPLIT DESIGN (시간 | 요일 | 월/학과)
+   ========================================================================== */
+table.tt{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  table-layout:fixed;
+}
+table.tt.compact-fit{width:auto}
+
+table.tt th, table.tt td{
+  vertical-align:middle;
+  padding:7px 6px;
+  border-right:1px solid var(--hair);
+  border-bottom:1px solid var(--row-sep);
+  background:var(--sf);
+}
+table.tt th:last-child, table.tt td:last-child{border-right:0}
+
+/* Dashed separator between 월·수 and 화·목 sub-rows inside same time block */
+table.tt tr.sub-top td,
+table.tt tr.sub-top th.day-col{
+  border-bottom:1px dashed var(--sub-sep);
+}
+
+/* Header Row */
+table.tt thead th{
+  position:sticky;top:0;z-index:20;
+  height:40px;padding:0 10px;
+  background:var(--sf3);
+  border-bottom:1px solid var(--hair2);
+  font-size:12.5px;font-weight:700;color:var(--mute);
+  text-align:center;
+  white-space:nowrap;
+}
+table.tt thead th.time-hdr{left:0;z-index:30}
+table.tt thead th.day-hdr{left:92px;z-index:29;border-right:1px solid var(--hair2)}
+
+/* Year boundary in month columns */
+table.tt th.yr-start, table.tt td.yr-start{
+  border-left:2px solid #93c5fd;
+}
+html.dark table.tt th.yr-start, html.dark table.tt td.yr-start{
+  border-left:2px solid #3b82f6;
+}
+.yr-pill{
+  display:inline-block;font-size:10px;font-weight:750;
+  color:var(--acc-ink);background:var(--acc-soft);
+  padding:1px 5px;border-radius:4px;margin-right:4px;vertical-align:1px;
+}
+.now-dot{
+  display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--acc);margin-left:4px;vertical-align:1px;
+}
+
+/* Department Header Cell (in 시간표 편성) */
+.dept-hdr-inner{
+  display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
+}
+.dept-hdr-inner .cnt{font-size:11px;font-weight:600;color:var(--faint)}
+.hdr-x{
+  width:18px;height:18px;border-radius:5px;flex:none;
+  display:grid;place-items:center;font-size:12px;color:var(--faint);
+  transition:all .12s;margin-left:2px;
+}
+.hdr-x:hover{background:var(--red-soft);color:var(--red)}
+
+/* Sticky Left Columns: 시간 + 요일 */
+table.tt tbody th.time-col{
+  position:sticky;left:0;z-index:12;
+  background:var(--sf);
+  text-align:center;
+  padding:10px 6px;
+  border-right:1px solid var(--hair);
+}
+.t-start{display:block;font-size:13px;font-weight:800;color:var(--ink);line-height:1.25}
+.t-end{display:block;font-size:11.5px;font-weight:500;color:var(--faint);line-height:1.25;margin-top:2px}
+.t-rot{display:block;font-size:9.5px;font-weight:500;color:var(--faint);margin-top:3px;line-height:1.25;word-break:break-word;padding:0 2px}
+
+table.tt tbody th.day-col{
+  position:sticky;left:92px;z-index:11;
+  background:var(--sf);
+  text-align:center;
+  font-size:12px;font-weight:650;color:var(--ink2);
+  padding:8px 4px;
+  border-right:1px solid var(--hair2);
+  white-space:nowrap;
+}
+table.tt tbody th.day-col.d-mw{color:#1d4ed8}
+table.tt tbody th.day-col.d-tt{color:#7e22ce}
+table.tt tbody th.day-col.d-wk{color:#0f766e}
+html.dark table.tt tbody th.day-col.d-mw{color:#93c5fd}
+html.dark table.tt tbody th.day-col.d-tt{color:#d8b4fe}
+html.dark table.tt tbody th.day-col.d-wk{color:#5eead4}
+
+/* Empty cell dash ("–") */
+.empty-dash{
+  display:flex;align-items:center;justify-content:center;
+  min-height:36px;color:var(--hair2);font-size:14px;font-weight:500;
+  user-select:none;
+}
+
+/* ==========================================================================
+   PASTEL COURSE PILLS (EXACT REFERENCE FEEL + 1-CLICK PLAN ADD)
+   ========================================================================== */
+.pill-stack{display:flex;flex-direction:column;gap:5px}
+
+.pill-wrap{
+  position:relative;
+  display:flex;align-items:center;
+  border-radius:8px;
+  background:var(--p-bg);
+  color:var(--p-ink);
+  border:1px solid var(--p-bd);
+  transition:transform .12s,box-shadow .12s,opacity .15s,border-color .12s;
+  min-height:36px;
+}
+.pill-wrap:hover{
+  transform:translateY(-1px);
+  box-shadow:0 3px 8px rgba(15,23,42,.08);
+}
+
+/* State 2: 자동 예측 (dashed pastel border) */
+.pill-wrap.pred{
+  border:1.5px dashed var(--p-bd);
+}
+
+/* State 3: 검토 필요 / 폐강 / 시간 겹침 (amber outline + corner '!' badge) */
+.pill-wrap.warn{
+  border:1.5px solid var(--amber);
+}
+.pill-wrap.closed{
+  opacity:.5;
+  background:var(--sf2);color:var(--faint);
+  border:1px dashed var(--hair2);
+}
+.pill-wrap.closed .pill-name{text-decoration:line-through}
+
+/* State 4: 내 수강 플랜에 담김 (blue ring + corner '✓' badge) */
+.pill-wrap.in-plan{
+  border:1.5px solid var(--acc);
+  box-shadow:0 0 0 2.5px var(--acc-ring);
+}
+
+/* Conflict dimming */
+.pill-wrap.conflict{
+  background:var(--sf2);color:var(--faint);
+  border:1px dashed var(--hair2);
+}
+.pill-wrap.conflict .pill-name{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--red) 55%,transparent)}
+.pill-no{font-size:10px;font-weight:700;color:var(--red);line-height:1.2}
+
+/* Search highlight */
+.pill-wrap.hit{
+  box-shadow:0 0 0 2.5px var(--acc);
+  border-color:var(--acc);
+}
+.pill-wrap.dim{opacity:.22}
+
+/* Corner status badge (! or ✓) */
+.pill-badge{
+  position:absolute;top:-6px;right:-6px;z-index:3;
+  width:17px;height:17px;border-radius:50%;
+  display:grid;place-items:center;
+  font-size:10.5px;font-weight:900;color:#fff;
+  box-shadow:0 1px 3px rgba(15,23,42,.2);
+  pointer-events:none;
+}
+.pill-badge.warn{background:var(--amber)}
+.pill-badge.plan{background:var(--acc)}
+
+.pill-btn{
+  flex:1;min-width:0;
+  padding:6px 4px 6px 8px;
+  text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+}
+.pill-name{
+  font-size:12px;font-weight:600;line-height:1.3;
+  letter-spacing:-0.02em;
+  white-space:nowrap;
+}
+.pill-paren{
+  font-size:11px;font-weight:500;opacity:.72;line-height:1.2;
+  white-space:nowrap;
+}
+.pill-sub{
+  font-size:10.5px;font-weight:500;opacity:.72;line-height:1.15;
+  white-space:nowrap;
+}
+
+/* Subtle quick-add (+) button on right of pill */
+.pill-add{
+  flex:none;width:18px;height:18px;margin-right:4px;border-radius:5px;
+  display:grid;place-items:center;
+  font-size:12.5px;font-weight:600;
+  color:var(--p-ink);
+  background:rgba(255,255,255,.65);
+  opacity:.62;transition:all .12s;
+}
+html.dark .pill-add{background:rgba(15,23,42,.45)}
+.pill-wrap:hover .pill-add{opacity:1;background:rgba(255,255,255,.92)}
+html.dark .pill-wrap:hover .pill-add{background:rgba(15,23,42,.8)}
+.pill-add:hover{background:var(--acc)!important;color:#fff!important}
+.pill-add.added{opacity:1;background:var(--acc);color:#fff}
+
+/* ==========================================================================
+   CARD FOOTER LEGEND (EXACT REFERENCE BOTTOM BAR)
+   ========================================================================== */
+.card-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;flex-wrap:wrap;
+  padding:10px 16px;
+  border-top:1px solid var(--hair);
+  background:var(--sf3);
+  font-size:12px;color:var(--mute);
+}
+.legend-list{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.legend-item{display:inline-flex;align-items:center;gap:6px;font-weight:550}
+.lg-box{width:12px;height:12px;border-radius:3.5px;flex:none}
+.lg-box.solid{background:#f1ebfe;border:1px solid #d3bffa}
+.lg-box.pred{background:#dff7ee;border:1.5px dashed #9ee3c9}
+.lg-box.warn{background:var(--sf2);border:1px dashed var(--hair2)}
+.lg-dash{font-weight:700;color:var(--faint)}
+.footer-hint{font-size:11.5px;color:var(--faint)}
+
+/* ==========================================================================
+   COURSE FINDER VIEW
+   ========================================================================== */
+.finder-grid{display:grid;grid-template-columns:290px minmax(0,1fr);gap:14px;align-items:start}
+.finder-list-box{
+  background:var(--sf);border:1px solid var(--hair);border-radius:14px;
+  box-shadow:var(--shadow-card);
+  padding:12px;display:flex;flex-direction:column;gap:10px;
+}
+.finder-search{
+  display:flex;align-items:center;gap:6px;
+  background:var(--sf2);border:1px solid var(--hair);border-radius:9px;
+  padding:0 10px;height:34px;
+}
+.finder-search:focus-within{border-color:var(--acc);background:var(--sf);box-shadow:0 0 0 3px var(--acc-ring)}
+.finder-search input{border:0;outline:0;background:none;width:100%;font-size:13px}
+.finder-chips{display:flex;gap:5px;flex-wrap:wrap}
+.clist{max-height:calc(100vh - 280px);overflow-y:auto;display:flex;flex-direction:column;gap:3px}
+.citem{
+  width:100%;text-align:left;padding:9px 10px;border-radius:9px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  border:1px solid transparent;transition:all .12s;
+}
+.citem:hover{background:var(--sf2)}
+.citem.on{background:var(--acc-soft);border-color:color-mix(in srgb,var(--acc) 35%,transparent)}
+.citem b{font-size:13px;font-weight:700;display:block}
+.citem small{font-size:11.5px;color:var(--mute)}
+.citem .next-tag{
+  flex:none;font-size:11px;font-weight:700;color:var(--acc-ink);
+  background:var(--sf);border:1px solid var(--hair);padding:2px 7px;border-radius:6px;
+}
+.cdetail-box{
+  background:var(--sf);border:1px solid var(--hair);border-radius:14px;
+  box-shadow:var(--shadow-card);padding:20px;
+}
+
+/* ==========================================================================
+   RIGHT STICKY STUDIO PANEL (수강 플랜 / 과목 상세)
+   ========================================================================== */
+.side-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--hair);flex:none}
+.side-tabs button{
+  height:44px;font-size:13px;font-weight:700;color:var(--mute);
+  border-bottom:2px solid transparent;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:all .12s;
+}
+.side-tabs button:hover{color:var(--ink)}
+.side-tabs button.on{color:var(--acc-ink);border-bottom-color:var(--acc)}
+.count-pill{
+  font-size:11px;font-weight:800;padding:1px 7px;border-radius:999px;
+  background:var(--acc);color:#fff;
+}
+.side-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+.stu-input{
+  width:100%;height:34px;padding:0 11px;border-radius:9px;
+  border:1px solid var(--hair);background:var(--sf2);font-size:12.5px;outline:0;
+}
+.stu-input:focus{border-color:var(--acc);background:var(--sf);box-shadow:0 0 0 3px var(--acc-ring)}
+
+.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{background:var(--sf3);border:1px solid var(--hair);border-radius:10px;padding:10px 12px}
+.kpi span{display:block;font-size:11px;font-weight:600;color:var(--mute)}
+.kpi strong{display:block;font-size:16px;font-weight:800;margin-top:2px;letter-spacing:-.02em}
+
+.conflict-banner{
+  background:var(--amber-soft);border:1px solid color-mix(in srgb,var(--amber) 45%,transparent);
+  color:#92400e;border-radius:10px;padding:9px 11px;font-size:12px;font-weight:600;line-height:1.45;
+}
+html.dark .conflict-banner{color:#fde68a}
+
+.plan-month{display:flex;flex-direction:column;gap:6px}
+.plan-month-h{
+  font-size:11.5px;font-weight:800;color:var(--mute);
+  padding-bottom:4px;border-bottom:1px solid var(--hair);
+  display:flex;justify-content:space-between;
+}
+.plan-item{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  padding:9px 10px;border-radius:10px;border:1px solid var(--hair);
+  background:var(--sf3);border-left:3.5px solid var(--p-bd,var(--acc));
+}
+.plan-item.bad{border-color:var(--amber);background:var(--amber-soft)}
+.plan-item b{font-size:12.5px;font-weight:750;display:block}
+.plan-item small{font-size:11px;color:var(--mute);display:block;margin-top:2px}
+.plan-x{
+  flex:none;width:22px;height:22px;border-radius:6px;
+  color:var(--faint);font-size:12px;display:grid;place-items:center;
+}
+.plan-x:hover{background:var(--red-soft);color:var(--red)}
+.plan-empty{
+  padding:28px 16px;text-align:center;color:var(--mute);
+  border:1.5px dashed var(--hair2);border-radius:12px;font-size:12.5px;line-height:1.65;
+}
+.plan-empty b{color:var(--ink);font-weight:700}
+
+.side-foot{
+  border-top:1px solid var(--hair);padding:12px 14px;
+  display:flex;flex-direction:column;gap:6px;flex:none;background:var(--sf);
+}
+.btn-primary{
+  height:36px;border-radius:10px;background:var(--acc);color:#fff;
+  font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:filter .12s;
+}
+.btn-primary:hover{filter:brightness(1.06)}
+.btn-primary:disabled{opacity:.42;cursor:not-allowed}
+.btn-ghost{
+  height:30px;border-radius:8px;border:1px solid var(--hair);
+  font-size:12px;font-weight:600;color:var(--mute);
+}
+.btn-ghost:hover{background:var(--sf2);color:var(--ink)}
+
+/* Detail Section inside Right Panel / Finder */
+.det-head{display:flex;flex-direction:column;gap:6px;padding-bottom:12px;border-bottom:1px solid var(--hair)}
+.det-title{font-size:17px;font-weight:800;letter-spacing:-.025em}
+.det-meta{display:flex;gap:6px;flex-wrap:wrap}
+.tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11.5px;font-weight:650;padding:3px 9px;border-radius:7px;
+  background:var(--sf2);color:var(--ink2);
+}
+.tag.acc{background:var(--acc-soft);color:var(--acc-ink)}
+.det-list{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.det-row{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:9px;border:1px solid var(--hair);
+  background:var(--sf3);font-size:12px;
+}
+
+.toast{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(12px);
+  background:#0f172a;color:#fff;padding:10px 18px;border-radius:10px;
+  font-size:12.5px;font-weight:650;opacity:0;pointer-events:none;
+  transition:all .18s;z-index:200;box-shadow:0 8px 24px rgba(15,23,42,.22);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+#ebar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--ink);color:var(--sf);box-shadow:0 -4px 20px rgba(0,0,0,.15)}
+#ebar .eb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+#ebar .eb>span{font-size:13px;opacity:.8}#ebar .sp{flex:1}
+#ebar .btn{background:var(--acc);color:#fff;border:0}#ebar .tg2{background:transparent;color:var(--sf);border-color:rgba(255,255,255,.3)}
+#ebar button:disabled{opacity:.35}
+.sp{flex:1}
+.etx{font-size:12px;font-weight:600;color:var(--acc);padding:3px 8px;border-radius:6px;border:1px dashed color-mix(in srgb,var(--acc) 50%,transparent);background:var(--acc-soft);margin-left:6px;vertical-align:middle;letter-spacing:0}
+.eadd{display:block;width:100%;margin-top:4px;font-size:12px;color:var(--faint);border:1px dashed var(--hair2);border-radius:8px;padding:4px;opacity:0;transition:opacity .1s}
+#emod{position:fixed;inset:0;z-index:80;background:rgba(15,18,25,.45);display:none;align-items:center;justify-content:center;padding:20px}
+#emod.open{display:flex}
+.mbox{background:var(--sf);color:var(--ink);border-radius:16px;padding:22px 24px;width:min(460px,100%);max-height:calc(100vh - 40px);overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.mbox.wide{width:min(980px,100%)}
+.mbox h3{font-size:18px;font-weight:800;margin-bottom:4px}
+.mbox p{font-size:14px;line-height:1.6;margin-top:6px}.mbox .mh{font-size:12.5px;color:var(--mute)}
+.mbox label{display:block;font-size:13px;font-weight:700;margin-top:14px}
+.mbox label small{display:block;font-weight:400;color:var(--mute);margin:2px 0 4px;line-height:1.5}
+.mbox input:not([type=checkbox]),.mbox select,.mbox textarea{display:block;width:100%;margin-top:6px;font:inherit;font-size:14.5px;font-weight:500;padding:9px 11px;border:1px solid var(--hair2);border-radius:9px;background:var(--sf);color:var(--ink)}
+.mbox textarea{line-height:1.6;resize:vertical}
+.mbox label.ck{display:flex;align-items:center;gap:8px;font-weight:600}
+.mb{display:flex;align-items:center;gap:8px;margin-top:20px}
+.tg2.rd{color:var(--red);border-color:color-mix(in srgb,var(--red) 40%,transparent)}
+.calh{display:flex;align-items:center;gap:10px;margin-bottom:12px}.calh h3{margin:0;min-width:120px;text-align:center}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--hair2);border-left:1px solid var(--hair2)}
+.cw{font-size:12px;font-weight:700;text-align:center;padding:6px;background:var(--sf2);border-right:1px solid var(--hair2);border-bottom:1px solid var(--hair2)}
+.cd{min-height:84px;padding:5px;border-right:1px solid var(--hair2);border-bottom:1px solid var(--hair2)}
+.cd.o{background:var(--sf2)}
+.cd .dn{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:3px}
+.su,.cd.su .dn{color:var(--red)!important}.sa,.cd.sa .dn{color:var(--acc)!important}
+.ce{font-size:11.5px;font-weight:700;line-height:1.3;padding:3px 5px;border-radius:5px;margin-bottom:3px;background:color-mix(in srgb,var(--dc) 13%,var(--sf));border-left:3px solid var(--dc);word-break:keep-all}
+.ce time{display:block;font-size:10.5px;font-weight:600;color:var(--mute)}
+.calf{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13px}
+.calf span{display:inline-flex;align-items:center;gap:6px}.calf i{width:8px;height:8px;border-radius:50%;background:var(--dc)}
+.btn{height:34px;padding:0 14px;border-radius:9px;background:var(--acc);color:#fff;font-size:13px;font-weight:700}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.tg2{height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--hair2);background:var(--sf);font-size:12.5px;font-weight:600;color:var(--ink2)}
+.tg2:disabled{opacity:.35}
+.src{font-size:11.5px;font-weight:600;color:var(--mute);white-space:nowrap}.src.live{color:var(--ok)}
+.icon-btn:disabled{opacity:.5}
+body.editing #editBtn{background:var(--ink);color:var(--sf);border-color:var(--ink)}
+body.editing .main-pane{padding-bottom:120px}
+#ebar .eb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 20px}
+.eadd{display:block;width:100%;margin-top:5px;font-size:11.5px;color:var(--faint);border:1px dashed var(--hair2);border-radius:7px;padding:3px;opacity:0;transition:opacity .1s}
+table.tt td:hover .eadd{opacity:1}.eadd:hover{color:var(--acc);border-color:var(--acc)}
+.t-ed{display:block;margin:6px auto 0;font-size:11px;font-weight:600;color:var(--acc);border:1px dashed var(--acc);border-radius:6px;padding:2px 6px;background:var(--acc-soft)}
+.t-set{display:block;font-size:10.5px;font-weight:700;color:var(--acc);margin-top:3px}
+body.editing .pill-btn{cursor:text}
+body.editing .pill-wrap:hover{outline:1.5px dashed var(--acc);outline-offset:1px}
+.pill-wrap.ed{box-shadow:inset 0 -2.5px 0 var(--acc)}
+.lg-box.solid{background:color-mix(in srgb,var(--acc) 13%,var(--sf));border:1px solid color-mix(in srgb,var(--acc) 40%,var(--sf))}
+.lg-box.pred{background:color-mix(in srgb,var(--acc) 6%,var(--sf));border:1.5px dashed color-mix(in srgb,var(--acc) 45%,var(--sf))}
+.span-ctl{display:inline-flex;align-items:center;gap:6px}
+.side-foot .row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+
+.t-ed2{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:600;color:var(--acc);border:1px dashed var(--acc);border-radius:6px;padding:2px 8px;background:var(--acc-soft);vertical-align:middle;letter-spacing:0}
+.t-ed2.rd,.t-ed.rd{color:var(--red);border-color:var(--red);background:var(--red-soft)}
+.restore{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--mute);padding:4px 2px}
+.restore .t-ed2{margin-left:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table.tt td .eadd{opacity:0}table.tt td:hover .eadd,table.tt td .empty-dash+.eadd{opacity:1}
+body.editing .empty-dash{min-height:14px}
+.month-card{overflow:visible}
+.month-card .card-topbar{border-radius:14px 14px 0 0}
+.month-card .table-scroll{overflow:visible;max-height:none}
+.month-card table.tt thead th{top:54px}
+table.tt.mfit th,table.tt.mfit td{padding:4px 3px}
+table.tt.mfit thead th{padding:0 4px;font-size:12px}
+table.tt.mfit thead th.day-hdr,table.tt.mfit tbody th.day-col{left:64px;font-size:11.5px;padding:4px 2px}
+table.tt.mfit tbody th.time-col{padding:6px 2px}
+table.tt.mfit .t-start{font-size:12.5px}
+table.tt.mfit .dept-hdr-inner{gap:4px}
+table.tt.mfit .dept-hdr-inner .cnt{display:none}
+table.tt.mfit .hdr-x{width:14px;height:14px;font-size:11px;margin-left:0}
+table.tt.mfit .pill-stack{gap:3px}
+table.tt.mfit .pill-wrap{min-height:28px}
+table.tt.mfit .pill-btn{padding:4px 3px}
+table.tt.mfit .pill-name{white-space:normal;font-size:11.5px;line-height:1.25;word-break:keep-all}
+table.tt.mfit .pill-paren,table.tt.mfit .pill-sub{font-size:10px;white-space:normal}
+table.tt.mfit .pill-add{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:16px;height:16px;margin:0;opacity:0}
+table.tt.mfit .pill-wrap:hover .pill-add,table.tt.mfit .pill-add.added{opacity:1}
+table.tt.mfit .empty-dash{min-height:22px}
+body.wide .workspace{grid-template-columns:minmax(0,1fr)}
+body.wide .side-pane{display:none}
+table.tt tbody th.day-col{white-space:normal;line-height:1.25;word-break:keep-all}
+table.tt th,table.tt td{border-right:1px solid var(--grid);border-bottom:1px solid var(--grid)}
+table.tt tr.sub-top td:not(.span),table.tt tr.sub-top th.day-col{border-bottom:1px dashed var(--grid-in)}
+table.tt tr.sub-top td.span{border-bottom:1px solid var(--grid)}
+table.tt thead th{border-bottom:1px solid var(--grid)}
+table.tt tbody th.day-col{border-right:1px solid var(--grid)}
+table.tt th.yr-start,table.tt td.yr-start{border-left:0}
+:root{--grid:#d5dde8;--grid-in:#e3e8ef}
+html.dark{--grid:#334155;--grid-in:#263244}
+.rm-who{font-weight:700;color:var(--acc-ink,#1d4ed8)}
+.rm-box{border:1px solid var(--hair);border-radius:12px;padding:11px 12px;background:var(--sf3);display:flex;flex-direction:column;gap:7px}
+.rm-box b{font-size:12.5px}.rm-box small{font-size:11.5px;color:var(--mute);line-height:1.5}
+.rm-h{display:flex;align-items:center;justify-content:space-between}
+.rm-link{font-size:11.5px;font-weight:700;color:var(--acc-ink)}
+.rm-row{display:flex;gap:6px}.rm-row select{flex:1;min-width:0;height:32px;border:1px solid var(--hair2);border-radius:8px;background:var(--sf);font:inherit;font-size:12.5px;padding:0 6px;color:var(--ink)}
+.btn-primary.sm,.btn-ghost.sm{height:32px;padding:0 10px;font-size:12px;white-space:nowrap}
+.plan-item.rm-v{border-left-color:var(--faint);border-style:dashed}
+.rm-ck{display:flex;flex-wrap:wrap;gap:5px}.rm-chip{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;border:1px solid var(--hair2);background:var(--sf);color:var(--ink2)}
+.rm-chip:hover{border-color:var(--acc);color:var(--acc-ink)}.rm-hint{font-size:11px;color:var(--faint);display:block;margin-top:5px}
+#qwrap{position:fixed;inset:0;z-index:85;background:rgba(15,18,25,.45);display:none;padding:24px}
+#qwrap.open{display:flex}
+#qwrap .qbox{flex:1;display:flex;flex-direction:column;background:var(--sf);border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#qwrap .qhead{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--hair)}
+#qwrap .qhead b{font-size:15px}#qwho{font-size:13px;color:var(--mute)}#qmiss{font-size:12px;color:var(--red)}
+#qwrap iframe{flex:1;width:100%;border:0;background:#fff}#qwrap iframe.hide,.qoff.hide{display:none}
+.qoff{padding:60px 20px;text-align:center;color:var(--mute);line-height:1.7}
+@media(max-width:1080px){
+  .workspace{grid-template-columns:1fr}
+  .side-pane{position:static;height:auto;border-left:0;border-top:1px solid var(--hair)}
+  .finder-grid{grid-template-columns:1fr}
+}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">AIX</div>
+    <span class="brand-name">AIX 홍대</span>
+  </div>
+  <nav class="nav" id="nav">
+    <button data-v="month" class="on">시간표 편성</button>
+    <button data-v="dept">학과별</button>
+    <button data-v="course">과목 찾기</button>
+  </nav>
+  <div class="top-divider"></div>
+  <div class="top-months" id="topMonths"></div>
+  <div class="top-right">
+    <div class="seg" id="daySeg">
+      <button data-day="평일" class="on">평일</button>
+      <button data-day="주말">주말</button>
+    </div>
+    <span class="src" id="src">저장본</span>
+    <button class="icon-btn" id="reload">동기화</button>
+    <button class="icon-btn" id="editBtn">편집</button>
+    <button class="icon-btn" id="darkBtn" title="다크 모드 전환">다크</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <main class="main-pane" id="main"></main>
+  <aside class="side-pane" id="side"></aside>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script id="EDITS" type="application/json">{}</script>
+<script>
+(() => {
+const SRC_HTML='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+const SNAP={sheets:{},at:'12월 14일'};
+{
+// 시트 스냅샷 (2026-12-14 기준). 시트에서 새로 불러오면 이 값 대신 시트 내용을 씁니다.
+const MM = ['월격','화격','월격','화격','월격','화격','월격','화격','월격','화격','월격','화격'];
+SNAP.sheets['마야'] = [
+[],
+['','개설\n 로테이션\n ↓↓↓','J 강의장 / 전타임'],
+[],
+['','','J강의장\n 전타임','26년 7~9월까지 노랑색 표기 진행\n외 월 고정 개설 진행\n* 교육부 불가 과목은 적색 표시 후 가능시 오픈 (전까지 공강)','','','','평일'],
+['','마야기초1','','','','','','7월','','8월','','9월','','4월 / 10월 (1)','','5월 / 11월 (2)','','6월 / 12월 (3)','','1월 / 7월 (1)','','2월 / 8월 (2)','','3월 / 9월 (3)'],
+['','마야기초2','','','','','',...MM,...MM.slice(0,6)],
+['','모델링1','09:30~11:30','월격 : 모 > 언 / 화격 : 룩 > 컴','','','','마야기초2','애니1','마야기초1','애니2','마야기초2','애니3','언리얼1','컴포지팅1','언리얼','컴포지팅','언리얼','컴포지팅','모델링','룩뎁','모델링','룩뎁','모델링','룩뎁'],
+['','모델링2','11:30~13:30','월격 : 애 > 모 / 화격 : 컴 > 후','','','','','모델링1','','모델링2','','모델링3','모델링1','후디니1','모델링','후디니','모델링','후디니','애니','컴포지팅','애니','컴포지팅','애니','컴포지팅'],
+['','모델링3','14:00~16:00','월격 : 후 > 애 / 화격 : 포폴','','','','마야기초1','마야PO','마야기초2','마야PO','','마야PO','애니1','마야PO','애니','마야PO','애니','마야PO','후디니','마야PO','후디니','마야PO','후디니','마야PO'],
+['','룩뎁1','16:00~18:00','월격 : 지브러쉬 1-2 / 화격 : 컴 1-2 > 언1-2 > 후 1-2','','','','지브러쉬1','','지브러쉬2','','지브러쉬1','언리얼1','지브러쉬2','언리얼2','지브러쉬1','후디니1','지브러쉬2','후디니2','지브러쉬1','컴포지팅1','지브러쉬2','컴포지팅2','지브러쉬1','언리얼1'],
+['','룩뎁2','18:00~20:00','월격 : 모 > 후 / 화격 : 애 > 룩','','','','언리얼1','애니1','언리얼2','애니2','언리얼3','애니3','후디니1','룩뎁1','후디니','룩뎁','후디니','룩뎁','모델링','애니','모델링','애니','모델링','애니'],
+['','룩뎁3','20:00~22:00','월격 : 룩 > 컴 / 화격 포폴','','','','','마야PO','컴포지팅2','마야PO','컴포지팅3','마야PO','컴포지팅1','마야PO','컴포지팅','마야PO','컴포지팅','마야PO','룩뎁','마야PO','룩뎁','마야PO','룩뎁','마야PO'],
+['','애니1','I 강의장 / 18:00 , 20:00'],
+['','애니2'],
+['','애니3','I강의장\n 18:00, 20:00','26년 7~9월까지 노랑색 표기 진행\n외 월 고정 개설 진행\n* 교육부 불가 과목은 적색 표시 후 가능시 오픈 (전까지 공강)','','','','평일'],
+['','언리얼엔진1','','','','','','7월','','8월','','9월','','4월 / 10월 (1)','','5월 / 11월 (2)','','6월 / 12월 (3)','','1월 / 7월 (1)','','2월 / 8월 (2)','','3월 / 9월 (3)'],
+['','언리얼엔진2','','','','','',...MM,...MM.slice(0,6)],
+['','언리얼엔진3','18:00~20:00','월격 : 컴 > 애 / 화격 : 언 > 모','','','','룩뎁1','모델링1','룩뎁2','모델링2','룩뎁3','모델링3','애니1','모델링1','애니','모델링','애니','모델링','컴포지팅','언리얼','컴포지팅','언리얼','컴포지팅','언리얼'],
+['','후디니1','20:00~22:00','월격 : 언 > 룩 / 화격 : 후 > 언','','','','컴포지팅1','룩뎁1','마야기초1','룩뎁2','마야기초2','룩뎁3','룩뎁1','언리얼1','룩뎁','언리얼','룩뎁','언리얼','언리얼','후디니','언리얼','후디니','언리얼','후디니'],
+['','후디니2','10:00~13:00','마야기초 1-2 / 3시간 / 4주 / 금요반','','','','','','','','','','마야기초2(10월에 마야기초1)','','마야기초1','','마야기초2','','마야기초1','','마야기초2','','마야기초1'],
+['','후디니3','19:00~22:00','','','','','','','','','','','마야기초1','','마야기초2','','마야기초1','','마야기초2','','마야기초1','','마야기초2'],
+['','컴포지팅1','마야기초 1-2 : 9월부터 금요반으로 변경 / 방학기간 방특으로 대체\n- 금요반 3시간씩 1-2 진행 (3h / 4주)\n- 9월까지 확정 / 10월부터 새로 만들어야함\n8월 20:00 강의장 교체'],
+['','컴포지팅2'],['','컴포지팅3'],['','마야PO'],['','지브러쉬1'],['','지브러쉬2'],
+[],
+['','','J강의장\n 전타임','로테이션','','','','평일'],
+['','','','','','','','1월 / 7월','','2월 / 8월','','3월 / 9월','','4월 / 10월','','5월 / 11월','','6월 / 12월'],
+['','','','','','','',...MM],
+['','','09:30~11:30','월격 : 모 > 언 / 화격 : 룩 > 컴','','','','모델링','룩뎁','모델링','룩뎁','모델링','룩뎁','언리얼','컴포지팅','언리얼','컴포지팅','언리얼','컴포지팅'],
+['','','11:30~13:30','월격 : 애 > 모 / 화격 : 컴 > 후','','','','애니','컴포지팅','애니','컴포지팅','애니','컴포지팅','모델링','후디니','모델링','후디니','모델링','후디니'],
+['','','14:00~16:00','월격 : 후 > 애 / 화격 : 포폴','','','','후디니','마야PO','후디니','마야PO','후디니','마야PO','애니','마야PO','애니','마야PO','애니','마야PO'],
+['','','16:00~18:00','월격 : 지브러쉬 1-2 / 화격 : 컴 1-2 > 언1-2 > 후 1-2','','','','지브러쉬1','컴포지팅1','지브러쉬2','컴포지팅2','지브러쉬1','언리얼1','지브러쉬2','언리얼2','지브러쉬1','후디니1','지브러쉬2','후디니2'],
+['','','18:00~20:00','월격 : 모 > 후 / 화격 : 애 > 룩','','','','모델링','애니','모델링','애니','모델링','애니','후디니','룩뎁','후디니','룩뎁','후디니','룩뎁'],
+['','','20:00~22:00','월격 : 룩 > 컴 / 화격 포폴','','','','룩뎁','마야PO','룩뎁','마야PO','룩뎁','마야PO','컴포지팅','마야PO','컴포지팅','마야PO','컴포지팅','마야PO'],
+['','','I 강의장 / 18:00 , 20:00'],
+[],
+['','','I강의장\n 18:00, 20:00','로테이션','','','','평일'],
+['','','','','','','','1월 / 7월','','2월 / 8월','','3월 / 9월','','4월 / 10월','','5월 / 11월','','6월 / 12월'],
+['','','','','','','',...MM],
+['','','18:00~20:00','월격 : 컴 > 애 / 화격 : 언 > 모','','','','컴포지팅','언리얼','컴포지팅','언리얼','컴포지팅','언리얼','애니','모델링','애니','모델링','애니','모델링'],
+['','','20:00~22:00','월격 : 언 > 룩 / 화격 : 후 > 언','','','','언리얼','후디니','언리얼','후디니','언리얼','후디니','룩뎁','언리얼','룩뎁','언리얼','룩뎁','언리얼'],
+['','','10:00~13:00','마야기초 1-2 / 3시간 / 4주 / 금요반','','','','마야기초1','','마야기초2','','마야기초1','','마야기초2','','마야기초1','','마야기초2'],
+['','','19:00~22:00','','','','','마야기초2','','마야기초1','','마야기초2','','마야기초1','','마야기초2','','마야기초1'],
+['','','[주요 내용]\n- 위 표로 로테이션 고정\n- 진행불가 과목 적색 표시 진행 (차후 개설 해야함으로 준비 완료시 적색표기 삭제)\n- 폐강 및 준비해야하는 과정은 공강으로 처리 (차 후 로테 전체 바뀜)\n','','','','','','월격','화격','','','','','월격','화격'],
+['','','','','','','','모델링','2','0','','','','모델링','1','1'],
+['','','','','','','','룩뎁','1','1','','','','룩뎁','1','1'],
+];
+
+SNAP.sheets['인테리어'] = [
+['3D인테리어디자인 시간표'],
+['평일','','','','','','','','','','','','','','','','','','','','','','▼과정찾기▼'],
+['시간/수강월','로테이션','11월','','12월','','1월','','2월','','3월','','4월','','5월','','6월','','7월','','8월','','없음'],
+['09:30~11:30','스케치업','스케치업3','','스케치업1','','스케치업2','','스케치업3'],
+['11:30~13:30','스케치업-맥스','맥스2','','맥스3','','스케치업1','','스케치업2','','스케치업3'],
+['14:00~16:00','공간+제품포폴\n인테리어AI','공간+제품\n포폴','인테리어AI','공간+제품\n포폴','인테리어AI','공간+제품\n포폴','인테리어AI','공간+제품\n포폴','인테리어AI','프로젝트화 예정'],
+['16:00~18:00','공간+제품포폴\n인테리어AI','공간+제품\n포폴','인테리어AI','공간+제품\n포폴','인테리어AI\n(폐강)','공간+제품\n포폴','인테리어AI','공간+제품\n포폴','인테리어AI'],
+['18:00~20:00','스케치업-라이노','스케치업2','','스케치업3','','스케치업1','','스케치업2','','스케치업3'],
+['20:00~22:00','스케치업-맥스','스케치업1','','스케치업2','','스케치업3','','맥스1','','맥스2','','맥스3'],
+['주말'],
+['시간/수강월','로테이션','11월','','12월','','1월','','2월','','3월','','4월','','5월','','6월','','7월','','8월'],
+['10:00~14:00','스케치업-라이노','스케치업2','','라이노','','스케치업1','','스케치업2','','라이노','','스케치업1','','스케치업2','','라이노','','스케치업1','','스케치업2','','라이노과정이 6주라\n조금씩 딜레이 생김'],
+['14:00~18:00','BIM','BIM2','','','','BIM1','','BIM2','','','','BIM1','','BIM2','','','','BIM1','','BIM2','','BIM과정이 4주텀이 있어\n조금씩 딜레이 생김\n'],
+['2D인테리어디자인 시간표'],
+['평일'],
+['시간/수강월','로테이션','9월','','10월','','11월','','12월','','1월','','2월','','3월','','4월','','5월','','6월'],
+['09:30~11:30','캐드','캐드2','','캐드1','','캐드2','','캐드1','','캐드2','','캐드1','','캐드2'],
+['11:30~13:30','','캐드1','','캐드2','','캐드1','','캐드2','','캐드1','','캐드2','','프로젝트화 예정'],
+['14:00~16:00'],
+['16:00~18:00'],
+['18:00~20:00','','캐드2','','캐드1','','캐드2','','캐드1\n(영구폐강)'],
+['20:00~22:00','','캐드1','','캐드2','','캐드1','','캐드2','','캐드1','','캐드2'],
+[],
+['실내건축자격증'],
+['시간/수강월','로테이션','11월','','12월','','1월','','2월','','','3월','','4월','','5월','','6월','','7월','','8월'],
+['요일','','매일','','매일','','매일','','매일','','','격일','격일','격일','격일','격일','격일','격일','격일','격일','격일','격일'],
+['09:30~11:30','','실내건축','','','','','','','','','프로젝트화 예정'],
+['11:30~13:30','','실내건축','','실내건축','','실내건축','','실내건축'],
+['14:00~16:00','','실내건축'],
+['16:00~18:00','','실내건축','','실내건축','','실내건축','','실내건축'],
+['18:00~20:00','','실내건축','','실내건축','','실내건축','','실내건축'],
+['20:00~22:00','','실내건축','','실내건축','','실내건축','','실내건축'],
+[],[],[],[],[],[],
+['세부내용'],
+[],
+['내용','** 건축 & 인테리어 평일\n- 09:30 / 11:30 오경원강사 (스케치업,맥스,포폴)\n-14:00 / 16:00 / 18:00 / 20:00 이호기강사 (스케치업,맥스,라이노,포폴)\n\n** 스케치업 / 맥스 / 라이노\n09:30 스케치업 고정\n11:30 맥스 > 스케치업 로테이션\n18:00 스케치업 > 라이노 로테이션\n20:00 스케치업 > 맥스 로테이션\n\n ** 기타 논의 사항 (예정 사항)\n- 14:00 / 16:00 월격 포폴 > 화격 공강일정 대안 : 인테리어AI / 렌더종합 (D5, 루미온 등) / 3월부터 캐드1/2 8일/8일 시수로 변경 (09:30 / 18:00)'],
+];
+
+const WD = ['월수','화목','월수','화목','월수','화목','월수','화목','월수','화목','월수','화목','월수','화목','월수','화목','월수','화목'];
+SNAP.sheets['편집'] = [
+['편집디자인 시간표'],
+['평일 (기초)','','','','','','','','','','','','','','','','','','','','','','▼과정찾기▼'],
+['시간/수강월','로테이션','11월','','12월','','1월','','2월','','3월','','4월','','5월','','6월','','7월','','8월','','없음'],
+['요일','','매일','',...WD],
+['09:30~11:30','포토-AI포웍\n일러-AI디일','디일러','','포토샵','일러스트','AI포토웍스','AI디일러','포토샵','일러스트','프로젝트화 예정'],
+['11:30~13:30','AI포웍-포토\nAI디일-일러','포토웍스','','AI포토웍스','AI디일러','포토샵','일러스트','AI포토웍스','AI디일러'],
+['14:00~16:00','포토-AI포웍\n일러-AI디일','디일러','','포토샵','일러스트','AI포토웍스','AI디일러','포토샵','일러스트'],
+['16:00~18:00','AI포웍-포토\nAI디일-일러','포토웍스','','AI포토웍스','AI디일러','포토샵','일러스트','AI포토웍스','AI디일러'],
+['18:00~20:00','포토-AI포웍\n일러-AI디일','디일러','','포토샵','일러스트','AI포토웍스','AI디일러','포토샵','일러스트'],
+['20:00~22:00','AI포웍-포토\nAI디일-일러','포토웍스','','AI포토웍스','AI디일러','포토샵','일러스트','AI포토웍스','AI디일러'],
+[],
+['평일 (심화)'],
+['시간/수강월','로테이션','11월','','12월','','1월','','2월','','3월','','4월','','5월','','6월','','7월','','8월'],
+['요일','','매일','',...WD],
+['14:00~16:00','브랜딩-어드밴스','브랜딩','','어드밴스','브랜딩','브랜딩','어드밴스','어드밴스','브랜딩','프로젝트화 예정'],
+['16:00~18:00','어드밴스-브랜딩','어드밴스','','브랜딩','어드밴스\n(폐강)','어드밴스\n(폐강)','브랜딩\n(폐강)','브랜딩\n(폐강)','어드밴스\n(폐강)'],
+[],
+['주말'],
+['','','11월','','12월','','1월','','2월','','3월','','4월','','5월','','6월','','7월','','8월'],
+['시간/수강월','로테이션','토,일','','토,일','','토,일','','토,일','','토,일','','토,일','','토,일','','토,일','','토,일','','토,일'],
+['10:00~13:00','포토-일러\n포웍-디일','포토샵','포토웍스','일러스트\n(폐강)','디일러\n(폐강)','일러스트 모듈\n(기존 일+디일)','','포토샵 모듈\n(기존 포+포웍)','','일러스트 모듈\n(기존 일+디일)','','포토샵 모듈\n(기존 포+포웍)','','일러스트 모듈\n(기존 일+디일)','','포토샵 모듈\n(기존 포+포웍)','','일러스트 모듈\n(기존 일+디일)','','포토샵 모듈\n(기존 포+포웍)'],
+['14:00~17:00','','일러스트','','포토샵\n(폐강)','','포토샵 모듈\n(기존 포+포웍)','','일러스트 모듈\n(기존 일+디일)','','포토샵 모듈\n(기존 포+포웍)','','일러스트 모듈\n(기존 일+디일)','','포토샵 모듈\n(기존 포+포웍)','','일러스트 모듈\n(기존 일+디일)','','포토샵 모듈\n(기존 포+포웍)','','일러스트 모듈\n(기존 일+디일)'],
+[],
+['내용','*9월부터 포토웍스/디일러 과목개편\n \n 기존 : 포토웍스, 디일러\n 변경 : AI포토웍스, AI디일러\n - 포토웍스/디일러에서 "AI크리에이터-시각편집" 커리큘럼 포함 진행되는 수업\n - AI포토웍스 : AI시각편집 편집 부분 적용\n - AI디일러 : AI시각편집 생성 부분 적용\n AI 생성형 + 기본 포토-일러 포함된 모든 학과에 AI포토웍스/AI디일러 수업 넣을 수 있음\n\n- 27년3월부터 어드/브랜 8일차로 변경\n\n※기존 커리큘럼과 동일 / 나노바나나, 포토샵, 일러스트 사용\n※07.21 15:00 PR 진행완료 / 실제 수업방식 녹화본 공유(07.21)'],
+];
+
+SNAP.sheets['아트웍'] = [
+['아트웍디자인 시간표'],
+['평일'],
+['시간/수강월','로테이션','11월','','12월','','1월','','2월','','3월','','4월','','5월','','6월','','7월','','8월'],
+['09:30~11:30','디지털드로잉','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T','','프로젝트화 예정'],
+['11:30~13:30','','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T'],
+['14:00~16:00','디지털드로잉\n모델링-레퍼런스','디지털\n드로잉T','AI모델링','디지털\n드로잉T','AI레퍼런스','디지털\n드로잉T','AI모델링','디지털\n드로잉T','AI레퍼런스'],
+['16:00~18:00','','디지털\n드로잉T','AI레퍼런스','디지털\n드로잉T','AI모델링','디지털\n드로잉T','AI레퍼런스','디지털\n드로잉T','AI모델링'],
+['18:00~20:00','디지털드로잉','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T'],
+['20:00~22:00','','디지털드로잉-스토리','','디지털드로잉-스토리\n(폐강)','','디지털드로잉-스토리','','디지털드로잉-스토리'],
+['주말'],
+['10:00~14:00','디지털드로잉','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T'],
+['14:00~18:00','','디지털드로잉-T','','디지털드로잉-T\n(영구폐강)'],
+[],
+['세부내용'],
+[],
+['내용','','시기 : 26년 9월 개강부터 적용\n - AI 수요 증가에 따른 개편안\n - 14:00 / 16:00 - AI 레퍼런스 & AI 캐릭터 로테이션\n AI 레퍼런스 : 기존 AI아트웍 동일 (ComfyUI)\n AI 모델링 : meshy 을 사용한 캐릭터 모델링 수업 (AI로 3D 모델링 희망자 전원)\n ※ 기존 크리에이터굿즈 : 18:00 & 20:00 채연학과장 디지털드로잉 소화 (굿즈페어 출전 가능)\n\n※제미나이=캐릭터 컨셉지정 및 2D캐릭터 구현 / meshy=3D캐릭터 구현 / 블렌더=스컬피를 활용한 후가공'],
+];
+
+SNAP.sheets['모션'] = [
+['3D모션그래픽 시간표'],
+['평일','','','','','','','','','','','','','','','','','','','','','','▼과정찾기▼'],
+['시간/수강월','로테이션','11월','','12월','','1월','','2월','','3월','','4월','','5월','','6월','','7월','','8월','','없음'],
+['09:30~11:30','시포디-블렌더','블렌더 A/F','비모3','블렌더 M/L','비모1','블렌더 A/F','비모2','블렌더 M/L\n(폐강)','비모3','프로젝트화 예정'],
+['11:30~13:30','시포디','시포디3','','시포디1','','시포디2','','시포디3'],
+['14:00~16:00','블렌더','블렌더 M/L','','블렌더 A/F','','블렌더 M/L','','블렌더 A/F'],
+['16:00~18:00','시포디-비모','비모2','','비모3','','시포디1','','시포디2'],
+['18:00~20:00','시포디-블렌더','시포디2','','시포디3','','블렌더 M/L','','블렌더 A/F'],
+['20:00~22:00','시포디-비모','비모1','','비모2','','비모3','','시포디1\n(폐강)'],
+['주말'],
+['10:00~14:00','에펙-블렌더','에펙1','','에펙2','','블렌더 M/L\n(폐강)','','블렌더 A/F\n(폐강)','','에펙1','','에펙2','','블렌더 M/L','','블렌더 A/F','','에펙1','','에펙2'],
+['14:00~18:00','에펙','에펙2','','에펙1','','에펙2','','에펙1','','에펙2','','에펙1','','에펙2','','에펙1','','에펙2','','에펙1'],
+[],
+['2D모션그래픽 시간표'],
+[],
+['평일','','','','','','','','','','','','','','','','','','','','','','▼과정찾기▼'],
+['시간/수강월','로테이션','11월','','12월','','1월','','2월','','3월','','4월','','5월','','6월','','7월','','8월','','없음'],
+['09:30~11:30','프리-에펙','프리미어','','에펙1','','에펙2','','프리미어','','','','프로젝트화 예정'],
+['11:30~13:30','','에펙2','','프리미어','','에펙1','','에펙2'],
+['14:00~16:00','프리-에펙\n플랫-합성','에펙1','합성에펙','에펙2','플랫모션','프리미어','합성에펙','에펙1','플랫모션','에펙2'],
+['16:00~18:00','','프리미어','플랫모션','에펙1','합성에펙','에펙2','플랫모션','프리미어','합성에펙'],
+['18:00~20:00','','에펙2','합성에펙','프리미어','플랫모션','에펙1','합성에펙','에펙2','플랫모션'],
+['20:00~22:00','프리-에펙','에펙1','','에펙2','','프리미어','','에펙1','','에펙2'],
+[],
+['세부내용'],
+[],
+['내용','','[시포디 & 비쥬얼모션]\n 시간대 : 09:30 (시포디) / 11:30 (비모) / 14:00 (시+비) / 18:00(시+비)\n 평일 09:30 : R 강의장 "비쥬얼모션" 로테이션 유지 (시포디 삭제 -> 블렌더 대체)\n 평일 11:30 : R 강의장 "시포디" 로테이션 유지\n 평일 16:00 : 27년 1월부터 "시포디 > 비모" 로테이션 진행  \n 평일 18:00 : 시포디 > 블렌더 로테이션 추가\n 평일 20:00 : "시포디 > 비모" 로테이션 유지\n 주말 10:00 : 9월부터 10시 시포디 삭제\n ※ 차 후 커리큘럼 심화과정 개편 고려','','','','','','','','','[블렌더]\n 시간대 : 09:30 / 14:00 / 18:00\n 평일 09:30 : 10월부터 모델링 시작\n 평일 14:00 : 7월부터 진행 중\n 평일 18:00 : 시포디 > 블렌더 로테이션 추가\n 주말 10:00 : 9월부터 10시 시포디 대체\n ※ 차 후 커리큘럼 심화과정 개편 고려 (캐릭터 / 배경 등 모델링, 룩뎁 심화 요청 예정)\n ※ 단계별 AI 접목 커리큘럼 고려'],
+];
+
+SNAP.sheets['유튜브'] = [
+['유튜브 시간표'],
+['평일','','','','','','','','','','','','','','','','','','','','','','▼과정찾기▼'],
+['시간/수강월','로테이션','11월','','12월','','1월','','2월','','3월','','4월','','5월','','6월','','7월','','8월','','없음'],
+['09:30~11:30','','','','','','','','','','프로젝트화 예정'],
+['11:30~13:30','유크리-AI유튜브','AI유튜브1','','AI유튜브2','','유크리1','','유크리2'],
+['14:00~16:00','영실전+영포폴','영실전','영포폴','영실전','영포폴','영실전','영포폴','영실전','영포폴'],
+['16:00~18:00','유크리-AI유튜브','유크리2','','AI유튜브1','','AI유튜브2','','유크리1','','유크리2'],
+['18:00~20:00','영실전+영포폴','영실전','영포폴','영실전','영포폴','영실전','영포폴','영실전','영포폴'],
+['20:00~22:00','유크리-AI유튜브','유크리1','','유크리2','','AI유튜브1','','AI유튜브2'],
+['주말'],
+['10:00~14:00'],
+['14:00~18:00','',...Array(10).fill(0).flatMap(()=>['영실전/영포폴 (합반)',''])],
+[],
+['세부내용'],
+[],
+['내용'],
+];
+
+SNAP.sheets['국가자격증'] = [
+['2027년도 국가자격증 시간표'],
+['주말'],
+['시간/수강월','','2월','','3월','','4월','','5월','','6월','','7월','','8월','','9월','','10월','','11월','','12월'],
+['국가자격증 시험일정','','','','1회차 기능사 실기\n03.13~03.31','','1회차 산업기사,기사 실기\n04.17~05.04','','2회차 기능사 실기\n05.29~06.13','','','','2회차 산업기사,기사 실기\n07.10~07.28','','3회차 기능사 실기\n08.28~09.17','','','','3회차 산업기사,기사 실기\n10.30~11.19','','4회차 기능사 실기\n11.27~12.15'],
+['10:00~14:00','','컴퓨터그래픽기능사(3주)\n(02.20~03.07)','','','','컴퓨터그래픽기능사\n(2회차부터 영구폐강)'],
+['','','AICE자격증\n(02.20~03.21)','','AICE자격증 시험날\n(03.26~03.27)','','','','AICE자격증\n(05.22~06.20)','','AICE자격증 시험날\n(06.25~06.26)','','','','AICE자격증\n(08.21~09.19)','','AICE자격증 시험날\n(09.24~09.25)','','','','AICE자격증\n(11.13~12.12)','','AICE자격증 시험날\n(12.17~12.18)'],
+['','','','','컬러리스트(5주)\n(03.13~04.11)','','','','','','컬러리스트\n(2회차부터 영구폐강)'],
+['14:00~18:00','','웹디자인개발기능사(4주)\n(02.13~03.07)','','','','웹디자인개발기능사\n(2회차부터 영구폐강)'],
+['','','전산응용건축제도기능사\n(01.30~03.07)\n(02.06~07 설날 휴강)','','','','전산응용건축제도기능사\n(04.24~05.23)','','','','','','전산응용건축제도기능사\n(07.24~08.22)','','','','','','전산응용건축제도기능사\n(10.23~11.21)'],
+['','','전산응용기계제도기능사\n(01.30~03.07)\n(02.06~07 설날 휴강)','','','','전산응용기계제도기능사\n(04.24~05.23)','','','','','','전산응용기계제도기능사\n(07.24~08.22)','','','','','','전산응용기계제도기능사\n(10.23~11.21)'],
+['','','ADSP자격증\n(01.23~02.21)\n(02.06~07 설날 휴강)','','ADSP자격증 시험날\n(02.27)','','ADSP자격증\n(04.17~05.09)','','ADSP자격증 시험날\n(05.15)','','','','ADSP자격증\n(07.17~08.08)','','ADSP자격증 시험날\n(08.14)','','ADSP자격증\n(10.02~10.24)','','ADSP자격증 시험날\n(10.31)'],
+];
+
+const AIDNOTE = '시기 : 26년 9월 개강부터 적용\n - AI 수요 증가에 따른 개편안\n - 11:30 / 20:00 - AI프롬프트1-2 > AI모션 > AI힉스필드\n - 16:00 - AI프롬프트1-2 > AI모션 > AI힉스필드\n AI프롬프트1-2 : 1 과정 커리큘럼 상향 조정 (논의 완료)\n AI모션 : 기존 동일 (영상모션 AI 심화)\n AI VFX : "시기에 따른 AI 사용 툴 변경" 특수효과 ※ AI모션 선수강 필수 (2D & 3D 모션그래픽 학생 수업가능)\n ※ 기존 AI시각편집 폐강 : 포토웍스 & 디일러 AI 반영 개편 대체가능 (AI포토웍스 & AI디일러)';
+const M11_8 = ['11월','','12월','','1월','','2월','','3월','','4월','','5월','','6월','','7월','','8월'];
+SNAP.sheets['AI'] = [
+['AI 시간표'],
+['평일 (AI)'],
+['시간/수강월','로테이션',...M11_8],
+['09:30~11:30','AI에이전트','','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)','','프로젝트화 예정'],
+['11:30~13:30','','','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)'],
+['18:00~20:00','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)'],
+['20:00~22:00','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)'],
+[],
+['평일 (AI디자인)'],
+['시간/수강월','로테이션',...M11_8],
+['11:30~13:30','프엔-VFX','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2'],
+['16:00~18:00','프엔-VFX+모션','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX'],
+['20:00~22:00','프엔-VFX+모션','AI프리랜서\n(영상)','AI모션\nAI VFX','AI프리랜서\n(영상)','AI프엔1,2','AI프리랜서\n(영상)','AI모션\nAI VFX','AI프리랜서\n(영상)','AI프엔1,2','AI프리랜서\n(영상)','AI모션\nAI VFX','AI프리랜서\n(영상)','AI프엔1,2','AI프리랜서\n(영상)','AI모션\nAI VFX','AI프리랜서\n(영상)','AI프엔1,2','AI프리랜서\n(영상)','AI모션\nAI VFX','AI프리랜서\n(영상)','AI프엔1,2'],
+[],
+['주말 (AI, 디자인)'],
+['시간/수강월','로테이션',...M11_8],
+['10:00~14:00','프엔','AI프롬프트1,2','','AI프엔1,2','AI드라마','AI프엔1,2','AI드라마','AI프엔1,2','AI드라마','AI프엔1,2','AI드라마','AI프엔1,2','AI드라마','AI프엔1,2','AI드라마','AI프엔1,2','AI드라마','AI프엔1,2','AI드라마','AI프엔1,2','AI드라마'],
+['14:00~18:00','','AI에이전트 (프로젝트)','','AI에이전트 (서포터)','','마케팅\n자격증','AI에이전트\n(프로젝트)','AI에이전트 (서포터)','','AI에이전트 (프로젝트)','','마케팅\n자격증','AI에이전트\n(서포터)','AI에이전트 (프로젝트)','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)','','AI에이전트 (서포터)'],
+[],
+['세부내용'],
+[],
+['내용 (AI)','','★AI 에이전트 -> 클로드 이용해서 업무 서포트 AI 활용 가능하게 만드는 과정 (클로드 초기 세팅부터 진행, 영수증처리, 마케팅자동화 등등)\n - AI에이전트(서포터) : 클로드 AI를 사용해서 나만의 서폿 비서 생성\n - AI에이전트(프로젝트) : 클로드 코드 활용해서 프로젝트 만드는 수업 (AI에이전트 서포터 선수강 필요)\n - AI를 잘 못다루는 사람이라면 AI프롬프트1-2 수강 후에 수업참여 하는 것 권장 (업셀링)\n - 9월부터 18:00 / 20:00 2개타임 / 정원 14명 고정\n\n \n ★ADsP (데이터분석준전문가 자격) -> 이론형 실기시험. 직접 코딩을 하는게 아닌 제공된 출력화면을 분석하고 해석하는 형태의 시험\n - 주말 14:00 타임 고정 (F강의장 진행)\n - 교재 없이 수업 진행 (수업자료 학생에게 전달예정)\n - 합격률 높음. 이론으로만 시험 진행하기에 컴퓨터 사용 X\n - "준데이터전문가/주말" 과정명으로 진행 예정 -> 배정 시엔 "마케팅자격증/주말" 로 표기\n - 시험 일정 맞춰서 개강 시기 조정\n\n※AI에이전트(서),(프) -> 정원 14명 고정'],
+[],[],[],[],[],
+['내용 (AI디자인)','',AIDNOTE],
+];
+
+SNAP.sheets['AI디자인'] = [
+['AI디자인 시간표'],
+['평일'],
+['시간/수강월','로테이션','9월','','10월','','11월','','12월','','1월','','2월','','3월','','4월','','5월','','6월'],
+['09:30~11:30'],
+['11:30~13:30','프엔-VFX','AI프롬프트1,2','','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2'],
+['14:00~16:00'],
+['16:00~18:00','프엔-VFX+모션','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX','AI프롬프트1,2','','AI모션','AI VFX'],
+['18:00~20:00'],
+['20:00~22:00','프엔-VFX+모션','AI시각','AI모션','AI프롬프트1,2','','AI프리랜서\n(영상)','AI모션\nAI VFX','AI프리랜서\n(영상)','AI프엔1,2','AI프리랜서\n(영상)','AI모션\nAI VFX','AI프리랜서\n(영상)','AI프엔1,2','AI프리랜서\n(영상)','AI모션\nAI VFX','AI프리랜서\n(영상)','AI프엔1,2','AI프리랜서\n(영상)','AI모션\nAI VFX','AI프리랜서\n(영상)','AI프엔1,2'],
+['주말'],
+['10:00~14:00','프엔','AI프롬프트1,2','','AI프롬프트1,2','','AI프롬프트1,2','','AI프엔1,2','AI영상','AI프엔1,2','AI영상','AI프엔1,2','AI영상','AI프엔1,2','AI영상','AI프엔1,2','AI영상','AI프엔1,2','AI영상','AI프엔1,2','AI영상'],
+['14:00~18:00'],
+[],
+['세부내용'],
+[],
+['내용','',AIDNOTE],
+];
+
+SNAP.sheets['웹'] = [
+['웹디자인 시간표'],
+['평일','','','','','','','','','','','','','','','','','','','','','','▼과정찾기▼'],
+['시간/수강월','로테이션',...M11_8,'','없음'],
+['09:30~11:30','바이브-UIUX','바이브(자연어)','','UIUX','','피그마1','','피그마2','','프로젝트화 예정'],
+['11:30~13:30','','피그마2','','','','바이브(디자인)','','바이브(자연어)'],
+['14:00~16:00','바이브','마케팅(바이럴)','','마케팅(팝업)','','마케팅(바이럴)','','마케팅(팝업)'],
+['16:00~18:00'],
+['18:00~20:00','바이브-UIUX','피그마1','','피그마2','','','','바이브(디자인)','','바이브(자연어)'],
+['20:00~22:00','','바이브(디자인)','','바이브(자연어)','','UIUX','','피그마1','','피그마2'],
+[],
+['세부내용'],
+[],
+['내용','',' ★ 피그마 / UIUX\n- 09:30 / 11:30 / 18:00 / 20:00 로테이션 진행\n\n★바이브(디자인&자연어)\n - 10월부터 바이브 웹1-3 공백 타임 개설\n - 바이브(자연어) -> 자연어를 활용한 바이브 코딩 (AI 클로드 활용한 외부 데이터를 제외한 모든 바이브 코딩 가능)\n - 바이브(디자인) -> 기존 "AI크리에이터 웹디자인" 명칭 변경 (디자인을 하면 코딩이 나오는 바이브 코딩)\n - 선수강 : UI/UX 병행 or 선수강, 바이브(디자인) 수강 후 바이브(자연어)수강 권장\n\n※마케팅(바이럴),(팝업) -> 약식 커리큘럼 공유 완료'],
+];
+
+SNAP.sheets['CG(염원)'] = [
+['마야개편'],[],['J강의장'],
+['시간/수강월','J강의장','','','','','','I강의장'],
+['09:30~11:30','모델링 & 룩뎁 종합반','','','컴포지팅 종합반'],
+['11:30~13:30','리깅 & 애니메이션 종합반','','','모델링 & 룩뎁 종합반'],
+['14:00~16:00','후디니 종합반','','','언리얼 종합반'],
+['16:00~18:00','지브러쉬 1-2'],
+['18:00~20:00','후디니 종합반','','','모델링 & 룩뎁 종합반','','','리깅 & 애니메이션 종합반','','','언리얼 종합반'],
+['20:00~22:00','언리얼 종합반','','','컴포지팅 종합반','','','모델링 & 룩뎁 종합반','','','후디니 종합반'],
+['세부내용'],[],
+['내용','시기 : 예상시기 10월 로테이션 적용\n 내용 : 강의장 고정 과정 개설 후 합반으로 진행\n - 모델링 & 룩뎁 : 모델링 + 룩뎁 기초부터 포폴까지 학생 수준에 맞춰서 학습\n - 리깅 & 애니메이션 : 리깅 + 애니메이션 기초부터 포폴까지 학생 수준에 맞춰서 학습\n - 후디니 : 프로스듀얼 모델링 부터 VFX 특수효과 기초부터 포폴까지 학생 수준에 맞춰서 학습\n - 언리얼 : tool 기초부터 다이나믹 이펙트까지 학생 수준에 맞춰서 학습\n - 컴포지팅 : 크로마키 / 매치무비 / 3D 누크 등 학생 수준에 맞춰서 학습\n ※ 합반으로 진행 수업 형식 디드처럼 개별 컨펌 형식으로 진행\n ※ 각 수업 정원 8명으로 한정\n ※ 학생 수준에 맞춰서 진행되는 만큼 선수강 없음\n \n 예시) 후디니 기초부터 포폴 희망시 : 후디니 8개월'],
+];
+
+}
+{
+const R=(a,n)=>Array(n).fill(0).flatMap(()=>a);
+const E9=Array(9).fill('');
+const H=['시간/수강월','로테이션','11월','','12월','','1월','','2월','','','3월','','4월','','5월','','6월','','7월','','8월','','9월','','10월','','11월','','12월'];
+const WD10=R(['월수','화목'],10);
+const DA=['요일','','매일','','매일','','매일','','매일','','',...WD10];
+const DB=['요일','','매일','','월수','화목','월수','화목','월수','화목','',...WD10];
+const DC=['요일','','매일','','','','','','','','',...WD10];
+const DE=['요일','',...Array(8).fill('격일'),'',...Array(20).fill('격일')];
+const DF=['요일','','매일','','매일','','매일','','매일','','',...Array(20).fill('격일')];
+const DG=['요일','','매일','','','','','','','','',...Array(20).fill('격일')];
+const Y4=['유튜브\n크리에이터1','영상편집\n실전','유튜브\n크리에이터2','영상편집\n포폴'];
+const P2D=['2D모션\n비기너','2D모션\n프로','2D모션\n프로','2D모션\n비기너'];
+const Q2D=['2D모션\n프로','2D모션\n비기너','2D모션\n비기너','2D모션\n프로'];
+const PF=['공간+제품\n포폴','인테리어AI'];
+const ED1=['디일러','','포토샵','일러스트','AI포토웍스','AI디일러','포토샵','일러스트'];
+const ED2=['포토웍스','','AI포토웍스','AI디일러','포토샵','일러스트','AI포토웍스','AI디일러'];
+const AG=['AI에이전트1','AI에이전트2','AI에이전트2','AI에이전트1'];
+const PP=['AI프롬프트1','AI프롬프트1','AI프롬프트2','AI프롬프트2'];
+const AI3D='AI 3D\n캐릭터\n모델링';
+const DDT=['디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T','','디지털드로잉-T'];
+const T6=(t)=>[['09:30~11:30',...t[0]],['11:30~13:30',...t[1]],['14:00~16:00',...t[2]],['16:00~18:00',...t[3]],['18:00~20:00',...t[4]],['20:00~22:00',...t[5]]];
+SNAP.sheets['프로젝트(공사중)'] = [
+['프로젝트 작업페이지 '],
+[],
+['1. 수강생이 월수,화목 연강이 가능한가? (단기간 고단가)\n2. 수강생이 위아래로 월수 연강이 가능한가?\n3. 수강생이 한타임, 한기수(월수or화목)만 들을 수 있을 경우에 모든 수업을 다 끝낼 수 있는가? (장기간 고단가)\n4. 격일수업으로 변경함에 따라 기수제수업 회전율 두배 상승. 기존보다 두배 더 모집해야하기에 비효율적인 타임 없애기 (16:00 -> 취준생만 가능하기에 비효율적. 추후 방특, B2G, 특강등)'],
+[],[],[],[],
+['영상컨텐츠 (유튜브영상)'],H,DA,
+['09:30~11:30','유크리->실전',...E9.slice(1),'09:30~12:30\n(김동현)',...R(Y4,5)],
+['11:30~13:30','','AI유튜브1','','AI유튜브2','','유크리1','','유크리2'],
+['14:00~16:00','',...R(['영실전','영포폴'],4),'13:00~16:00\n(김동현)','','AI \n영상 제작1','영상편집\n실전','AI \n영상 제작2','영상편집\n포폴','AI \n영상 제작3','영상편집\n실전','AI \n영상 제작1','영상편집\n포폴','AI \n영상 제작2','영상편집\n실전','AI \n영상 제작3','영상편집\n포폴','AI \n영상 제작1','영상편집\n실전','AI \n영상 제작2','영상편집\n포폴','AI \n영상 제작3','영상편집\n실전','AI \n영상 제작1'],
+['16:00~18:00','','유크리2','','AI유튜브1','','AI유튜브2','','유크리1'],
+['18:00~20:00','',...R(['영실전','영포폴'],4),'16:00~19:00','유크리2\n(16:00~18:00)'],
+['20:00~22:00','','유크리1','','유크리2','','AI유튜브1','','AI유튜브2','','19:00~22:00\n(김동현)',...R(Y4,5)],
+[],
+['영상컨텐츠 (2D모션)'],H,DA,
+['09:30~11:30','비기너->프로','프리미어','','에펙1','','에펙2','','프리미어','','09:30~12:30',...R(P2D,5)],
+['11:30~13:30','','에펙2','','프리미어','','에펙1','','에펙2'],
+['14:00~16:00','','에펙1','합성에펙','에펙2','플랫모션','프리미어','합성에펙','에펙1','플랫모션','13:00~16:00',...R(Q2D,5)],
+['16:00~18:00','','프리미어','플랫모션','에펙1','합성에펙','에펙2','플랫모션','프리미어','합성에펙'],
+['18:00~20:00','','에펙2','합성에펙','프리미어','플랫모션','에펙1','합성에펙','에펙2','플랫모션','16:00~19:00'],
+['20:00~22:00','','에펙1','','에펙2','','프리미어','','에펙1','','19:00~22:00',...R(P2D,5)],
+[],
+['영상컨텐츠 (3D모션)'],H,DA,
+['09:30~11:30','비기너->프로\n->블렌더','블렌더 A/F','비모3','블렌더 M/L','비모1','블렌더 A/F','비모2','','비모3','09:30~12:30','3D모션\n비기너1','블렌더\n오브젝트','3D모션\n비기너2','블렌더\n이펙트','3D모션\n프로1','3D모션\n비기너1','3D모션\n프로2','3D모션\n비기너2','블렌더\n오브젝트','3D모션\n프로1','블렌더\n이펙트','3D모션\n프로2','3D모션\n비기너1','블렌더\n오브젝트','3D모션\n비기너2','블렌더\n이펙트','3D모션\n프로1','3D모션\n비기너1','3D모션\n프로2','3D모션\n비기너2'],
+['11:30~13:30','','시포디3','','시포디1','','시포디2','','시포디3'],
+['14:00~16:00','','블렌더 M/L','','블렌더 A/F','','블렌더 M/L','','블렌더 A/F','','13:00~16:00','시포디3\n(16:00~18:00)','','3D모션\n비기너1','모션포폴\n(2D+3D)','3D모션\n비기너2','모션포폴\n(2D+3D)','3D모션\n프로1','모션포폴\n(2D+3D)','3D모션\n프로2','모션포폴\n(2D+3D)','블렌더\n오브젝트','모션포폴\n(2D+3D)','블렌더\n이펙트','모션포폴\n(2D+3D)','3D모션\n비기너1','모션포폴\n(2D+3D)','3D모션\n비기너2','모션포폴\n(2D+3D)','3D모션\n프로1','모션포폴\n(2D+3D)'],
+['16:00~18:00','','비모2','','비모3','','시포디1','','시포디2'],
+['18:00~20:00','','시포디2','','시포디3','','블렌더 M/L','','블렌더 A/F','','16:00~19:00'],
+['20:00~22:00','','비모1','','비모2','','비모3','','','','19:00~22:00','','3D모션\n비기너1','','3D모션\n비기너2','블렌더\n오브젝트','3D모션\n프로1','블렌더\n이펙트','3D모션\n프로2','3D모션\n비기너1','블렌더\n오브젝트','3D모션\n비기너2','블렌더\n이펙트','3D모션\n프로1','3D모션\n비기너1','3D모션\n프로2','3D모션\n비기너2','블렌더\n오브젝트','3D모션\n프로1','블렌더\n이펙트','3D모션\n프로2'],
+[],
+['스페이스 (2D공간디자인)'],H,DB,
+['09:30~11:30','캐드','캐드2','','캐드1','','캐드2','','캐드1','','09:30~12:30','캐드2\n(09:30~11:30)','','2D도면1','','2D도면2','2D도면1','2D도면1','2D도면2','2D도면2','2D도면1','2D도면1','2D도면2','2D도면2','2D도면1','2D도면1','2D도면2','2D도면1','2D도면2','2D도면2','2D도면1'],
+['11:30~13:30','','캐드1','','캐드2','','캐드1','','캐드2'],
+['14:00~16:00',...E9,'13:00~16:00'],
+['16:00~18:00'],
+['18:00~20:00','','캐드2','','','','','','','','16:00~19:00'],
+['20:00~22:00','','캐드1','','캐드2','','캐드1','','캐드2','','19:00~22:00','2D도면1','','2D도면2','2D도면1','2D도면1','2D도면2','2D도면2','2D도면1','2D도면1','2D도면2','2D도면2','2D도면1','2D도면1','2D도면2','2D도면2','2D도면1','2D도면2','2D도면1','2D도면1','2D도면2'],
+[],
+['스페이스 (3D공간디자인)'],H,DB,
+['09:30~11:30','제품-공간-공간연출','스케치업3','','스케치업1','','스케치업2','','스케치업3\n(D5 추가)','','09:30~12:30\n(오경원)','스케치업3\n(11:30~13:30)','','제품디자인1','공간연출1','제품디자인2','공간연출2','공간연출1','공간연출3','공간연출2','공간연출4','공간연출3','제품디자인1','공간연출4','제품디자인2','제품디자인1','공간연출1','제품디자인2','공간연출2','공간연출1','공간연출3'],
+['11:30~13:30','','맥스2','','맥스3','','스케치업1','','스케치업2'],
+['14:00~16:00','',...R(PF,4),'13:00~16:00\n(이호기)',...R(['인테리어\n포폴','AI\n제품인테리어'],10)],
+['16:00~18:00','',...R(PF,4)],
+['18:00~20:00','','스케치업2','','스케치업3\n(D5 추가)','','스케치업1','','스케치업2','','16:00~19:00'],
+['20:00~22:00','','스케치업1','','스케치업2','','스케치업3\n(D5 추가)','','맥스1','','19:00~22:00\n(이호기)','맥스2\n(20:00~22:00)','','맥스3\n(20:00~22:00)','','제품디자인1','공간연출1','제품디자인2','공간연출2','공간연출1','공간연출3','공간연출2','공간연출4','공간연출3','제품디자인1','공간연출4','제품디자인2','제품디자인1','공간연출1','제품디자인2','공간연출2'],
+[],
+['인터랙티브 (웹)'],H,DB,
+['09:30~11:30','피그마->바이브','바이브(자연어)','','UIUX','','피그마1','','피그마2','','09:30~12:30','AI FIGMA1','AI바이브1','AI FIGMA2','AI바이브2','AI바이브1','AI FIGMA1','AI바이브2','AI FIGMA2','AI FIGMA1','AI바이브1','AI FIGMA2','AI바이브2','AI바이브1','AI FIGMA1','AI바이브2','AI FIGMA2','AI바이브1','AI FIGMA1','AI바이브2','AI FIGMA2'],
+['11:30~13:30','','피그마2','','','','바이브(디자인)','','바이브(자연어)'],
+['14:00~16:00','','마케팅(바이럴)','','마케팅(팝업)','','마케팅(바이럴)','','마케팅(팝업)','','13:00~16:00'],
+['16:00~18:00'],
+['18:00~20:00','','피그마1','','피그마2','','','','바이브(디자인)','','16:00~19:00','바이브(자연어)\n(18:00~20:00)'],
+['20:00~22:00','','바이브(디자인)','','바이브(자연어)','','UIUX','','피그마1','','19:00~22:00','피그마2\n(20:00~22:00)','','AI FIGMA1','AI바이브1','AI FIGMA2','AI바이브2','AI바이브1','AI FIGMA1','AI바이브2','AI FIGMA2','AI FIGMA1','AI바이브1','AI FIGMA2','AI바이브2','AI바이브1','AI FIGMA1','AI FIGMA2','AI바이브2','AI바이브1','AI FIGMA1'],
+[],
+['평일 (AI)'],H,DB,
+['09:30~11:30','AI에이전트','','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)','','AI에이전트 (서포터)','','09:30~12:30','AI에이전트 (프로젝트)\n(09:30~11:30)','',...R(AG,4),'AI에이전트1','AI에이전트2'],
+['11:30~13:30','','','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)','','AI에이전트 (서포터)','','13:00~16:00','AI에이전트 (프로젝트)\n(11:30~13:30)','','','AI에이전트1',...R(['AI에이전트1','AI에이전트2','AI에이전트2','AI에이전트1'],4)],
+['18:00~20:00','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)','','16:00~19:00'],
+['20:00~22:00','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)','','AI에이전트 (서포터)','','AI에이전트 (프로젝트)','','19:00~22:00','',...R(['AI에이전트1','AI에이전트1','AI에이전트2','AI에이전트2'],4),'AI에이전트1','AI에이전트1','AI에이전트2'],
+[],
+['시각편집디자인 (기초디자인)'],H,DB,
+['09:30~11:30','일->포->패->브\nand\n포->일->브->패\n\n',...ED1,'09:30~12:30',...R(['일러스트','포토샵','포토샵','일러스트'],5)],
+['11:30~13:30','',...ED2],
+['14:00~16:00','',...ED1,'13:00~16:00',...R(['포토샵','','일러스트',''],5)],
+['16:00~18:00','',...ED2],
+['18:00~20:00','',...ED1,'16:00~19:00'],
+['20:00~22:00','',...ED2,'19:00~22:00',...R(['일러스트','','포토샵',''],5)],
+[],
+['시각편집디자인 (심화디자인)'],H,DB,
+['09:30~11:30','일->포->패->브\nand\n포->일->브->패\n\n',...ED1,'09:30~12:30',...R(['편집포폴','브랜딩\n디자인','편집포폴','패키지\n디자인','편집포폴','시각마스터1','편집포폴','시각마스터2'],2),'편집포폴','브랜딩\n디자인','편집포폴','패키지\n디자인'],
+['11:30~13:30','',...ED2],
+['14:00~16:00','',...ED1,'13:00~16:00',...R(['','시각마스터1','','시각마스터2','','브랜딩\n디자인','','패키지\n디자인'],2),'','시각마스터1','','시각마스터2'],
+['16:00~18:00','',...ED2],
+['18:00~20:00','',...ED1,'16:00~19:00'],
+['20:00~22:00','',...ED2,'19:00~22:00',...R(['편집포폴','브랜딩디자인','편집포폴','패키지\n디자인\n','편집포폴','시각마스터1','편집포폴','시각마스터2'],2),'편집포폴','브랜딩디자인','편집포폴','패키지\n디자인\n'],
+[],
+['컨텐츠 마케팅'],H,DB,
+['09:30~11:30',...E9,'09:30~12:30',...R(['브랜드\n커뮤니케이션1','','브랜드\n커뮤니케이션2',''],5)],
+['11:30~13:30'],
+['14:00~16:00',...E9,'13:00~16:00'],
+['16:00~18:00'],
+['18:00~20:00',...E9,'16:00~19:00'],
+['20:00~22:00',...E9,'19:00~22:00','',...R(['포폴디렉터','브랜드\n커뮤니케이션1','','브랜드\n커뮤니케이션2'],4),'포폴디렉터','브랜드\n커뮤니케이션1'],
+[],
+['자격증과정'],H,DC,
+['09:30~11:30','','엑셀실무','','컴활','','모스','','엑셀실무','','09:30~12:30',...R(['엑셀실무\n(3주)','','컴활\n(5주)',''],5)],
+['11:30~13:30'],
+['14:00~16:00','','컴활','','모스','','엑셀실무','','컴활','','13:00~16:00'],
+['16:00~18:00','','모스','','엑셀실무','','컴활','','모스'],
+['18:00~20:00','','컴활','','모스','','엑셀실무','','컴활','','16:00~19:00'],
+['20:00~22:00','','엑셀실무','','컴활','','모스','','엑셀실무','','19:00~22:00','','',...R(['엑셀실무\n(3주)','','컴활\n(5주)',''],4),'엑셀실무\n(3주)'],
+[],
+['AI프롬프트 (AI에이전트와 연계일정)'],H,DC,
+['09:30~11:30',...E9,'09:30~12:30','',...R(PP,4),'AI프롬프트1','AI프롬프트1','AI프롬프트2'],
+['11:30~13:30','','','','AI프롬프트1,2','','','','AI프롬프트1,2'],
+['14:00~16:00',...E9,'13:00~16:00','AI프롬프트1','','AI프롬프트2',...R(['AI프롬프트1','AI프롬프트1','AI프롬프트2','AI프롬프트2'],4),'AI프롬프트1'],
+['16:00~18:00','','AI프롬프트1,2','','','','AI프롬프트1,2'],
+['18:00~20:00',...E9,'16:00~19:00'],
+['20:00~22:00','','','','AI프롬프트1,2','','','','AI프롬프트1,2','','19:00~22:00','',...R(PP,4),'AI프롬프트1','AI프롬프트1','AI프롬프트2'],
+[],
+['전산회계세무'],H,DE,
+['09:30~11:30',...E9,'09:30~12:30'],
+['11:30~13:30'],
+['14:00~16:00',...E9,'13:00~16:00'],
+['16:00~18:00'],
+['18:00~20:00',...E9,'16:00~19:00'],
+['19:00~22:00','',...R(['전산\n회계1급\n','전산\n세무2급'],4),'19:00~22:00','','',...R(['전산\n회계1급\n','전산\n세무2급','',''],4),'전산\n회계1급\n','전산\n세무2급'],
+[],
+['실내건축자격증'],H,DF,
+['09:30~11:30','','실내건축','','','','','','','','09:30~12:30',...Array(20).fill('실내건축\n대비반')],
+['11:30~13:30','','실내건축','','실내건축','','실내건축','','실내건축'],
+['14:00~16:00','','실내건축','','','','','','','','13:00~16:00'],
+['16:00~18:00','','실내건축','','실내건축','','실내건축','','실내건축'],
+['18:00~20:00','','실내건축','','실내건축','','실내건축','','실내건축','','16:00~19:00',...Array(20).fill('실내건축\n대비반')],
+['20:00~22:00','','실내건축','','실내건축','','실내건축','','실내건축','','19:00~22:00',...Array(20).fill('실내건축\n대비반')],
+[],
+['아트웍 (드로잉, 웹툰)'],H,DG,
+['09:30~11:30','',...DDT,'','09:30~12:30',...R(['디지털드로잉','AI래퍼런스','디지털드로잉',AI3D],4),'디지털드로잉','AI래퍼런스','디드',AI3D],
+['11:30~13:30','',...DDT],
+['14:00~16:00','',...DDT,'','13:00~16:00',...R(['디지털드로잉',AI3D,'디지털드로잉','AI래퍼런스'],4),'디지털드로잉',AI3D,'디드','AI래퍼런스'],
+['16:00~18:00','',...DDT],
+['18:00~20:00','',...DDT,'','16:00~19:00'],
+['20:00~22:00','','','','','','디지털드로잉-T','','디지털드로잉-T','','19:00~22:00',...R(['웹툰\n어시스트','디지털드로잉'],9),'웹툰\n어시스트','디드'],
+];
+}
+
+{
+SNAP.sheets['과목편성'] = [
+[],
+['','학과','과목','설명','비용','','배정 특이사항'],
+['','아트웍','디지털드로잉1','형태와 투시에 입각한 인물(인체와 얼굴)과 캐릭터 디자인 과정의 수업 (핸드스케치)','₩500,000','','평일 / 주말 전타임 배정 가능'],
+['','','디지털드로잉2','포토샵과 타블렛을 활용한 디지털 드로잉 커리큘럼 수업 (디드를 배우기 위한 커리큘럼 과정)','₩500,000'],
+['','','디지털드로잉PO','일러스트 및 캐릭터 포트폴리오를 만들기 위한 1,2의 심화 과정(타블렛 및 아이패드 사용가능)','₩500,000'],
+['','','AI크리에이터 아트웍','ComfyUI를 활용한(노드) 워크플로우 생성 및 동일 이미지 생성(영상도 동일하게 가능)','₩600,000','','16:00 고정 / 격달개설 (홀수월 개설)'],
+['','','스토리보드','테블렛을 활용한 시나리오 / 스토리 기획 연출 제작 과정(아이패드 사용가능)','₩500,000','','평일 18:00 / 20:00 디드-스토리 or 주말 디드 전타임 고정'],
+['','','컨셉드로잉','실기입시준비, 제품 & 공간 스케치, 컨셉드로잉 (인체 / 크로키 / 자율 드로잉)','₩500,000','','3시간 / 월수금,화목 / 로테이션 개강 진행\n (16:00 / 19:00 개설 후 시간대 증대 가능성 있음)'],
+['','','웹툰','시나리오, 시놉시스, 연출, 원고제작, 세계관 설정, 장르설정, 원화, 배경작업 등','₩600,000'],
+['','','크리에이터굿즈','캐릭터 상품화 및 저작권 등록과정(작가 활동 및 SNS활동 포함) / 캐릭터 제작 및 이모티콘화','₩600,000','','평일 14:00 굿즈수업 배정, 18:00 / 20:00 디드-스토리 배정'],
+['','편집\n 디자인','포토샵','(픽셀기반) 이미지나 사진을 보정, 효과, 합성, 리터칭 하는 편집 프로그램','₩350,000','','평일 전타임 교차개설 / 주말 10:00,14:00 교차개설'],
+['','','일러스트','(벡터기반) 그래픽 생성형 이미지로 도형, 픽토그램, 이모티콘, 아이콘, 로고 등 그래픽 생성 작업','₩350,000'],
+['','','포토웍스','포토샵 심화 실습 과정으로 포토샵의 모든 기능을 활용한 실전 포토샵 작업 경험 수업','₩400,000','','평일 전타임 교차개설 / 주말 10:00 고정 교차개설'],
+['','','디일러','일러스트 심화 그래픽 드로잉 생성 과정 (팝아트 / 폴리곤 / 제품 / 3D / 캐릭터 / 일러스트레이터)','₩400,000'],
+['','','어드밴스디자인','배너, 포스터, 상세페이지 등 실제 시각디자이너들이 하는 실무 업무들을 경험하는 수업','₩400,000','','평일 14:00 or 16:00 교차 개설'],
+['','','브랜딩디자인','브랜드의 제품의 특징과 정보에 맞게 로고, 명함 등 시각 이미지로 제작하는 수업','₩500,000'],
+['','','인디자인','그래픽 시각 자료를 출력물 형태에 맞춰 레이아웃 페이지 설정하는 프로그램','₩400,000','','평일 11:30 or 20:00 격달 교차 개설'],
+['','','AI크리에이터 시각편집','GPT / 미드저니 / 런웨이 등 시각편집 전문 AI 프로그램을 활용한 시각편집 디자인 심화 과정','₩600,000','','20:00 격달개설 / 시즌에 따른 금요반, 11:30 개설'],
+['','','편집포폴1','편집 디자인 포트폴리오 기획 / 연출 / 컨셉 과정 (포폴 기초 설계 및 방향 설정)','₩500,000','','디자인포폴 / 평일 09:30 or 18:00 상시 개설'],
+['','','편집포폴2','편집 디자인 포트폴리오 제작 과정','₩500,000'],
+['','웹\n 디자인','UIUX','웹 페이지를 구현하기 전에 사용자 경험을 활용 및 아이디어 도출을 알려주는 기획을 팀으로 진행','₩500,000','','평일\n 09:30 / 11:30 / 18:00 / 20:00 로테이션 개강\n 웹1 > 웹2 > 웹3 > UIUX > 피그마1 > 피그마2\n (26년 9월부터 웹1-3 전면 비대면)\n 주말\n 피그마1 > 피그마2 (26.05 부터 적용)'],
+['','','피그마1','목업파일을 xd와 피그마를 통한 프로토타입구현 (UI/UX는 사용자를 고려한 인터페이스와 레이아웃 제작)','₩500,000'],
+['','','피그마2','페르소나 선정을 하여 모션의 기획 및 개인작업을 통해 프로토타입 및 기획서까지의 준포폴','₩500,000'],
+['','','웹1','HTML + CSS 기초 코딩 과정 (기초 웹 사이트 제작)','₩450,000'],
+['','','웹2','HTML5 + CSS3 최신 웹 사이트 코딩 과정 (트렌디한 웹 사이트 제작-반응형, 모바일웹제작)','₩450,000'],
+['','','웹3','자바스크립트 + 제이쿼리 (만들어진 웹 페이지에 기능 / 모션 / 움직임을 설정하는 과정)','₩450,000'],
+['','','바이브(자연어)','복잡한 코딩 문법 대신 자연어 프롬프트로 웹의 구조적 전문성과 DB 비즈니스 로직 설계 등 AI기반 과정','₩600,000','','14:00 고정 개설 / 로테이션 개설\n 바이브(자연어) 20:00 로테이션 개설'],
+['','','바이브(디자인)','AI를 활용한 웹 템플렛 디자인 시안 제작 작업 (피그마, AI 활용) * 실제 사이트 코딩까지 제작','₩600,000'],
+['','','웹포폴1','웹 디자인 포트폴리오 디자인 시안 작업 제작','₩500,000','','디자인포폴 / 평일 09:30 or 18:00 상시 개설'],
+['','','웹포폴2','웹 디자인 포트폴리오 코딩 구현 작업','₩500,000','','코딩포폴 / 평일 18:00 고정 개설'],
+['','건축\n 인테리어\n 디자인','실내건축자격증1','실내건축자격증 캐드 대비반 (부족할 경우 재수강 or 정규 캐드 수업 참여)','₩450,000','','평일 전타임 개설\n \n 주말 10:00 실내건축자격증 3~6\n 14:00 실내건축자격증 1 or 2'],
+['','','실내건축자격증2','실내건축자격증 스케치업 대비반 (부족할 경우 재수강 or 정규 스케치업 수업 참여)','₩450,000'],
+['','','실내건축자격증3','실내건축 기능사 / 산업기사 / 기사 시험대비 / 모의테스트 (기초 이론부터 자격증 시험 대비까지 진행)','₩450,000'],
+['','','실내건축자격증4','실내건축 기능사 / 산업기사 / 기사 시험대비 / 모의테스트 (기초 이론부터 자격증 시험 대비까지 진행)','₩450,000'],
+['','','실내건축자격증5','실내건축 기능사 / 산업기사 / 기사 시험대비 / 모의테스트 (기초 이론부터 자격증 시험 대비까지 진행)','₩450,000'],
+['','','실내건축자격증6','실내건축 기능사 / 산업기사 / 기사 시험대비 / 모의테스트 (기초 이론부터 자격증 시험 대비까지 진행)','₩450,000'],
+['','','공간스케치','공간 스케치 (건축 / 인테리어 등) 드로잉 수업 (손드로잉 , 테블렛 드로잉 작업 가능)','₩450,000','','주말 10:00 / 14:00 디지털드로잉 수업 합반진행\n 평일 20:00 케어 가능 / 컨셉드로잉 개설시 합반 진행'],
+['','','제품스케치','제품 스케치 (제품 / 사물 등) 드로잉 수업 (손드로잉 , 테블렛 드로잉 작업 가능)','₩450,000'],
+['','','캐드1','캐드 프로그램 기초과정으로 기본 인터페이스 / 명령어 / 단축키 등 캐드 프로그램 배우는 수업','₩400,000','','평일 09:30 / 11:30 / 18:00 / 20:00 로테이션 개강\n 주말 10:00 고정 개강'],
+['','','캐드2','건축 & 인테리어 용도로 실무 도면 설계 과정','₩400,000'],
+['','','스케치업1','모델링 기초 (외부 건축 인테리어 중심 벽 / 뼈대 등 공간 모델링)','₩500,000','','평일 09:30 or 18:00 로테이션 개강\n 주말 10:00 로레이션 개강'],
+['','','스케치업2','모델링 심화 (실내 인테리어 중심)','₩500,000'],
+['','','스케치업3','스케치업 렌더링 종합반 (V-Ray 심화 + 엔스케이프 작업)','₩500,000'],
+['','','맥스1','직선 위주의 모델링 작업 진행 (벽 / 뼈대 등 공간 모델링)','₩450,000','','평일 11:30 or 20:00 로테이션 개설'],
+['','','맥스2','곡선 위주의 모델링 작업 진행 (제품 / 사물 / 기물 / 가구 등 사물 모델링)','₩450,000'],
+['','','V-ray','맥스 모델링 과정에서 현실적이고 감각있는 결과물로 변환하기 위한 랜더링 과정 (조명/빛/재질 등)','₩450,000'],
+['','','BIM1','레빗 기초진행 (바닥 /계단 / 벽 / 천장 / 지붕 / 문 등 구성요소 제작, 매스 모델링, 렌더링 기초)','₩500,000','','주말 14:00 고정 개설 (1,4,7,10월 개설)'],
+['','','BIM2','레빗 심화진행 (평면도 주석표현 / 면적도 작성 / 입면도 작성 / 모델링 주요 작업)','₩500,000'],
+['','','라이노','라이노 프로그램을 활용한 제품디자인 진행 (모델링 / 렌더링 / 키샷 작업)','₩550,000','','주말10:00 고정개설 / 방학기간 평일 특강 개성'],
+['','','인포폴1','기획 (컨셉 / 방향 설정)','₩500,000','','평일 16:00 고정 개설'],
+['','','인포폴2','자료수집 (기획 후 필요한 소스 제작)','₩500,000'],
+['','','인포폴3','최종 편집','₩500,000'],
+['','모션\n 그래픽','프리미어','영상편집 과정 (컷 편집 / BGM / 자막 / 필터)','₩500,000','','평일 / 전타임 로테이션 개설 (프리미어 > 에펙1 > 에펙2)\n 주말 / 10:00 시포디 -> 에펙 -> 시포디 -> 에펙 로테이션\n 주말 / 14:00 고정 개설'],
+['','','에펙1','에펙기초 과정 (인터페이스 / 명령어 / 단축키 / 기능 위주 수업)','₩550,000'],
+['','','에펙2','에펙심화 과정 (에펙 비쥬얼 이펙트 효과 위주 수업)','₩550,000'],
+['','','플랫모션','에펙고급 과정 (일러스트 플랫 소스 모션작업 / 애니메이션 위주 수업)','₩550,000','','평일 / 14:00 or 16:00 or 18:00 로테이션 개설'],
+['','','합성에펙','에펙고급 과정 (포토샵을 활용한 합성 이펙트 위주 수업 / 드라마, 영화 인트로 / 콜라주)','₩550,000'],
+['','','유크리1','기획 - 유튜브 채널 생성 및 운영 (썸네일 제작부터 수익구조 등 컨셉 도출 및 유튜브 시작단계)','₩600,000','','11:30 / 16:00 / 20:00 로테이션\n 유크리1 > 유크리2 > 유튜브AI1 > 유튜브AI2\n * 유튜브AI2 수업만 유튜브AI1 과정 필수 수료 (외 선수강 없음)'],
+['','','유크리2','편집 - 유튜브 영상 수준의 에펙 & 프리미어 활용 실전 수업','₩600,000'],
+['','','AI크리에이터 유튜브1','AI의 기본 원리 파악 및 유튜브 채널 운영실습을 통한 구체화 및 영상제작&업로드','₩600,000'],
+['','','AI크리에이터 유튜브2','AI유튜브크리에이터 1에서 업로드한 영상을 기반으로 데이터분석 및 채널 운영방향성 수정','₩600,000'],
+['','','영상편집실전','영상 촬영본으로 프리미어+에펙을 활용해 영상 제작 실습 진행(feat. 숏폼콘텐츠, 유튜브 콘텐츠, 취업연계)','₩500,000','','평일반 14:00 / 18:00 로테이션 개설\n 주말반 14:00 고정 합반진행'],
+['','','영상편집포폴','포폴과정(기획 - 촬영 - 편집 하는 과정), 포폴로 나오는 것: 기획안 1개, 기획안에서 나온 편집본 1개','₩500,000'],
+['','','C4D1','3D 모델링 & 재질과정 (옥테인 기초)','₩600,000','','평일 09:30 / 11:30 / 18:00 / 20:00 로테이션 개설 (20:00 비모 로테이션)\n 주말 10:00 로테이션 개설 (에펙 로테이션)'],
+['','','C4D2','3D 모션 과정 (모그라프 / 시물레이션 / 카메라 / 라이팅 / 애니메이션)','₩600,000'],
+['','','C4D3','UV 맵핑 / 리깅과정','₩600,000'],
+['','','비주얼모션1','옥테인 프로그램 습득 (렌더링 고급과정 / 재질, 텍스쳐링)','₩600,000','','평일 09:30 or 16:00 로테이션\n 20:00 수업은 시포디 로테이션'],
+['','','비주얼모션2','에펙 & C4D 합성 과정','₩600,000'],
+['','','비주얼모션3','VFX 특수효과 (로프 / 물 / 불 / 연기 / 풍선 / 천 / 폭발 등 특수효과 제작)','₩600,000'],
+['','','AI크리에이터 영상모션','GPT / Sora / 런웨이 / C4D / 에펙 등 영상디자인 전문 AI 프로그램을 활용한 모션 디자인 심화과정','₩600,000','','20:00 격달개설 / 시즌에 따른 금요반, 11:30 개설'],
+['','','모션포폴1','포폴 기획 & 연출 (컨셉 / 스토리보드 / 자료수집)','₩550,000','','평일 14:00 or 16:00 상시 격일 개설\n (시포디 누크는 포폴반에서 소화 예정)'],
+['','','모션포폴2','포폴 소스 제작 (제작에 필요한 소스 생성 및 수집)','₩550,000'],
+['','','모션포폴3','포폴 제작 (최종 결과물로 완성)','₩550,000'],
+['','CG\n 마야','마야기초1','마야과정 기초 선수강 과정 (인터페이스 / 단축키 / 명령어 / 기능)','₩600,000','','필수 (이전 수강생의 경우 마야1 수료자 가능)'],
+['','','마야기초2','','₩600,000'],
+['','','모델링1','모델링 기초 (메카닉 모델링 / 자동차, 기차, 제품 등)','₩600,000','','마야기초 1-2'],
+['','','모델링2','모델링 심화1 (캐릭터 모델링 / 하드서페이스 모델링)','₩600,000'],
+['','','모델링3','모델링 심화2 (인체 모델링 / Zbrush 활용한 스컬핑 모델링)','₩600,000'],
+['','','룩뎁1','룩뎁 기초 (UV 맵핑 / 쉐이딩 / 텍스쳐링 / 라이팅)','₩600,000','','마야기초 1-2\n 포토샵,일러스트'],
+['','','룩뎁2','룩뎁 심화1 (서브스텐스 페인터 / 아놀드 렌더 기초 심화)','₩600,000'],
+['','','룩뎁3','룩뎁 심화2 (마블러스 / 서브스텐스 페인터 심화)','₩600,000'],
+['','','애니1','애니메이션 기초 (리깅 기초 -> 리깅 심화 / 뼈대작업, 관절)','₩600,000','','마야기초 1-2\n 룩뎁1-2'],
+['','','애니2','애니메이션 심화1 (리깅 심화 / 애니메이션 12법칙 적용)','₩600,000'],
+['','','애니3','애니메이션 심화2 (애니메이션 심화 예제 실습 작업)','₩600,000'],
+['','','후디니1','프로스듀얼 모델링 (후디니 사용법)','₩600,000','','마야기초 1-2\n 프리미어/에펙'],
+['','','후디니2','후디니 VFX (액체 작업) + 후디니 VFX (불 / 불꽃 / 폭발)','₩600,000'],
+['','','후디니3','후디니 VFX (기체 작업)','₩600,000'],
+['','','언리얼엔진1','언리얼엔진 tool 기초 (인터페이스 / 단축키 / 명령어 / 기능)','₩600,000','','마야기초 1-2\n 모델링1-3\n 룩뎁1-3'],
+['','','언리얼엔진2','얼리얼엔진 심화1 (심화 예제 실습 작업 / 모델링, 렌더링)','₩600,000'],
+['','','언리얼엔진3','언리얼엔진 심화2 (심화 예제 실습 작업 / 애니메이팅, 다이나믹 이펙트)','₩600,000'],
+['','','컴포지팅1','합성 컴포지팅 누크 기초과정 (매치무비 / 간판교체 합성 / 크로마키 / 리무빙 / 누끼)','₩600,000','','마야기초 1-2 / 포토샵, 룩뎁 1-2\n 프리미어 / 에펙'],
+['','','컴포지팅2','합성 컴포지팅 누크 심화과정 (3D 누크 / 3D 라이팅 / 트레킹 / 우주배경 / 매트페인팅)','₩600,000'],
+['','','컴포지팅3','합성 컴포지팅 에펙 / 누크 연동 매트페인팅 실무','₩600,000'],
+['','','지브러쉬1','지브러시 기초 인터페이스 / 캐릭터 제작 진행','₩600,000','','평일 16:00 고정 개설'],
+['','','지브러쉬2','지브러시 심화 리얼리티 크리처 제작 > 디테일 > 텍스처링','₩600,000'],
+['','','블렌더M','블렌더를 활용한 모델링 과정','₩500,000','','평일 7월 14:00 개설 / 주말 9월 10:00 개설\n 과정별 2주씩 수업 진행\n 차 후 시간표 편성 증대 예정'],
+['','','블렌더L','블렌더를 활용한 룩뎁 & 텍스처 과정','₩500,000'],
+['','','블렌더A','블렌더를 활용한 리깅 & 애니메이션 관정','₩500,000'],
+['','','블렌더F','VFX 특수효과 힉스필드 AI 프로그램을 활용한 CG 그래픽 디자인 과정','₩500,000'],
+['','','AI크리에이터 영상모션','GPT / Sora / 런웨이 / C4D / 에펙 등 영상디자인 전문 AI 프로그램을 활용한 모션 디자인 심화과정','₩600,000','','20:00 격달개설 / 시즌에 따른 금요반, 11:30 개설'],
+['','','마야 PO1','포폴 기획 & 연출 (컨셉 / 스토리보드 / 자료수집)','₩500,000','','26년 하반기 까지는 후디니 포폴 불가'],
+['','','마야 PO2','포폴 소스 제작 (제작에 필요한 소스 생성 및 수집)','₩500,000'],
+['','','마야 PO3','포폴 제작 (최종 결과물로 완성)','₩500,000'],
+['','OA','모스','마이크로소프트사주관 국제공인자격증 엑셀 / 파워포인트 / 액세스 / 워드','₩350,000','','평일 / 09:30 / 14:00 / 16:00 / 18:00 / 20:00 로테이션 개설\n 주말 / 10:00 / 14:00 로테이션 개설\n 로테이션 모스 > 엑셀실무 > 컴활'],
+['','','엑셀실무','컴활2급 실기 시험 대비 (엑셀 중급)','₩350,000'],
+['','','컴활','컴활1급 실기 시험 대비 (엑셀 상급 + 엑세스 상급)','₩350,000'],
+['','','AI프롬프트1','뤼튼 / 챗 GPT 를 활용한 프롬프트 원리 (방법론), 뤼튼 자격증 취득','₩600,000','','평일 11:30 고정 개설 / 20:00 격달 개설 (짝수달)\n 주말 10:00 고정 개설'],
+['','','AI프롬프트2','미드저니 등 다양한 AI 프로그램을 활용한 이미지 및 영상 소스 생성','₩600,000'],
+['','','전산회계1급','회계원리 / 원가회계 / 세무회계(부가가치세법)','₩600,000','','평일 / 19:00 / 격일 개설 고정'],
+['','','전산세무2급','재무회계 / 원가회계 / 세무회계(부가가치세법, 소득세법)','₩600,000'],
+['','','전산세무1급','세무회계(법인세법, 부가가치세법, 소득세법, 조세특례제한법)','₩750,000','','주말 14:00 고정 개설'],
+['','자격증\n 대비','컬러리스트','컬러리스트산업기사/기사 자격증 실기 대비반','₩550,000','','시험 일정에 맞춰서 개설'],
+['','','컴그운','컴퓨터 그래픽스 운용기능사 자격증 실기 대비반 (포토샵/일러스트/인디자인 활용)','₩250,000'],
+['','','웹디자인기능사','웹디자인 기능사 자격증 실기 대비반 (포토샵/일러스트/웹1~3 활용)','₩500,000'],
+['','','전산응용건축제도','산업인력 공단에서 주관하는 건축캐드 국가 공인 기술 자격증 과정 (캐드1-2 활용)','₩500,000'],
+['','','전산응용기계제도','산업인력 공단에서 주관하는 기계캐드+인벤터 국가 공인 기술 자격증 과정 (캐드1 / 인벤터 활용)','₩550,000'],
+['','','인벤터','기계제도 기능사 3D 작업 대비 인벤터 기초 -> 심화 과정','₩400,000'],
+['','기타','AI프롬프트1','뤼튼 / 챗 GPT 를 활용한 프롬프트 원리 (방법론), 뤼튼 자격증 취득','₩600,000','','평일 11:30 고정 개설 / 20:00 격달 개설\n 주말 10:00 고정 개설'],
+['','','AI프롬프트2','미드저니 등 다양한 AI 프로그램을 활용한 이미지 및 영상 소스 생성','₩600,000'],
+['','','AI크리에이터 시각편집','GPT / 미드저니 / 런웨이 등 시각편집 전문 AI 프로그램을 활용한 시각편집 디자인 심화 과정','₩600,000','','평일 3,4,5,9,10,11월 14:00 금요반 4시간 개설 (평수기)\n 평일 20:00 홀수달 고정개강'],
+['','','AI크리에이터 영상모션','GPT / Sora / 런웨이 / C4D / 에펙 등 영상디자인 전문 AI 프로그램을 활용한 모션 디자인 심화과정','₩600,000'],
+['','','AI크리에이터 아트웍','ComfyUI를 활용한(노드) 워크플로우 생성 및 동일 이미지 생성(영상도 동일하게 가능)','₩600,000','','16:00 고정 / 격달개설 / 아트웍'],
+['','','AI크리에이터 유튜브1','AI의 기본 원리 파악 및 유튜브 채널 운영실습을 통한 구체화 및 영상제작&업로드','₩600,000','','11:30 / 16:00 / 20:00 로테이션\n 유크리1 > 유크리2 > 유튜브AI1 > 유튜브AI2'],
+['','','AI크리에이터 유튜브2','AI유튜브크리에이터 1에서 업로드한 영상을 기반으로 데이터분석 및 채널 운영방향성 수정','₩600,000'],
+['','','AICE','파이썬 기초활용, 데이터 전처리, 데이터 시각화, 머신러닝, 딥러닝 (국가공인자격증 취득 가능)','₩800,000','','주말 10:00 고정 개설'],
+['','','포폴디렉터','전체 학과 포폴과정 수료 후 어드밴스 및 포폴 활용 설계 디렉팅 과정','₩600,000','','평일 20:00 인디자인 수업 로테이션'],
+['','','AI에이전트(서포터)','클로드 AI를 활용한 업무 서포터 만들기 (클로드 기초, 마케팅 자동화, 행정업무 자동화 처리 등)','₩600,000','','평일 20:00 로테이션 개설\n 바이브(자연어) > AI에이전트(서) > AI에이전트(프)'],
+['','','AI에이전트(프로젝트)','클로드 코드 활용해서 프로젝트 만드는 수업 (AI에이전트 서포터 선수강 필요)','₩600,000'],
+['','','마케팅자격증/주말','데이터분석준전문가 자격증 시험 대비반 (이론형 실기시험) * 한국데이터산업진흥원 주관','₩500,000','','ADSP 자격증 시험 대비반 / 주말 14:00 / 시험 일정 맞춰서 개설'],
+['','따즈아','따즈아 30일','학원 모든 강의 30일 프리패스 이용권 (따즈아 컴퓨터 교육 과정 무제한 이용권) ※100,000 -> 0원','₩ -'],
+['','','따즈아 1년','학원 모든 강의 1년 프리패스 이용권 (따즈아 내 모든 교육 과정 무제한 이용권)','₩320,000'],
+['','','따즈아 2년','학원 모든 강의 2년 프리패스 이용권 (따즈아 내 모든 교육 과정 무제한 이용권','₩390,000'],
+['','','따즈아 3년','학원 모든 강의 3년 프리패스 이용권 (따즈아 내 모든 교육 과정 무제한 이용권)','₩500,000'],
+['','','따즈아 평생','학원 모든 강의 평생 프리패스 이용권 (따즈아 내 모든 교육 과정 무제한 이용권)','₩990,000'],
+['','기타','재수강','등록한 과목 재수강 진행 (최대 2과목 가능, 4과목당 1과목 적용)','₩ -'],
+];
+
+SNAP.sheets['AI툴'] = [
+[],
+['','AI 프롬프트\n엔지니어링1','1. 대화형 AI( 프롬프트 입력 방법과 기법 및 멀티모달 )\n    ChatGPT(무료) / 뤼튼(무료) / 구글 제미나이(무료) / 클로드(무료) / 퍼플렉시티(무료) /  구글 노트북LM(무료)\n2. DeepL(무료) : 번역\n3. 이미지 생성 AI( 생성용 프롬프트는 대화형 AI를 이용한 제작 )\n    Recraft(무료) : 목업 이미지 생성\n    ideogram(무료) : 로고 이미지 생성\n4. 영상 생성AI\n     Vrew(무료) : 쇼츠용 영상 제작\n5. 기타 생성형 AI\n      감마(무료) : PPT 개요생성 , 레퍼런스용 PPT 제작 , PPT 제작\n      냅킨AI(무료) : 인포그래픽 이미지 제작','','','','','','','','AI 프엔1(11월) 페들렛\nhttps://padlet.com/sbsarthdai/261117'],
+[],
+['','AI 프롬프트\n엔지니어링2','1. 대화형 AI( 이미지 및 영상제작에 필요한 내용을 생성 )\n    ChatGPT(무료) / 뤼튼(무료) / 제미나이(무료) / 클로드(무료)\n2. DeepL(무료) : 번역\n3. 이미지 생성 AI\n    드리미나(무료) : 이미지 생성 및 AI 이미지 편집\n    구글 제미나이(무료 or Pro결제) : 대화형 AI 이미지 생성( 생성 , 수정 등.. )\n    구글 Flow(무료 or Pro결제) : 유지력을 높인 이미지 생성으로 컷 만화 만들기\n    미드저니(basic or Standard결제) : 프롬프트 , 무드보드 , 파라미터등을 활용한 이미지 생성\n4. 영상 생성 AI\n    구글 Flow(무료 or Pro결제) : 프롬프트 및 래퍼런스 이미지를 활용한 영상생성\n    피카AI(무료) : 래퍼런스 이미지와 영상을 활용한 영상 생성\n    Viggle AI(무료) : 래퍼런스 이미지와 영상을 활용한 영상 생성\n    abocado AI(무료) : 프롬프트 및 래퍼런스 이미지를 활용한 영상생성\n5. 소리 생성 AI\n    수노AI(무료) : 노래 및 BGM 제작\n    일레븐랩스(무료) : text to speech 및 효과음 제작\n    Vrew(무료) : text to speech 및 자막파일 생성\n6. 캡컷(무료) : AI 영상 편집','','','','','','','','AI 프엔2(11월) 페들렛\nhttps://padlet.com/sbsarthdai/261201'],
+[],
+['','AI 모션','AI 모션\n1. 구글 제미나이(Pro결제) : 영상 주제 및 스토리보드 생성\n2. 구글 Flow(Pro결제) : Veo 모델을 이용한 영상제작 및 각 모델의 장단점 설명\n3. ChatGPT(무료) : 기획 및 스토리보드 제작','','','','','','','','AI 모션(11월) 페들렛\nhttps://padlet.com/sbsarthdai/1117'],
+[],
+['','AI VFX','AI VFX( 2026년 9월 기준 )\n1. 구글 제미나이(Pro결제) : 영상 주제 및 스토리보드 생성\n2. 구글 Flow(Pro결제) : Veo 모델을 이용한 영상제작 및 각 모델의 장단점 설명\n3. Higgsfield AI(Plus결제) : 시댄스 및 수강생 크레딧에 맞는 모델설정 후 영상제작 및 각 모델의 장단점 설명','','','','','','','','AI VFX(11월) 페들렛\nhttps://padlet.com/sbsarthdai/1201'],
+[],
+['','AI 모델링','1. ChatGPT(무료) : 이미지 생성 및 턴어라운드 제작 , 캐릭터 세계관 구축\n2. Meshy(Premium결제) : 3D모델 생성 & 편집','','','','','','','','AI 모델링 (11월) 페들렛\nhttps://padlet.com/sbsarthdai/33'],
+[],
+['','AI 래퍼런스','1. ComfyUI(Creator결제)\n  1) 이미지 생성 :  Z-Image-Turbo, Flux. 2 Dev, Flux. 1 Krea Dev, Qwen-Image, canny controlnet\n  2) 비디오 생성 : Wan 2.1, Wan 2.2, LTX\n  3) 오디오 생성 : ACE-Step 1.5XL Turbo, Stable Audio 3.0 Medium Base\n  4) 3D모델 : Hunyuan3D, Pixal3D & TRELLIS.2\n2. DeepL(무료) : 번역','','','','','','','','AI 래퍼런스(11월) 페들렛\nhttps://padlet.com/sbsarthdai/22'],
+[],
+['','바이브코딩','바이브(디자인)\n1. Figma(프로페셔널결제)\n   - 피그마 ai(make) : 사이트 및 모바일 디자인 생성 및 기획안 제작 등  \n   - ai 플러그인\n2. Manus(Pro결제) : 디자인 가이드 제작\n3. chat gpt 또는 제미나이(무료) : 프롬프트 및 기획 아이디어 수정 등에 활용\n4. supabase(무료) : DB 연동\n \n바이브(자연어)\n1. 클로드(Pro결제) \n   - 클로드코드 활용 : sonnet5\n2. 깃허브(무료) : 사이트 자동 배포 및 업로드\n3. supabase(무료) : DB 연동 및 구축, 수정, 추가 입력 등\n4. chat gpt 또는 제미나이(무료) : 프롬프트 및 기획 아이디어 수정 등에 활용','','','','','','','','바이브(디자인) (10월) 페들렛\nhttps://padlet.com/sbsarthdai/261019\n\n바이브(자연어) (10월) 페들렛\nhttps://padlet.com/sbsarthdai/V261019'],
+[],
+['','AI에이전드','AI 에이전트(서포터)\n1. 클로드(Pro결제) \n  - 클로드코드 활용 : sonnet5\n2. deepL(무료) : 영문 번역 자동화\n3. chat gpt 또는 제미나이(무료) : 프롬프트 및 기획 아이디어 수정 등에 활용\n\nAI 에이전트(프로젝트)\n1. 클로드(Pro결제) \n   - 클로드코드 활용 : sonnet5\n   - 클로드디자인 : 디자인 시안 제작 활용\n2. chat gpt 또는 제미나이(무료) : 프롬프트 및 기획 아이디어 수정 등에 활용\n3. 힉스필드(무료체험판) : 영상 생성 자동화\n4. 피그마/캔바(무료) : 카드뉴스 및 ppt 생성 자동화 ','','','','','','','','AI에이전트(프로젝트) (10월) 페들렛\nhttps://padlet.com/sbsarthdai/aigent18'],
+[],
+['','마케팅','마케팅(바이럴)\n1. 구글 제미나이(Pro결제) : 콘텐츠 스토리 보드 및 카피라이팅 초안 제작 및 이미지 생성\n2. 구글 Flow(Pro결제) : 숏폼 영상 생성\n3. 캡컷(무료) : AI 영상 편집\n\n마케팅(팝업)\n1. 구글 제미나이(Pro결제) : 팝업 스토리텔링 및 테마 기획과 포스터 디자인 이미지 생성\n2. 구글 Flow(Pro결제) : I2V 영상 생성','','','','','','','','컨텐츠 마케팅(11월) 페들렛\nhttps://padlet.com/sbsarthdai/sns14'],
+[],
+['','AI크몽','1. Higgsfield AI(Plus결제) : AI이미지 , 로고 , 영상 생성\n2. (선택)ChatGPT/Gemini/클로드(무료) : 트렌드 및 레퍼런스 조사\n3. Suno(무료) : 배경음악 생성\n4. 피시오디오AI(무료) : 효과음 생성'],
+[],
+['','AI영상주말','1. 구글 제미나이(Pro결제) : 로그라인 , 플롯 및 캐릭터 바이블 구축 및 대사&지문 구체화\n2. 구글 Flow(Pro결제) : I2V 생성 및 모션강도 제어\n3. 캡컷(무료) : 러프 컷 편집 및 타임라인 정렬'],
+];
+
+SNAP.sheets['요청사항'] = [
+['요청사항'],[],
+['날짜','요청자','학과명\n(시트이름)','요청내용','교육부 확인','','','임원 확인','','비고 (보류사유)','','[사업부 기타 논의 사항 모음]'],
+['','','','','확인','진행중 (예상기한)','보류/완료','부원장','원장','','','[인테리어] 디파이브 랜더 요청'],
+['ex. 2026.07.15','ex. 김태원','편집','ex. AI도입 커리큘럼 개편안 전달 요청','확인완료','진행중 (07.18)','완료','보류','','','','[블렌더] 과목별 AI 접목 커리 개편 요청 (모델링+AI 활용)'],
+['ex. 2026.07.16','ex. 이현우','모션','ex. 블렌더 9월 주말 개설 확정 요청','확인완료','진행중 (07.21)','보류','','','강사 역량 점검후 재공지','','[블렌더] 모델링 / 룩뎁 심화 커리 요청 (캐릭터 중심)'],
+['ex. 2026.07.16','ex. 김태욱','마야','ex. 선수강 규정 점검 요청','확인완료','진행중 (07.22)','완료','완료','완료','','','[바이브] 바이브(자연어) 1개월 텀 1-2 단계 검토'],
+['2026.07.20','김태원','편집','포웍, 디일 AI 도입 커리큘럼 전달요청 (AI시각편집 삭제시 뭐가 다른지)','확인완료','기존과동일(AI도입일뿐)','완료','','완료','','','[웹] 웹디기능사 커리 개편 필요 (웹디기 1-3) ★'],
+['2026.07.20','김태원','편집','포토웍스, 디일러 개편에 다른 진행 유무 관련','확인완료','폐강결정->\nAI힉스필드 추가개설','완료','','완료'],
+['2026.07.20','김태원','AI1','AI VFX AI시각편집, 디일, 포웍 개편에 따른 커리큘럼 및 로테이션 점검','확인완료','10월 진행으로 준비중','완료','','완료'],
+['2026.07.20','김태원','웹','웹1-3 공강 일정 대체 수업 논의 미팅 필요','확인완료','09:30 / 공강\n11:30 / 마케팅\n18:00,20:00 / 클로드관련','완료','','완료'],
+['2026.07.20','김태원','기타','[시간표 회의 요청] 시트별 로테이션 최종 확정 논의 필요','확인완료','07.21 / 14:00 회의','완료','','완료'],
+['2026.07.21','김태원','기타','[커리큘럼] AI VFX','확인완료','8.07 완료 예정','완료'],
+['2026.07.21','김태원','기타','[커리큘럼] AI 모델링','확인완료','8.07 완료 예정','완료'],
+['2026.07.21','김태원','기타','[커리큘럼] 언리얼','확인완료','7.22 완료 예정','완료','','완료'],
+['2026.07.21','김태원','기타','[커리큘럼] 후디니','확인완료','7.22 완료 예정','완료','','완료'],
+['2026.07.21','김태원','기타','[커리큘럼] 마케팅 (바이럴)','확인완료','8.07 완료 예정','완료'],
+['2026.07.21','김태원','기타','[커리큘럼] 마케팅 (팝업)','확인완료','8.07 완료 예정','완료'],
+['2026.07.21','김태원','AI1','AI VFX 과목편성시트 신규과목 제작 및 인트라넷 과목 요청','확인완료','운영부 요청/08.05예상','완료'],
+['2026.07.21','김태원','웹','과목편성시트 신규과목 제작 및 인트라넷 과목 요청','확인완료','운영부 요청/08.05예상','완료'],
+['2026.07.21','김태원','웹','과목편성시트 신규과목 제작 및 인트라넷 과목 요청','확인완료','운영부 요청/08.05예상','완료'],
+['2026.07.21','김태원','AI2','과목편성시트 신규과목 제작 및 인트라넷 과목 요청','확인완료','운영부 요청/08.05예상','완료','','','합반필요여부 협의 필요'],
+['2026.07.21','김태원','편집','AI포토웍스 과목편성시트 신규과목 제작 및 인트라넷 과목 요청','확인완료','운영부 요청/08.05예상','완료'],
+['2026.07.21','김태원','편집','AI디일러 과목편성시트 신규과목 제작 및 인트라넷 과목 요청','확인완료','운영부 요청/08.05예상','완료'],
+['2026.07.22','김태원','기타','[결과물요청] AI 심화수업들 수강한 학생들 결과물 자료 공유 요청','확인완료','8.13 업로드 완료 예정','완료'],
+['2026.07.27','이현우','기타','[시간표요청]마야 로테이션 개편안 시간표 개설요청','확인완료','8.05 완료 예정','보류','완료','','27.01~02월 언리얼/후디니'],
+['2026.07.27','이현우','마야','로테이션 개편안 준비 불가과목 적색표시 + 차 후 준비 개설요청 (전까지 공강)','확인완료','부원장 보고 후 강사면담 예정','보류','완료','','27.01~02월 언리얼/후디니'],
+['2026.07.29','김태원','인테리어','로테이션 확정 검토 및 제품포폴,라이노평일 인트라넷 요청','','','','완료','','인포폴9월 변경/ 라이노평일반 27.4월 예정'],
+];
+
+// 대기 시트: 학생 이름·전화·원서번호는 넣지 않음 (사이트에서도 읽지 않음)
+SNAP.sheets['※대기수업배정※'] = [
+[],
+['','ai에이전트, ai영상디자인 프리랜서과정 대기배정 시트입니다.'],
+[],[],[],
+['','AI에이전트 (서포터, 프로젝트)','','','','','','','','','','AI영상디자인 프리랜서 양성과정 (크몽)'],
+['','멘토기입','','','','','','','','관리자기입','','멘토기입','','','','','','','','관리자기입'],
+['','순번','수업시간','원서번호','학생이름','학생번호','멘토명','배정시간','대기상황','진행현황','','순번','수업시간','원서번호','학생이름','학생번호','멘토명','배정시간','대기상황','진행현황'],
+['','0','11월 18:00','','*','','고길동','10-21 16:19','대기or취소','배정완료','','0','11월 20:00','','*','','고길동','10-21 16:19','대기or취소','배정완료'],
+['','1','12월 20:00','','*','','조용준','11-18 9:55','대기','','','1'],
+['','2','','','','','','','','','','2'],
+[],
+['','바이브코딩','','','','','','','','','','바이브코딩'],
+['','멘토기입','','','','','','','','관리자기입','','멘토기입','','','','','','','','관리자기입'],
+['','순번','수업시간','원서번호','학생이름','학생번호','멘토명','배정시간','대기상황','진행현황','','순번','수업시간','원서번호','학생이름','학생번호','멘토명','배정시간','대기상황','진행현황'],
+['','0','11월 18:00','','*','','고길동','10-21 16:19','대기or취소','배정완료'],
+['','1','12월 20:00','','*','','김승연','11-12 14:23','대기','배정완료'],
+['','2','12월 20:00','','*','','장채린','11-30','대기'],
+['','3'],
+];
+
+}
+
+// ===== 시트 해석 =====
+const SCHED_SHEETS=['AI','웹','편집','아트웍','모션','유튜브','인테리어','마야','AI디자인','국가자격증','프로젝트(공사중)','CG(염원)'];
+const PROJECT='프로젝트(공사중)';
+const DEPT_LABEL={'마야':'CG 마야','프로젝트(공사중)':'개편안 (공사중)','CG(염원)':'마야 개편안 (염원)'};
+const TIME_RE=/(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/;
+const SUB_RE=/^(월격|화격|월수|화목|매일|격일|토,?\s*일|월수금)$/;
+const SHOW_SUB=new Set(['월수','화목','월격','화격','격일']);
+const nz=s=>String(s==null?'':s).replace(/\r/g,'').trim();
+const flat=s=>nz(s).replace(/\s*\n\s*/g,' ').replace(/\s+/g,' ').trim();
+const pad2=n=>String(n).padStart(2,'0');
+const ymOf=(y,m)=>y*12+(m-1);
+const ymY=i=>Math.floor(i/12), ymM=i=>i%12+1;
+function timeOf(s){const m=nz(s).match(TIME_RE);return m?{label:`${pad2(m[1])}:${m[2]}~${pad2(m[3])}:${m[4]}`,start:`${pad2(m[1])}:${m[2]}`}:null}
+function monthsIn(c){c=flat(c);if(c.length>16||!/^\d{1,2}\s*월/.test(c))return null;const ms=[...c.matchAll(/(\d{1,2})\s*월/g)].map(x=>+x[1]).filter(m=>m>=1&&m<=12);return ms.length?ms:null}
+function cleanName(s){return flat(s).replace(/\((?=[^)]*(\d|폐강|기존|합반|추가))[^)]*\)/g,'').replace(/\s+/g,' ').trim()}
+function nameKey(s){let k=cleanName(s).replace(/[\s\-·_]/g,'').toLowerCase();
+  k=k.replace(/^ai프엔/,'ai프롬프트').replace(/래퍼런스/,'레퍼런스').replace(/^디드$/,'디지털드로잉').replace(/^aifigma/,'ai피그마');
+  return k}
+function splitCell(v){const lines=nz(v).split('\n').map(x=>x.trim()).filter(Boolean);
+  if(lines.length>1&&lines.every(l=>/^AI\S/i.test(l)))return lines;return [nz(v)]}
+
+function parseSchedule(rows,dept,today){
+  const out={entries:[],plans:[],notes:[],rot:{}};
+  const todayIdx=ymOf(today.y,today.m);
+  let hdr=null,subs={},major='',sub='',day='평일',prevData=false,lastTime=null;
+  const seenNote=new Set();
+  rows.forEach((r,ri)=>{
+    const cells=(r||[]).map(nz);
+    if(!cells.some(Boolean)){prevData=false;return}
+    // 메모(긴 설명) 모으기
+    const head=flat(cells.find(Boolean)||'');
+    cells.forEach(c=>{if(c.length>=40&&c.includes('\n')&&!seenNote.has(c)){seenNote.add(c);out.notes.push({title:/^내용/.test(head)?head:(sub||major||'메모'),text:c})}});
+    if(/^(세부)?내용/.test(head)){prevData=false;return}
+    // 월 머리줄
+    const mc=cells.map((c,i)=>({i,ms:monthsIn(c),raw:flat(c)})).filter(x=>x.ms);
+    if(mc.length>=3){
+      hdr=[];let prevM=null,y=null;
+      mc.forEach((x,k)=>{const end=Math.min(k+1<mc.length?mc[k+1].i:Infinity,x.i+2);
+        let yms=[];
+        if(x.ms.length>1){ // '4월 / 10월' 같은 반복 칸
+          x.ms.forEach(m=>{for(let yy=today.y-1;yy<=Math.max(2029,today.y+2);yy++){const i=ymOf(yy,m);if(i>=todayIdx-1&&i<=Math.max(ymOf(2029,12),todayIdx+24))yms.push(i)}});
+        }else{const m=x.ms[0];
+          if(y==null){y=today.y;const d=m-today.m;if(d<-6)y++;else if(d>5)y--}else if(m<=prevM)y++;
+          prevM=m;yms=[ymOf(y,m)]}
+        hdr.push({col:x.i,end,yms,cyc:x.ms.length>1})});
+      subs={};prevData=false;return}
+    const firstSpan=hdr?hdr[0].col:Infinity;
+    const spanOf=c=>hdr&&hdr.find(s=>c>=s.col&&c<s.end);
+    const spanVals=hdr?cells.map((c,i)=>spanOf(i)&&c?i:-1).filter(i=>i>=0):[];
+    if(hdr&&spanVals.length&&spanVals.every(i=>SUB_RE.test(flat(cells[i])))){
+      hdr.forEach(s=>{for(let c=s.col;c<s.end;c++)subs[c]=flat(cells[c]||'')});prevData=false;return}
+    const lead=cells.slice(0,Math.min(firstSpan,cells.length));
+    const ti=lead.findIndex(c=>TIME_RE.test(c));
+    let time=null,rot='',special='';
+    const leadText=lead.filter(Boolean);
+    if(ti>=0){time=timeOf(cells[ti]);rot=flat(lead.slice(ti+1).find(Boolean)||'')}
+    else if(hdr&&spanVals.length){
+      if(!leadText.length&&prevData&&lastTime)time=lastTime;
+      else if(leadText.length===1&&flat(leadText[0]).length<=20&&leadText[0]!=='요일'){special=flat(leadText[0]);time={label:special,start:'99:99',special:true}}
+    }
+    if(time&&hdr){
+      if(!time.special)lastTime=time;prevData=true;
+      const sec=[major,sub].filter(Boolean).join(' · ')||dept;
+      if(rot&&!time.special)out.rot[sec+'|'+time.label]=rot;
+      let cur=time,after=false;
+      for(let c=firstSpan;c<cells.length;c++){
+        const v=cells[c];if(!v)continue;
+        const s=spanOf(c);
+        if(!s){const t=timeOf(v);if(t&&!time.special){cur=t;after=true}continue}
+        const off=c-s.col;let subL=subs[c]||'';
+        if(!subL&&!Object.keys(subs).length&&s.end-s.col===2&&nz(cells[s.col])&&nz(cells[s.col+1])&&!/프로젝트화/.test(cells[s.col]+cells[s.col+1]))subL=off===0?'월수':'화목';
+        if(/프로젝트화\s*예정/.test(v)){s.yms.forEach(ym=>out.plans.push({dept,sec,ym,time:cur.label}));continue}
+        if(dept===PROJECT&&!after)continue;
+        splitCell(v).forEach((part,pi)=>{
+          let t=cur;const own=part.match(/\((\d{1,2}:\d{2}\s*~\s*\d{1,2}:\d{2})\)/);
+          if(own){t=timeOf(own[1]);part=part.replace(own[0],'')}
+          const name=cleanName(part);if(!name)return;
+          const closed=/폐강/.test(part);
+          const isWeekend=day==='주말'||/토/.test(subL);
+          s.yms.forEach(ym=>out.entries.push({dept,sec,day:isWeekend?'주말':'평일',time:t.label,start:t.start,ym,
+            sub:SHOW_SUB.has(subL)?subL:'',name,key:nameKey(part),raw:flat(part),closed,
+            exam:time.special||/시험날/.test(part),cyc:s.cyc,
+            id:[dept,sec,isWeekend?'주말':'평일',time.label,ym,off,pi].join('|')}));
+        });
+      }
+      return}
+    // 제목줄
+    prevData=false;
+    const fc=cells.map(flat).filter(Boolean);
+    fc.forEach(c=>{if(/^평일/.test(c))day='평일';if(/^주말/.test(c))day='주말'});
+    const kept=fc.filter(c=>c.length>=4&&!/^\S{2,5}\d$/.test(c)&&c.length<=30&&!/^(시간\/수강월|▼과정찾기▼|로테이션)$/.test(c)&&!/^\d+$/.test(c));
+    if(kept.length){
+      const mj=kept.find(k=>/시간표|개편$/.test(k));
+      if(mj){major=mj;sub='';day='평일'}else sub=kept.join(' · ');
+    }else if(fc.length===1&&/^(평일|주말)$/.test(fc[0]))sub=fc[0];
+  });
+  // 같은 칸이 여러 번 나오면 아래쪽(나중) 것을 씀
+  const m=new Map();out.entries.forEach(e=>m.set(e.id,e));out.entries=[...m.values()];
+  return out;
+}
+
+function parseCatalog(rows){
+  const out=[];let hi=-1,ix={};
+  rows.forEach((r,ri)=>{const c=(r||[]).map(nz);
+    if(hi<0){const a=c.indexOf('과목'),b=c.indexOf('설명');if(a>=0&&b>=0){hi=ri;ix={dept:c.indexOf('학과'),name:a,desc:b,price:c.findIndex(x=>/비용|수강료/.test(x)),note:c.findIndex(x=>/특이사항/.test(x))}}return}
+  });
+  if(hi<0)return out;
+  let dept='',note='';
+  rows.slice(hi+1).forEach(r=>{const c=(r||[]).map(nz);const name=flat(c[ix.name]);
+    if(ix.dept>=0&&c[ix.dept]){dept=flat(c[ix.dept]);note=''}
+    if(ix.note>=0&&c[ix.note])note=c[ix.note];
+    if(!name)return;
+    out.push({dept,name,key:nameKey(name),desc:flat(c[ix.desc]),price:ix.price>=0?flat(c[ix.price]):'',note})});
+  return out;
+}
+
+function parseTools(rows){
+  const out=[];
+  rows.forEach(r=>{const c=(r||[]).map(nz);const i=c.findIndex(Boolean);if(i<0)return;
+    const name=flat(c[i]);if(name.length>30)return;
+    const tools=c.slice(i+1).find(x=>x.length>20&&!/padlet\.com/.test(x));if(!tools)return;
+    const pads=[];c.filter(x=>/padlet\.com/.test(x)).forEach(x=>{let label='';x.split('\n').map(s=>s.trim()).forEach(l=>{const u=l.match(/https?:\/\/\S+/);if(u){pads.push({label:label||'페들렛',url:u[0]});label=''}else if(l)label=l})});
+    out.push({name,key:nameKey(name),tools,pads})});
+  return out;
+}
+
+function parseRequests(rows){
+  const res={rows:[],side:[]};let h=-1,ix={},sideCol=-1;
+  rows.forEach((r,ri)=>{const c=(r||[]).map(nz);
+    if(h<0){const d=c.indexOf('날짜');const q=c.findIndex(x=>/요청내용/.test(x));
+      if(d>=0&&q>=0){h=ri;ix={d,who:d+1,dept:d+2,q,chk:q+1,prog:q+2,done:q+3,vp:q+4,ceo:q+5,memo:q+6};sideCol=c.findIndex(x=>/기타 논의/.test(x))}return}
+    if(sideCol>=0&&/^\[/.test(c[sideCol]||''))res.side.push(flat(c[sideCol]));
+    const q=c[ix.q];if(!q||/^ex/.test(c[ix.d]||'')||/^확인$/.test(c[ix.chk]||'')&&!c[ix.d])return;
+    res.rows.push({date:flat(c[ix.d]),who:flat(c[ix.who]),dept:flat(c[ix.dept]),q:flat(q),chk:flat(c[ix.chk]),prog:flat(c[ix.prog]),done:flat(c[ix.done]),vp:flat(c[ix.vp]),ceo:flat(c[ix.ceo]),memo:flat(c[ix.memo])})});
+  return res;
+}
+
+function parseWait(rows){
+  const out=[];
+  rows.forEach((r,ri)=>{const c=(r||[]).map(nz);
+    c.forEach((x,j)=>{if(x!=='수업시간'||c[j+6]!=='대기상황')return;
+      let title='';for(let k=ri-1;k>=Math.max(0,ri-3);k--){const t=flat((rows[k]||[])[j-1]);if(t&&!/기입/.test(t)){title=t;break}}
+      for(let k=ri+1;k<rows.length;k++){const rr=(rows[k]||[]).map(nz);if(rr.includes('수업시간'))break;if(!rr.some(Boolean))break;
+        const no=rr[j-1],time=flat(rr[j]),mentor=flat(rr[j+4]),at=flat(rr[j+5]),wait=flat(rr[j+6]),prog=flat(rr[j+7]);if(rr.slice(j-1,j+8).every(x=>!x))break;
+        if(no==='0'||!(time||mentor||wait))continue;
+        out.push({title,time,mentor,at,wait,prog})}})});
+  return out;
+}
+
+function buildModel(sheets,today){
+  const M={entries:[],plans:[],notes:{},rot:{},depts:[]};
+  SCHED_SHEETS.forEach(d=>{if(!sheets[d])return;const p=parseSchedule(sheets[d],d,today);
+    M.entries.push(...p.entries);M.plans.push(...p.plans);M.notes[d]=p.notes;Object.assign(M.rot,Object.fromEntries(Object.entries(p.rot).map(([k,v])=>[d+'|'+k,v])));M.depts.push(d)});
+  M.catalog=sheets['과목편성']?parseCatalog(sheets['과목편성']):[];
+  M.tools=sheets['AI툴']?parseTools(sheets['AI툴']):[];
+  M.req=sheets['요청사항']?parseRequests(sheets['요청사항']):{rows:[],side:[]};
+  M.wait=sheets['※대기수업배정※']?parseWait(sheets['※대기수업배정※']):[];
+  return M;
+}
+
+// 과목 이름 → 과목편성 / AI툴 연결
+const ALIAS=[
+ [/^시포디(\d)$/,m=>['C4D'+m[1]]],[/^비모(\d)$/,m=>['비주얼모션'+m[1]]],
+ [/^ai유튜브(\d)$/,m=>['AI크리에이터 유튜브'+m[1]]],[/^유튜브크리에이터(\d)$/,m=>['유크리'+m[1]]],
+ [/^영실전$|^영상편집실전$/,()=>['영상편집실전']],[/^영포폴$|^영상편집포폴$/,()=>['영상편집포폴']],
+ [/^영실전\/영포폴$/,()=>['영상편집실전','영상편집포폴']],
+ [/^ai프롬프트1,2$/,()=>['AI프롬프트1','AI프롬프트2']],
+ [/^블렌더m\/l$/,()=>['블렌더M','블렌더L']],[/^블렌더a\/f$/,()=>['블렌더A','블렌더F']],
+ [/^언리얼(\d?)$/,m=>['언리얼엔진'+(m[1]||'1')]],
+ [/^(모델링|룩뎁|애니|후디니|컴포지팅)$/,m=>[m[1]+'1']],
+ [/^마야po$/,()=>['마야 PO1','마야 PO2','마야 PO3']],
+ [/^디지털드로잉t?$/,()=>['디지털드로잉1','디지털드로잉2','디지털드로잉PO']],
+ [/^디지털드로잉스토리$/,()=>['디지털드로잉1','스토리보드']],
+ [/^ai포토웍스$/,()=>['포토웍스']],[/^ai디일러$/,()=>['디일러']],
+ [/^브랜딩(디자인)?$/,()=>['브랜딩디자인']],[/^어드밴스$/,()=>['어드밴스디자인']],
+ [/^일러스트모듈$/,()=>['일러스트','디일러']],[/^포토샵모듈$/,()=>['포토샵','포토웍스']],
+ [/^실내건축(대비반)?$/,()=>['실내건축자격증1','실내건축자격증2','실내건축자격증3']],
+ [/^웹디자인개발기능사$/,()=>['웹디자인기능사']],[/^컴퓨터그래픽기능사$/,()=>['컴그운']],
+ [/^adsp자격증(시험날)?$|^마케팅자격증$/,()=>['마케팅자격증/주말']],
+ [/^aice자격증(시험날)?$/,()=>['AICE']],
+ [/^전산응용(건축|기계)제도기능사$/,m=>['전산응용'+m[1]+'제도']],
+ [/^편집포폴$/,()=>['편집포폴1','편집포폴2']],
+];
+const TOOL_ALIAS={'ai프롬프트엔지니어링1':['ai프롬프트1','ai프롬프트1,2'],'ai프롬프트엔지니어링2':['ai프롬프트2','ai프롬프트1,2'],
+ 'ai모델링':['ai모델링','ai3d캐릭터모델링'],'바이브코딩':['바이브(자연어)','바이브(디자인)'],
+ 'ai에이전드':['ai에이전트(서포터)','ai에이전트(프로젝트)'],'마케팅':['마케팅(바이럴)','마케팅(팝업)'],
+ 'ai크몽':['ai프리랜서(영상)'],'ai영상주말':['ai영상','ai드라마']};
+function catalogFor(M,key){
+  const byKey=new Map();M.catalog.forEach(c=>{if(!byKey.has(c.key))byKey.set(c.key,c)});
+  if(byKey.has(key))return [byKey.get(key)];
+  for(const [re,f] of ALIAS){const m=key.match(re);if(m){return f(m).map(n=>byKey.get(nameKey(n))).filter(Boolean)}}
+  return [];
+}
+function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).includes(key))}
+
+
+  const $=s=>document.querySelector(s);
+  const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const ORDER=['AI','AI디자인','웹','편집','아트웍','모션','유튜브','인테리어','마야','국가자격증'];
+  const DLABEL={'마야':'CG 마야','CG(염원)':'마야 개편안','프로젝트(공사중)':'개편안'};
+  const dl=d=>(EDITS&&EDITS.dname&&EDITS.dname[d])||DLABEL[d]||d;
+  const dCol=d=>{
+    if(d.startsWith('CG'))return 'var(--d-CG)';
+    if(d.startsWith('프로젝트'))return 'var(--d-프로젝트)';
+    return `var(--d-${d}, var(--acc))`;
+  };
+
+  /* Sequential Per-Department Distinct Pastel Assignment (zero color collision within a dept) */
+  const PAL_COUNT=8;
+  let COURSE_PAL=new Map();
+  function buildCoursePalette(M){
+    COURSE_PAL=new Map();
+    const byDept=new Map();
+    M.entries.forEach(e=>{
+      if(!byDept.has(e.dept))byDept.set(e.dept,new Set());
+      byDept.get(e.dept).add(String(e.key).replace(/\d+$/,''));
+    });
+    byDept.forEach((keys,dept)=>{
+      let i=0;
+      keys.forEach(k=>{
+        COURSE_PAL.set(dept+'|'+k, i%PAL_COUNT);
+        if(!COURSE_PAL.has(k))COURSE_PAL.set(k, i%PAL_COUNT);
+        i++;
+      });
+    });
+  }
+  function coursePalStyle(key, dept){
+    key=String(key).replace(/\d+$/,'');
+    const idx=COURSE_PAL.has(dept+'|'+key)?COURSE_PAL.get(dept+'|'+key):(COURSE_PAL.get(key)||0);
+    return `--p-bg:var(--p${idx}-bg);--p-ink:var(--p${idx}-ink);--p-bd:var(--p${idx}-bd)`;
+  }
+  function palStyle(key, dept){
+    const c=dCol(dept);
+    return `--p-bg:color-mix(in srgb,${c} 13%,var(--sf));--p-ink:color-mix(in srgb,${c} 75%,var(--ink));--p-bd:color-mix(in srgb,${c} 40%,var(--sf))`;
+  }
+
+  /* Nice Korean day-pattern display labels */
+  function fmtDaySub(sub, day){
+    if(!sub||sub==='매일')return day==='주말'?'주말':'매일';
+    if(sub==='월수')return '월·수';
+    if(sub==='화목')return '화·목';
+    if(sub==='월격')return '월격 (월)';
+    if(sub==='화격')return '화격 (화)';
+    return sub;
+  }
+  function daySubCls(sub, day){
+    if(sub==='월수'||sub==='월격')return 'd-mw';
+    if(sub==='화목'||sub==='화격')return 'd-tt';
+    if(day==='주말')return 'd-wk';
+    return '';
+  }
+
+  /* Split '09:30~11:30' into [start, end] */
+  function splitTime(t){
+    const m=String(t||'').match(/(\d{1,2}:\d{2})\s*[~-]\s*(\d{1,2}:\d{2})/);
+    return m?[m[1],m[2]]:[t,''];
+  }
+
+  /* Merge 개편안 (프로젝트(공사중) & CG(염원)) seamlessly into each home department */
+  const DRAFT_START=ymOf(2027,3);
+  const PROJ_DEPT_MAP=[
+    [/유튜브/,'유튜브'],
+    [/모션/,'모션'],
+    [/공간디자인|인테리어/,'인테리어'],
+    [/웹|마케팅/,'웹'],
+    [/편집/,'편집'],
+    [/아트웍|드로잉|웹툰/,'아트웍'],
+    [/자격증|회계|세무/,'국가자격증'],
+    [/AI|프롬프트/i,'AI']
+  ];
+  function mapProjDept(sec){
+    for(const [re,d] of PROJ_DEPT_MAP)if(re.test(sec))return d;
+    return 'AI';
+  }
+  function mergeDrafts(M){
+    const draftWeekdayDepts=new Set();
+    const kept=[];
+    M.entries.forEach(e=>{
+      if(e.dept==='프로젝트(공사중)'){
+        if(e.ym<DRAFT_START)return; /* 11~2월은 기존 시트와 중복되므로 27년 3월 개편안부터 병합 */
+        const target=mapProjDept(e.sec);
+        draftWeekdayDepts.add(target);
+        const newSec=e.sec.includes('개편안')?e.sec:`${e.sec} · 개편안`;
+        const p=e.id.split('|');p[0]=target;p[1]=newSec;
+        kept.push({...e,dept:target,sec:newSec,draft:true,id:p.join('|')});
+      } else if(e.dept==='CG(염원)'){
+        const newSec='마야 개편안 (강의장 고정)';
+        const p=e.id.split('|');p[0]='마야';p[1]=newSec;
+        kept.push({...e,dept:'마야',sec:newSec,draft:true,id:p.join('|')});
+      } else {
+        kept.push(e);
+      }
+    });
+    M.entries=kept;
+    M.draftWeekdayDepts=draftWeekdayDepts;
+    M.depts=M.depts.filter(d=>d!=='프로젝트(공사중)'&&d!=='CG(염원)');
+  }
+
+  /* Rotation prediction (supports 3-month A-B-A cycles cleanly) */
+  const PRED_END=ymOf(2029,12);
+  function predict(M){
+    const planAt={};M.plans.forEach(pl=>{const k=pl.dept+'|'+pl.sec;planAt[k]=Math.min(planAt[k]??1e9,pl.ym)});
+    const ser=new Map();
+    const secMax={};
+    M.entries.forEach(e=>{const k=e.dept+'|'+e.sec+'|'+e.day;secMax[k]=Math.max(secMax[k]||0,e.ym)});
+    M.entries.forEach(e=>{
+      if(e.cyc||e.exam||e.dept==='국가자격증'||e.dept==='마야')return;
+      const p=e.id.split('|');
+      const k=[e.dept,e.sec,e.day,e.time,e.sub||'',p[6]||'0'].join('|');
+      let s=ser.get(k);if(!s){s={p,dept:e.dept,sec:e.sec,day:e.day,m:new Map()};ser.set(k,s)}
+      s.m.set(e.ym,e);
+    });
+    const out=[];
+    ser.forEach(s=>{
+      const yms=[...s.m.keys()].sort((x,y)=>x-y);
+      const b=yms[yms.length-1];
+      const maxSec=secMax[s.dept+'|'+s.sec+'|'+s.day]||b;
+      /* Only extend series that are still active near the end of this section */
+      if(b<maxSec-1)return;
+      function detectCycle(startIdx){
+        const a=yms[startIdx],n=b-a+1;
+        if(n<3)return null;
+        const v=[];for(let i=a;i<=b;i++){const e=s.m.get(i);v.push(e?e.key+'#'+e.sub:'')}
+        let per=0,best=1;
+        for(let q=1;q<=Math.min(12,n-1);q++){
+          let bad=0;for(let i=0;i+q<n;i++)if(v[i]!==v[i+q])bad++;
+          const r=bad/(n-q);
+          if(q===n-1&&bad>0)continue;
+          if(r<best-1e-9){best=r;per=q}
+          if(r===0)break;
+        }
+        if(!per||best>0.35)return null;
+        const tpl=[];
+        for(let ph=0;ph<per;ph++){
+          const c={};let first={};
+          for(let i=ph;i<n;i+=per){const e=s.m.get(a+i);const k=v[i];c[k]=(c[k]||0)+1;if(!(k in first))first[k]=e}
+          const top=Object.entries(c).sort((x,y)=>y[1]-x[1])[0][0];
+          tpl.push(first[top]);
+        }
+        return {a,per,tpl};
+      }
+      let res=detectCycle(0);
+      /* If early months used an older schedule, retry on the most recent suffix */
+      if(!res&&yms.length>=4){
+        for(let si=1;si<=yms.length-3&&!res;si++)res=detectCycle(si);
+      }
+      if(!res)return;
+      for(let ym=maxSec+1;ym<=PRED_END;ym++){
+        const t=res.tpl[(ym-res.a)%res.per];if(!t)continue;
+        out.push({...t,ym,closed:false,pred:true,raw:t.name,id:[s.p[0],s.p[1],s.p[2],s.p[3],ym,s.p[5],s.p[6],'p'].join('|')});
+      }
+    });
+    M.entries.push(...out);
+  }
+
+  const sortE=(a,b)=>a.ym-b.ym||(a.day>b.day?1:a.day<b.day?-1:0)||a.start.localeCompare(b.start)||a.sub.localeCompare(b.sub);
+  const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  const cho=s=>[...s].map(ch=>{const c=ch.charCodeAt(0)-44032;return c>=0&&c<11172?CHO[Math.floor(c/588)]:ch}).join('');
+  function matchQ(name,key,q){
+    if(!q)return false;
+    const nq=q.replace(/\s/g,'').toLowerCase(),nn=name.replace(/\s/g,'').toLowerCase();
+    return /^[ㄱ-ㅎ]+$/.test(nq)?cho(nn).includes(nq):(nn.includes(nq)||key.includes(nq)||cho(nn).includes(nq));
+  }
+
+  function parsePrice(s){const m=String(s||'').replace(/,/g,'').match(/\d+/);return m?parseInt(m[0],10):0}
+  function toMins(t){const [h,m]=String(t||'0:0').split(':').map(Number);return (h||0)*60+(m||0)}
+  function subOverlap(a,b){
+    if(!a||!b)return true;
+    const isMW=s=>/월수|월격/.test(s),isTT=s=>/화목|화격/.test(s);
+    if((isMW(a)&&isTT(b))||(isTT(a)&&isMW(b)))return false;
+    return true;
+  }
+  function entriesConflict(a,b){
+    if(a.id===b.id||a.ym!==b.ym||a.day!==b.day)return false;
+    const [as,ae]=a.time.split('~'),[bs,be]=b.time.split('~');
+    if(!as||!ae||!bs||!be)return false;
+    if(!(toMins(as)<toMins(be)&&toMins(bs)<toMins(ae)))return false;
+    return subOverlap(a.sub,b.sub);
+  }
+  function slotPeriod(t){
+    const h=parseInt(String(t||'').split(':')[0],10);
+    if(isNaN(h))return 'all';
+    if(h<12)return 'am';if(h<18)return 'pm';return 'ev';
+  }
+  function secShort(sec){
+    return String(sec||'').replace(/\s*\([^)]*202\d[^)]*\)/g,'').trim();
+  }
+  function ymLabel(i,withYr=false){return withYr?`${String(ymY(i)).slice(2)}년 ${ymM(i)}월`:`${ymM(i)}월`}
+  function ymFullRange(a,b){
+    const ya=ymY(a),ma=ymM(a),yb=ymY(b),mb=ymM(b);
+    return ya===yb?`${ya}년 ${ma}월 – ${mb}월`:`${ya}년 ${ma}월 – ${yb}년 ${mb}월`;
+  }
+
+  let M=null,M_MAP=new Map();
+  const _now=new Date();const TODAY={y:_now.getFullYear(),m:_now.getMonth()+1};
+  const CUR=ymOf(TODAY.y,TODAY.m);
+
+  const st={
+    view:'month',
+    ym:CUR,
+    day:'평일',
+    period:'all',
+    mq:'',
+    showClosed:false,
+    onlyFree:false,
+    excludedDepts:new Set(),
+    sideTab:'plan',
+    studentName:'',
+    dept:'편집',
+    deptStart:CUR,
+    deptSpan:6,
+    key:null,
+    q:'',
+    qd:'',
+    past:false,
+    plan:[],
+    edit:false,
+    wide:false
+  };
+
+  let toastTimer=null;
+  function showToast(msg){
+    const t=$('#toast');t.textContent=msg;t.classList.add('show');
+    clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+  }
+
+  let LAST=null;
+  function load(sheets,src){
+    src=src||{live:false,at:SNAP.at};LAST=[sheets,src];
+    M=buildModel(sheets,TODAY);
+    M.entries=M.entries.filter(e=>!e.exam);
+    mergeDrafts(M);
+    predict(M);
+    /* 마야: 모델링·룩뎁·언리얼·애니·컴포지팅·후디니는 같은 과목이 이어지는 구간마다 1 → 2 → 3 으로 번호를 매김 */
+    {const RE=/^(모델링|룩뎁|언리얼엔진|언리얼|애니|컴포지팅|후디니)\d?$/;const rows=new Map();
+      M.entries.forEach(e=>{if(e.dept!=='마야')return;const m=String(e.name).replace(/\s+/g,'').match(RE);if(!m)return;
+        e._base=m[1]==='언리얼엔진'?'언리얼':m[1];const k=[e.sec,e.day,e.time,e.sub].join('|');if(!rows.has(k))rows.set(k,[]);rows.get(k).push(e)});
+      rows.forEach(list=>{list.sort((x,y)=>x.ym-y.ym);const runs=[];
+        list.forEach(e=>{const r=runs[runs.length-1];if(r&&r.base===e._base&&r.items[r.items.length-1].ym===e.ym-1)r.items.push(e);else runs.push({base:e._base,items:[e]})});
+        const mid=runs.slice(1,-1).map(r=>r.items.length);const cnt={};mid.forEach(n=>cnt[n]=(cnt[n]||0)+1);
+        let L=3;const best=Object.entries(cnt).sort((x,y)=>y[1]-x[1])[0];if(best&&+best[0]<=3)L=+best[0];
+        runs.forEach((r,ri)=>{const prev=runs[ri-1];const gap=!prev||prev.items[prev.items.length-1].ym!==r.items[0].ym-1;
+          const off=gap&&r.items.length<L&&ri<runs.length-1?L-r.items.length:0;
+          r.items.forEach((e,i)=>{const n=L===3?((ymM(e.ym)-1)%3)+1:((off+i)%L)+1;e.name=e._base+n;e.raw=e.name;e.key=nameKey(e.name)})})})}
+    applyEdits(M);
+    const se=$('#src');if(se){se.textContent=src.live?`시트 연결 · ${src.at}`:`${src.at} 저장본`;se.className='src'+(src.live?' live':'')}
+    buildCoursePalette(M);
+    const cmap=new Map();
+    M.entries.forEach(e=>{
+      let c=cmap.get(e.key);
+      if(!c){c={key:e.key,name:e.name,depts:[],entries:[]};cmap.set(e.key,c)}
+      if(!c.depts.includes(e.dept))c.depts.push(e.dept);
+      c.entries.push(e);
+    });
+    EDITS.catAdd.forEach(c=>{const k=nameKey(c.name);if(!cmap.has(k)&&!EDITS.delKey[k])cmap.set(k,{key:k,name:c.name,depts:c.dept?[c.dept]:[],entries:[]})});
+    cmap.forEach(c=>c.entries.sort(sortE));
+    M.courses=[...cmap.values()].sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+    M_MAP=new Map(M.entries.map(e=>[e.id,e]));
+    try{
+      const saved=JSON.parse(localStorage.getItem('aix_plan_v4')||'[]');
+      st.plan=saved.filter(id=>M_MAP.has(id));
+    }catch{}
+    if(RM.cur)rmDerive();
+    if(!M.depts.includes(st.dept))st.dept=M.depts[0]||'편집';
+    if(!st.key&&M.courses.length)st.key=M.courses[0].key;
+    render();
+  }
+
+  function savePlan(){
+    try{localStorage.setItem('aix_plan_v4',JSON.stringify(st.plan))}catch{}
+  }
+  function planItems(){return st.plan.map(id=>M_MAP.get(id)).filter(Boolean)}
+  function conflictsWithPlan(e,pItems){return pItems.some(p=>entriesConflict(e,p))}
+  function planInternalConflicts(pItems){
+    const bad=new Set();
+    for(let i=0;i<pItems.length;i++)for(let j=i+1;j<pItems.length;j++)if(entriesConflict(pItems[i],pItems[j])){bad.add(pItems[i].id);bad.add(pItems[j].id)}
+    return bad;
+  }
+
+  function fmtCourseLabel(name){
+    const s=String(name||'').trim();
+    const m=s.match(/^(.+?)\s*(\([^)]+\))$/);
+    if(m&&s.length>=9){
+      return `<span class="pill-name">${esc(m[1].trim())}</span><span class="pill-paren">${esc(m[2])}</span>`;
+    }
+    return `<span class="pill-name">${esc(s)}</span>`;
+  }
+
+  /* Pastel Pill Renderer (matching reference look) */
+  function renderPill(e, pItems, opts={}){
+    const inPlan=st.plan.includes(e.id);
+    const conf=!inPlan&&!e.closed&&conflictsWithPlan(e,pItems);
+    const hit=opts.hasQ&&matchQ(e.name,e.key,st.mq);
+    const dim=opts.hasQ&&!hit;
+    const isWarn=e.closed||conf;
+    const cls=[
+      'pill-wrap',
+      e.pred?'pred':'',
+      e.closed?'closed':'',
+      conf?'conflict':'',
+      inPlan?'in-plan':'',
+      hit?'hit':'',
+      dim?'dim':'',
+      e.ed?'ed':''
+    ].filter(Boolean).join(' ');
+    const badge=inPlan
+      ?'<span class="pill-badge plan" title="수강 플랜에 담김">✓</span>'
+      :'';
+    const subTxt=(opts.showSub||e.sub==='월격'||e.sub==='화격')&&e.sub&&e.sub!=='매일'?fmtDaySub(e.sub,e.day):(opts.everyday&&!e.sub&&e.day!=='주말'?'매일':'');
+    return `<div class="${cls}" style="${opts.coursePal?coursePalStyle(e.key,e.dept):palStyle(e.key,e.dept)}" data-id="${esc(e.id)}">
+      ${badge}
+      <button class="pill-btn" data-key="${esc(e.key)}" data-eid="${esc(e.id)}" title="${esc(e.name)} (${ymLabel(e.ym,true)} ${esc(e.time)})${e.pred?' · 자동 예측':''}${conf?' · 시간 겹침':''}">
+        ${fmtCourseLabel(e.name)}
+        ${subTxt?`<span class="pill-sub">${esc(subTxt)}</span>`:''}
+        ${conf?'<span class="pill-no">시간 겹침</span>':''}
+      </button>
+      ${!e.closed&&!conf?`<button class="pill-add${inPlan?' added':''}" data-add-plan="${esc(e.id)}" title="${inPlan?'플랜에서 빼기':'수강 플랜에 담기'}">${inPlan?'✓':'+'}</button>`:''}
+    </div>`;
+  }
+
+  function renderTopMonths(){
+    const el=$('#topMonths');
+    if(st.view!=='month'){
+      el.innerHTML=`<span style="font-size:12.5px;font-weight:600;color:var(--mute)">${st.view==='dept'?'학과별 기간·로테이션 시간표':'전체 과목 검색 및 개설 일정'}</span>`;
+      return;
+    }
+    const baseYms=[];
+    for(let i=CUR-1;i<=CUR+14;i++)if(M.entries.some(e=>e.ym===i))baseYms.push(i);
+    if(!baseYms.includes(st.ym))st.ym=baseYms.includes(CUR)?CUR:(baseYms[0]||CUR);
+    let lastY=null;
+    el.innerHTML=baseYms.map(i=>{
+      const y=ymY(i),m=ymM(i);
+      const sep=(y!==lastY)?`<span class="yr-sep">${String(y).slice(2)}년</span>`:'';
+      lastY=y;
+      return `${sep}<button class="${i===st.ym?'on':''}${i===CUR?' now':''}" data-ym="${i}">${m}월</button>`;
+    }).join('');
+  }
+
+  /* ========================================================================
+     VIEW 1: 시간표 편성 (시간 × 요일 2행 분리 × 학과 단일 열)
+     ======================================================================== */
+  function viewMonth(){
+    const pItems=planItems();
+    const rawM=M.entries.filter(e=>e.ym===st.ym&&e.day===st.day);
+    const hasDraftDepts=new Set(rawM.filter(e=>e.draft).map(e=>e.dept));
+    const allM=rawM.filter(e=>!(hasDraftDepts.has(e.dept)&&!e.draft&&e.pred));
+    const closedCount=allM.filter(e=>e.closed).length;
+    const esAll=allM.filter(e=>st.showClosed||!e.closed);
+    const activeDepts=ORDER.filter(d=>esAll.some(e=>e.dept===d));
+    const visibleDepts=activeDepts.filter(d=>!st.excludedDepts.has(d));
+    const es=esAll.filter(e=>visibleDepts.includes(e.dept))
+                  .filter(e=>st.period==='all'||slotPeriod(e.time)===st.period)
+                  .filter(e=>!st.onlyFree||!conflictsWithPlan(e,pItems)||st.plan.includes(e.id));
+
+    const times=[...new Set(es.map(e=>e.time))].sort((a,b)=>(a.includes(':')?a:'99').localeCompare(b.includes(':')?b:'99'));
+    const hasQ=st.mq.trim().length>0;
+    const allExcluded=activeDepts.length>0&&visibleDepts.length===0;
+    const anyExcluded=activeDepts.some(d=>st.excludedDepts.has(d));
+
+    let body='';
+    if(!visibleDepts.length){
+      body=`<div class="sheet-card" style="padding:48px 20px;text-align:center;color:var(--mute)">
+        <p style="font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px">표시할 학과가 모두 숨겨져 있습니다</p>
+        <p style="font-size:12.5px;margin-bottom:14px">위 학과 칩을 누르거나 전체 켜기를 눌러 다시 표시하세요.</p>
+        <button class="dept-ctrl-btn" data-dept-all="on">전체 학과 다시 켜기</button>
+      </div>`;
+    } else if(!times.length){
+      body=`<div class="sheet-card" style="padding:48px 20px;text-align:center;color:var(--mute)">조건에 맞는 개설 수업이 없습니다.</div>`;
+    } else {
+      const isFew=visibleDepts.length<=5;
+      const colW=isFew?156:138;
+      const tblW=92+50+visibleDepts.length*colW;
+
+      const rowsHTML=times.map(t=>{
+        const slotEs=es.filter(e=>e.time===t);
+        const [tStart,tEnd]=splitTime(t);
+        const subsPresent=new Set(slotEs.map(e=>e.sub));
+        const hasMW=subsPresent.has('월수')||subsPresent.has('화목');
+        const hasAlt=subsPresent.has('월격')||subsPresent.has('화격');
+
+        /* Always keep at most 2 crisp sub-rows (월·수 / 화·목 or 월격 / 화격) */
+        let subRows=[];
+        if(hasMW&&hasAlt){
+          subRows.push({label:'월·수',sub:'월수',cls:'d-mw',match:e=>e.sub==='월수'||e.sub==='월격',altSub:true});
+          subRows.push({label:'화·목',sub:'화목',cls:'d-tt',match:e=>e.sub==='화목'||e.sub==='화격',altSub:true});
+        } else if(hasMW){
+          subRows.push({label:'월·수',sub:'월수',cls:'d-mw',match:e=>e.sub==='월수'});
+          subRows.push({label:'화·목',sub:'화목',cls:'d-tt',match:e=>e.sub==='화목'});
+        } else if(hasAlt){
+          subRows.push({label:'월격 (월)',sub:'월격',cls:'d-mw',match:e=>e.sub==='월격'});
+          subRows.push({label:'화격 (화)',sub:'화격',cls:'d-tt',match:e=>e.sub==='화격'});
+        }
+        if(!subRows.length){
+          subRows.push({label:st.day==='주말'?'주말':'매일',cls:st.day==='주말'?'d-wk':'',match:()=>true});
+        }
+
+        const rSpan=subRows.length;
+        return subRows.map((sr,idx)=>{
+          const isTop=idx<rSpan-1;
+          const timeCell=idx===0
+            ?`<th class="time-col" rowspan="${rSpan}"><span class="t-start">${esc(tStart)}</span>${tEnd?`<span class="t-end">${esc(tEnd)}</span>`:''}</th>`
+            :'';
+          const dayCell=`<th class="day-col ${sr.cls}">${esc(sr.label)}</th>`;
+          const deptCells=visibleDepts.map(d=>{
+            const dEs=slotEs.filter(e=>e.dept===d).sort(sortE);
+            const EM=sub=>st.edit?`<button class="eadd" data-eadd="${esc([d,secFor(d,st.day,t),st.day,t,st.ym,sub||''].join('|'))}">+ 추가</button>`:'';
+            if(rSpan>1){
+              const splitEs=dEs.filter(e=>['월수','화목','월격','화격'].includes(e.sub));
+              const fullEs=dEs.filter(e=>!['월수','화목','월격','화격'].includes(e.sub));
+              if(!splitEs.length){
+                /* Full-week / everyday course spans cleanly across both 월·수 & 화·목 rows */
+                if(idx>0)return '';
+                if(!fullEs.length)return `<td class="span" rowspan="${rSpan}"><div class="empty-dash">–</div>${EM('')}</td>`;
+                return `<td class="span" rowspan="${rSpan}"><div class="pill-stack">${fullEs.map(e=>renderPill(e,pItems,{hasQ,everyday:true})).join('')}</div>${EM('')}</td>`;
+              }
+              const cellEs=dEs.filter(sr.match);
+              if(idx===0&&fullEs.length)cellEs.push(...fullEs);
+              if(!cellEs.length)return `<td><div class="empty-dash">–</div>${EM(sr.sub)}</td>`;
+              return `<td><div class="pill-stack">${cellEs.map(e=>renderPill(e,pItems,{hasQ,everyday:true,showSub:sr.altSub&&(e.sub==='월격'||e.sub==='화격')})).join('')}</div>${EM(sr.sub)}</td>`;
+            } else {
+              if(!dEs.length)return `<td><div class="empty-dash">–</div>${EM('')}</td>`;
+              return `<td><div class="pill-stack">${dEs.map(e=>renderPill(e,pItems,{hasQ,showSub:true})).join('')}</div>${EM('')}</td>`;
+            }
+          }).join('');
+          return `<tr class="${isTop?'sub-top':''}">${timeCell}${dayCell}${deptCells}</tr>`;
+        }).join('');
+      }).join('');
+
+      body=`<div class="sheet-card month-card${isFew?' fit':''}">
+        <div class="card-topbar">
+          <div class="card-title-group">
+            <div class="period-nav">
+              <button class="nav-arrow" data-ym="${st.ym-1}" ${st.ym<=CUR-1?'disabled':''} title="이전 달">‹</button>
+              <span class="period-label">${ymY(st.ym)}년 ${ymM(st.ym)}월 · ${esc(st.day)}</span>
+              <button class="nav-arrow" data-ym="${st.ym+1}" ${st.ym>=CUR+14?'disabled':''} title="다음 달">›</button>
+            </div>
+            <span class="card-badge">${visibleDepts.length}개 학과 · ${es.length}개 수업</span>
+            ${es.some(e=>e.draft)?'<span class="card-badge" style="background:var(--acc-soft);color:var(--acc-ink)">개편안 반영</span>':''}
+          </div>
+          <div class="period-controls">
+            <div class="seg">
+              <button data-per="all" class="${st.period==='all'?'on':''}">전시간</button>
+              <button data-per="am" class="${st.period==='am'?'on':''}">오전</button>
+              <button data-per="pm" class="${st.period==='pm'?'on':''}">오후</button>
+              <button data-per="ev" class="${st.period==='ev'?'on':''}">저녁</button>
+            </div>
+            <div class="search-mini">
+              <input id="mq" placeholder="과목 강조 (초성 가능)" value="${esc(st.mq)}">
+            </div>
+            ${pItems.length?`<button class="tgl-btn${st.onlyFree?' on':''}" data-free="1">빈 시간만</button>`:''}
+            ${closedCount?`<button class="tgl-btn${st.showClosed?' on':''}" data-closed="1">폐강 ${closedCount}</button>`:''}
+            <button class="tgl-btn${st.wide?' on':''}" data-wide="1">${st.wide?'수강 플랜 열기':'표 넓게 보기'}</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="tt mfit${isFew?' compact-fit':''}" style="${isFew?`width:${64+44+visibleDepts.length*colW}px`:'width:100%'}">
+            <colgroup>
+              <col style="width:64px"><col style="width:44px">
+              ${visibleDepts.map(()=>isFew?`<col style="width:${colW}px">`:'<col>').join('')}
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="time-hdr">시간</th>
+                <th class="day-hdr">요일</th>
+                ${visibleDepts.map(d=>{
+                  const cnt=es.filter(e=>e.dept===d).length;
+                  return `<th style="border-top:2.5px solid ${dCol(d)}">
+                    <div class="dept-hdr-inner">
+                      <span class="dot" style="background:${dCol(d)}"></span>
+                      <span>${esc(dl(d))}</span>
+                      <span class="cnt">${cnt}</span>
+                      <button class="hdr-x" data-toggle-dept="${esc(d)}" title="${esc(dl(d))} 숨기기">×</button>
+                    </div>
+                  </th>`;
+                }).join('')}
+              </tr>
+            </thead>
+            <tbody id="monthBody">${rowsHTML}</tbody>
+          </table>
+        </div>
+        <div class="card-footer">
+          <div class="legend-list">
+            <span class="legend-item"><span class="lg-box solid"></span>시트 편성안</span>
+            <span class="legend-item"><span class="lg-box pred"></span>자동 예측</span>
+            <span class="legend-item"><span class="lg-box warn"></span>폐강</span><span class="legend-item"><span class="pill-no">시간 겹침</span>담은 과목과 같은 시간</span>
+            <span class="legend-item"><span class="lg-dash">–</span>미기재</span>
+          </div>
+          <span class="footer-hint">과목을 누르면 상세 일정을 보고, 우측 +로 수강 플랜에 담을 수 있습니다.</span>
+        </div>
+      </div>`;
+    }
+
+    return `
+      <div class="toolbar-wrap">
+        <div class="dept-strip">
+          ${anyExcluded?`<button class="dept-ctrl-btn" data-dept-all="on">전체 켜기</button>`:''}
+          ${!allExcluded&&activeDepts.length>1?`<button class="dept-ctrl-btn" data-dept-all="off">전체 끄기</button>`:''}
+          ${activeDepts.map(d=>{
+            const inc=!st.excludedDepts.has(d);
+            return `<button class="chip ${inc?'included':'excluded'}" style="--dc:${dCol(d)}" data-toggle-dept="${esc(d)}" title="${inc?esc(dl(d))+' 빼기':esc(dl(d))+' 다시 포함'}">
+              <span class="dot" style="background:${dCol(d)}"></span>${esc(dl(d))}<span class="chip-x">${inc?'×':'+'}</span>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+      ${body}
+    `;
+  }
+
+  /* ========================================================================
+     VIEW 2: 학과별 (EXACT REFERENCE STRUCTURE: 시간 | 요일 | 월별 1열)
+     ======================================================================== */
+  function viewDept(){
+    const pItems=planItems();
+    const ds=ORDER.filter(d=>M.depts.includes(d));
+    if(!ds.includes(st.dept))st.dept=ds[0];
+    const es=M.entries.filter(e=>e.dept===st.dept);
+
+    const startYm=CUR;
+    const endYm=Math.min(PRED_END,startYm+st.deptSpan-1);
+    const yms=[];for(let i=startYm;i<=endYm;i++)yms.push(i);
+    const canPrev=startYm>CUR-2;
+    const canNext=endYm<PRED_END;
+
+    const secs=[...new Set(es.map(e=>e.sec+'|'+e.day))].filter(k=>!EDITS.hide[st.dept+'|'+k]);
+    const cardsHTML=secs.map(sk=>{
+      const [sec,day]=sk.split('|');
+      const l=es.filter(e=>e.sec===sec&&e.day===day);
+      const secYms=yms.filter(i=>l.some(e=>e.ym===i));
+      /* Show all requested range months if section has any entries in range */
+      const displayYms=secYms.length?yms:[];
+      if(!displayYms.length)return '';
+
+      const times=[...new Set(l.filter(e=>displayYms.includes(e.ym)).map(e=>e.time))]
+        .sort((a,b)=>(a.includes(':')?a:'99').localeCompare(b.includes(':')?b:'99'));
+      if(!times.length)return '';
+
+      const isFew=displayYms.length<=5;
+      const colW=isFew?144:124;
+      const tblW=92+50+displayYms.length*colW;
+
+      const rowsHTML=times.map(t=>{
+        const slotEs=l.filter(e=>e.time===t&&displayYms.includes(e.ym));
+        const rk=st.dept+'|'+sec+'|'+day+'|'+t;
+        const EA=(ym,sub)=>st.edit?`<button class="eadd" data-eadd="${esc(rk+'|'+ym+'|'+(sub||''))}">+ 추가</button>`:'';
+        const [tStart,tEnd]=splitTime(t);
+        const subsPresent=new Set(slotEs.map(e=>e.sub));
+        const hasMW=subsPresent.has('월수')||subsPresent.has('화목');
+        const hasAlt=subsPresent.has('월격')||subsPresent.has('화격');
+
+        let subRows=[];
+        if(hasMW){
+          subRows.push({label:'월·수',sub:'월수',cls:'d-mw',match:e=>e.sub==='월수'});
+          subRows.push({label:'화·목',sub:'화목',cls:'d-tt',match:e=>e.sub==='화목'});
+        }
+        if(hasAlt){
+          subRows.push({label:'월격 (월)',sub:'월격',cls:'d-mw',match:e=>e.sub==='월격'});
+          subRows.push({label:'화격 (화)',sub:'화격',cls:'d-tt',match:e=>e.sub==='화격'});
+        }
+        if(!subRows.length){
+          subRows.push({label:day==='주말'?'주말':'매일',cls:day==='주말'?'d-wk':'',match:()=>true});
+        }
+
+        const rSpan=subRows.length;
+        return subRows.map((sr,idx)=>{
+          const isTop=idx<rSpan-1;
+          const timeCell=idx===0
+            ?`<th class="time-col" rowspan="${rSpan}"><span class="t-start">${esc(tStart)}</span>${tEnd?`<span class="t-end">${esc(tEnd)}</span>`:''}${EDITS.rot[rk]?'<span class="t-set">로테이션 설정</span>':''}${st.edit?`<button class="t-ed" data-erot="${esc(rk)}">로테이션</button><button class="t-ed rd" data-edelrow="${esc(rk)}">시간대 지우기</button>`:''}</th>`
+            :'';
+          const dayCell=`<th class="day-col ${sr.cls}">${esc(sr.label)}</th>`;
+          const monthCells=displayYms.map((ym,mIdx)=>{
+            const yrChange=mIdx>0&&ymY(ym)!==ymY(displayYms[mIdx-1]);
+            const tdCls=yrChange?'yr-start':'';
+            const mEs=slotEs.filter(e=>e.ym===ym).sort(sortE);
+            if(rSpan>1){
+              const splitEs=mEs.filter(e=>['월수','화목','월격','화격'].includes(e.sub));
+              const fullEs=mEs.filter(e=>!['월수','화목','월격','화격'].includes(e.sub));
+              if(!splitEs.length){
+                if(idx>0)return '';
+                if(!fullEs.length)return `<td class="${tdCls} span" rowspan="${rSpan}"><div class="empty-dash">–</div>${EA(ym,'')}</td>`;
+                return `<td class="${tdCls} span" rowspan="${rSpan}"><div class="pill-stack">${fullEs.map(e=>renderPill(e,pItems,{coursePal:true,everyday:true})).join('')}</div>${EA(ym,'')}</td>`;
+              }
+              const cellEs=mEs.filter(sr.match);
+              if(idx===0&&fullEs.length)cellEs.push(...fullEs);
+              if(!cellEs.length)return `<td class="${tdCls}"><div class="empty-dash">–</div>${EA(ym,sr.sub)}</td>`;
+              return `<td class="${tdCls}"><div class="pill-stack">${cellEs.map(e=>renderPill(e,pItems,{coursePal:true,everyday:true})).join('')}</div>${EA(ym,sr.sub)}</td>`;
+            } else {
+              if(!mEs.length)return `<td class="${tdCls}"><div class="empty-dash">–</div>${EA(ym,'')}</td>`;
+              return `<td class="${tdCls}"><div class="pill-stack">${mEs.map(e=>renderPill(e,pItems,{showSub:true,coursePal:true})).join('')}</div>${EA(ym,'')}</td>`;
+            }
+          }).join('');
+          return `<tr class="${isTop?'sub-top':''}">${timeCell}${dayCell}${monthCells}</tr>`;
+        }).join('');
+      }).join('');
+
+      const titleTxt=EDITS.sname[st.dept+'|'+sec+'|'+day]||secShort(sec)||dl(st.dept);
+      const hk=st.dept+'|'+sec+'|'+day;
+      return `<div class="sheet-card${isFew?' fit':''}">
+        <div class="card-topbar">
+          <div class="card-title-group">
+            <span class="dot" style="background:${dCol(st.dept)};width:9px;height:9px"></span>
+            <span class="card-title">${esc(titleTxt.replace(/\s*·\s*개편안$/,''))}</span>
+            ${titleTxt.includes('개편안')?'<span class="card-badge" style="background:var(--acc-soft);color:var(--acc-ink)">개편안</span>':''}
+            ${!titleTxt.includes(day)?`<span class="card-badge">${esc(day)}</span>`:''}
+            ${st.edit?`<button class="t-ed2" data-erownew="${esc(hk)}">+ 시간대 추가</button><button class="t-ed2" data-esn2="${esc(hk)}">표 이름 바꾸기</button><button class="t-ed2" data-ehide="${esc(hk)}">표 숨기기</button>`:''}
+          </div>
+          <div class="period-controls">
+            <span class="period-label">${ymFullRange(startYm,endYm)} · ${displayYms.length}개월</span>
+            <div class="span-ctl">
+              <button class="tgl-btn" data-add-span="-1" ${displayYms.length<=1?'disabled':''} title="한 달 빼기">− 1달</button>
+              <button class="tgl-btn on" data-add-span="1" ${!canNext?'disabled':''} title="다음 달 로테이션 붙이기">+ 1달</button>
+              ${st.deptSpan!==6?'<button class="tgl-btn" data-set-span="6">처음으로</button>':''}
+            </div>
+          </div>
+        </div>
+        <div class="table-scroll dept-scroll">
+          <table class="tt${isFew?' compact-fit':''}" style="${isFew?`width:${tblW}px`:`min-width:${tblW}px`}">
+            <colgroup>
+              <col style="width:92px"><col style="width:50px">
+              ${displayYms.map(()=>isFew?`<col style="width:${colW}px">`:'<col>').join('')}
+            </colgroup>
+            <thead>
+              <tr>
+                <th class="time-hdr">시간</th>
+                <th class="day-hdr">요일</th>
+                ${displayYms.map((ym,mIdx)=>{
+                  const yrChange=mIdx>0&&ymY(ym)!==ymY(displayYms[mIdx-1]);
+                  const showYr=mIdx===0||yrChange;
+                  return `<th class="${yrChange?'yr-start':''}">
+                    ${showYr?`<span class="yr-pill">${String(ymY(ym)).slice(2)}년</span>`:''}${ymM(ym)}월${ym===CUR?'<span class="now-dot" title="이번 달"></span>':''}
+                  </th>`;
+                }).join('')}
+              </tr>
+            </thead>
+            <tbody>${rowsHTML}</tbody>
+          </table>
+        </div>
+        <div class="card-footer">
+          <div class="legend-list">
+            <span class="legend-item"><span class="lg-box solid"></span>시트 편성안</span>
+            <span class="legend-item"><span class="lg-box pred"></span>자동 예측</span>
+            <span class="legend-item"><span class="lg-box warn"></span>폐강</span><span class="legend-item"><span class="pill-no">시간 겹침</span>담은 과목과 같은 시간</span>
+            <span class="legend-item"><span class="lg-dash">–</span>미기재</span>
+          </div>
+          <span class="footer-hint">과목을 선택하면 우측에서 상세 일정과 수강 플랜을 볼 수 있습니다.</span>
+        </div>
+      </div>`;
+    }).join('');
+
+    return `
+      <div class="dept-strip">
+        ${ds.map(d=>`<button class="chip${d===st.dept?' on':''}" style="--dc:${dCol(d)}" data-dept="${esc(d)}">
+          <span class="dot" style="background:${dCol(d)}"></span>${esc(dl(d))}
+        </button>`).join('')}
+        ${st.edit?`<button class="t-ed2" data-edn="${esc(st.dept)}">학과 이름 바꾸기</button>`:''}
+      </div>
+      ${cardsHTML||'<div class="sheet-card" style="padding:48px 20px;text-align:center;color:var(--mute)">해당 기간에 표시할 일정이 없습니다.</div>'}
+      ${st.edit?restoreHTML():''}
+    `;
+  }
+
+  /* ========================================================================
+     VIEW 3: 과목 찾기
+     ======================================================================== */
+  function filterCourses(){
+    return M.courses.filter(c=>{
+      if(st.qd&&!c.depts.includes(st.qd))return false;
+      if(st.q.trim()&&!matchQ(c.name,c.key,st.q))return false;
+      return true;
+    });
+  }
+  function listHTML(list){
+    if(!list.length)return `<div style="padding:28px 10px;text-align:center;color:var(--mute);font-size:12.5px">검색 결과가 없습니다.</div>`;
+    return list.map(c=>{
+      const nxt=c.entries.find(e=>!e.closed&&e.ym>=CUR);
+      return `<button class="citem${c.key===st.key?' on':''}" data-key="${esc(c.key)}">
+        <div>
+          <b>${esc(c.name)}</b>
+          <small>${c.depts.map(dl).join(' · ')}</small>
+        </div>
+        ${nxt?`<span class="next-tag">${ymLabel(nxt.ym,ymY(nxt.ym)!==TODAY.y)}</span>`:''}
+      </button>`;
+    }).join('');
+  }
+  function renderDetailHTML(c){
+    if(!c)return `<div style="padding:36px 16px;text-align:center;color:var(--mute)">과목을 선택하면 개설 일정과 수강 정보를 볼 수 있습니다.</div>`;
+    const cat=catalogFor(M,c.key)[0]||null;
+    const tls=toolsFor(M,c.key);
+    const pItems=planItems();
+    const list=c.entries.filter(e=>st.past||e.ym>=CUR).slice(0,24);
+    return `
+      <div class="det-head">
+        <div class="det-title">${esc(c.name)}${st.edit?`<button class="t-ed2" data-ecourse="${esc(c.key)}">과목 정보 고치기</button>`:''}</div>
+        <div class="det-meta">
+          ${c.depts.map(d=>`<span class="tag"><span class="dot" style="background:${dCol(d)}"></span>${esc(dl(d))}</span>`).join('')}
+          ${cat?.price?`<span class="tag acc">${esc(cat.price)}</span>`:''}
+          ${cat?.days?`<span class="tag">${esc(cat.days)}</span>`:''}
+          ${cat?.time?`<span class="tag">${esc(cat.time)}</span>`:''}
+        </div>
+        ${tls.length?`<div style="font-size:12px;color:var(--mute);margin-top:4px">사용 툴: ${tls.map(t=>esc(t.tools||t.name||t)).join(', ')}</div>`:''}
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px">
+        <b style="font-size:12.5px">개설 일정 (${list.length}건)</b>
+        <label style="font-size:12px;color:var(--mute);display:inline-flex;gap:4px;align-items:center;cursor:pointer">
+          <input type="checkbox" class="pastT" ${st.past?'checked':''}>지난 달 포함
+        </label>
+      </div>
+      <div class="det-list">
+        ${list.map(e=>{
+          const inP=st.plan.includes(e.id);
+          return `<div class="det-row">
+            <div>
+              <b>${ymLabel(e.ym,true)} · ${esc(e.day)} ${esc(fmtDaySub(e.sub,e.day))}</b>
+              <div style="font-size:11.5px;color:var(--mute)">${esc(e.time)} · ${esc(dl(e.dept))}${e.pred?' (예측)':''}${e.closed?' (폐강)':''}</div>
+            </div>
+            ${!e.closed?`<button class="tgl-btn${inP?' on':''}" style="height:26px;padding:0 9px;font-size:11.5px" data-add-plan="${esc(e.id)}">${inP?'✓ 담김':'+ 담기'}</button>`:''}
+          </div>`;
+        }).join('')||'<div style="color:var(--mute);font-size:12px;padding:12px 0">예정된 개설 일정이 없습니다.</div>'}
+      </div>`;
+  }
+  function viewCourse(){
+    const list=filterCourses();
+    if(list.length&&!list.find(c=>c.key===st.key))st.key=list[0].key;
+    const ds=ORDER.filter(d=>M.depts.includes(d));
+    return `<div class="finder-grid">
+      <div class="finder-list-box">
+        ${st.edit?`<button class="btn-primary" data-ecnew="1">+ 새 과목 만들기</button>${Object.keys(EDITS.delKey).length?`<div class="restore">지운 과목: ${Object.keys(EDITS.delKey).map(k=>`<button class="t-ed2" data-ekeyback="${esc(k)}">${esc(k)} 되살리기</button>`).join('')}</div>`:''}`:''}
+        <div class="finder-search">
+          <input id="q" placeholder="과목명 · 초성 검색 (예: ㅍㅌㅅ)" value="${esc(st.q)}">
+        </div>
+        <div class="finder-chips">
+          <button class="chip${!st.qd?' on':''}" data-qd="">전체</button>
+          ${ds.map(d=>`<button class="chip${st.qd===d?' on':''}" style="--dc:${dCol(d)}" data-qd="${esc(d)}"><span class="dot" style="background:${dCol(d)}"></span>${esc(dl(d))}</button>`).join('')}
+        </div>
+        <div class="clist" id="clist">${listHTML(list)}</div>
+      </div>
+      <div class="cdetail-box" id="cdetail">${renderDetailHTML(list.find(x=>x.key===st.key))}</div>
+    </div>`;
+  }
+  function updateCourse(){
+    const list=filterCourses();
+    if(list.length&&!list.find(c=>c.key===st.key))st.key=list[0].key;
+    if($('#clist'))$('#clist').innerHTML=listHTML(list);
+    if($('#cdetail'))$('#cdetail').innerHTML=renderDetailHTML(list.find(x=>x.key===st.key));
+  }
+
+  /* ========================================================================
+     RIGHT STICKY PANEL (수강 플랜 / 과목 상세)
+     ======================================================================== */
+  function renderSideStudio(){
+    const items=planItems();
+    const conf=planInternalConflicts(items);
+    let total=0;
+    items.forEach(e=>{const cat=catalogFor(M,e.key)[0];if(cat?.price)total+=parsePrice(cat.price)});
+    const byYm=new Map();
+    items.slice().sort(sortE).forEach(e=>{
+      if(!byYm.has(e.ym))byYm.set(e.ym,[]);
+      byYm.get(e.ym).push(e);
+    });
+
+    const linked=!!RM.p;
+    const planHTML=`
+      ${rmPickerHTML()}
+      ${linked?'':`<input class="stu-input" id="stuName" placeholder="수강생 이름 (견적서에 들어갑니다)" value="${esc(st.studentName)}">`}
+      <div class="kpi-row">
+        <div class="kpi"><span>담은 과목</span><strong>${items.length}과목</strong></div>
+        <div class="kpi"><span>예상 수강료</span><strong>${total?total.toLocaleString()+'원':'-'}</strong></div>
+      </div>
+      ${conf.size?`<div class="conflict-banner">시간이 겹치는 수업이 ${conf.size}개 있습니다.</div>`:''}
+      ${items.length?[...byYm.entries()].map(([ym,arr])=>`
+        <div class="plan-month">
+          <div class="plan-month-h"><span>${ymY(ym)}년 ${ymM(ym)}월</span><span>${arr.length}과목</span></div>
+          ${arr.map(e=>{
+            const cat=catalogFor(M,e.key)[0];
+            return `<div class="plan-item${conf.has(e.id)?' bad':''}" style="${palStyle(e.key,e.dept)}">
+              <div>
+                <b>${esc(e.name)}</b>
+                <small>${esc(dl(e.dept))} · ${esc(e.day)} ${esc(fmtDaySub(e.sub,e.day))} ${esc(e.time)}${e.pred?' · 예측':''}${cat?.price?` · ${esc(cat.price)}`:''}</small>
+              </div>
+              <button class="plan-x" data-add-plan="${esc(e.id)}" title="제거">✕</button>
+            </div>`;
+          }).join('')}
+        </div>
+      `).join(''):(linked&&(RM.virtual.length||RM.ckOnly.length)?'':`<div class="plan-empty"><b>수강생 시간표를 바로 짜 보세요</b><br><br>왼쪽 표에서 과목 우측 <b>+</b>를 누르면<br>여기에 월별로 쌓이고,<br>시간이 겹치면 여기서 알려 줍니다.${linked?'<br><br>담은 과목은 로드맵 시간표에도 함께 들어갑니다.':''}</div>`)}
+      ${rmExtraHTML()}
+    `;
+
+    const c=M.courses.find(x=>x.key===st.key);
+    const detailHTML=renderDetailHTML(c);
+
+    $('#side').innerHTML=`
+      <div class="side-tabs">
+        <button data-side="plan" class="${st.sideTab==='plan'?'on':''}">수강 플랜 <span class="count-pill">${items.length}</span></button>
+        <button data-side="detail" class="${st.sideTab==='detail'?'on':''}">과목 상세</button>
+      </div>
+      <div class="side-body">${st.sideTab==='plan'?planHTML:detailHTML}</div>
+      ${st.sideTab==='plan'?`<div class="side-foot">
+        <button class="btn-primary" id="quoteBtn" ${!items.length&&!(linked&&(RM.virtual.length||Object.keys(RM.p.checked||{}).length))?'disabled':''}>${RM_EMBED?'C. 과정안내(견적서)로':'견적서로 보내기'}</button>
+        ${items.length?`<div class="row2"><button class="btn-ghost" id="calPlan">달력으로 보기</button><button class="btn-ghost" id="clearPlanBtn">${linked?'여기서 담은 것 비우기':'전체 비우기'}</button></div>`:''}
+      </div>`:''}
+    `;
+  }
+
+  function copyPlanText(){
+    const items=planItems().slice().sort(sortE);
+    if(!items.length)return;
+    let total=0;
+    const byYm=new Map();
+    items.forEach(e=>{
+      if(!byYm.has(e.ym))byYm.set(e.ym,[]);
+      byYm.get(e.ym).push(e);
+      const cat=catalogFor(M,e.key)[0];
+      if(cat?.price)total+=parsePrice(cat.price);
+    });
+    const lines=[`[AIX 홍대 수강 시간표 안내${st.studentName?` — ${st.studentName}`:''}]`];
+    byYm.forEach((arr,ym)=>{
+      lines.push(`\n■ ${ymY(ym)}년 ${ymM(ym)}월`);
+      arr.forEach(e=>{
+        lines.push(`- ${e.name} (${dl(e.dept)} / ${e.day} ${fmtDaySub(e.sub,e.day)} ${e.time}${e.pred?' / 예측':''})`);
+      });
+    });
+    if(total)lines.push(`\n예상 합계: ${total.toLocaleString()}원 (${items.length}과목)`);
+    const txt=lines.join('\n');const ok=()=>showToast('상담 시간표를 클립보드에 복사했습니다.');
+    const fb=()=>{const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){showToast('복사하지 못했습니다')}ta.remove()};
+    try{navigator.clipboard.writeText(txt).then(ok,fb)}catch(e){fb()}
+  }
+
+  function render(){
+    if(!M)return;
+    document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.view));
+    document.querySelectorAll('#daySeg button').forEach(b=>b.classList.toggle('on',b.dataset.day===st.day));
+    $('#daySeg').style.display=st.view==='month'?'inline-flex':'none';
+    renderTopMonths();
+    const main=$('#main');
+    if(st.view==='month')main.innerHTML=viewMonth();
+    else if(st.view==='dept')main.innerHTML=viewDept();
+    else main.innerHTML=viewCourse();
+    renderSideStudio();
+    document.body.classList.toggle('editing',st.edit);document.body.classList.toggle('wide',st.wide);editBar();
+  }
+
+  /* Roadmap Integration Hook */
+  window.AIX_TIMETABLE={
+    getPlan:()=>planItems().map(e=>({id:e.id,key:e.key,name:e.name,dept:e.dept,ym:e.ym,year:ymY(e.ym),month:ymM(e.ym),day:e.day,sub:e.sub,time:e.time,pred:!!e.pred})),
+    setPlan:(ids)=>{st.plan=(ids||[]).filter(id=>M_MAP.has(id));savePlan();render();},
+    getCourses:()=>M?M.courses.map(c=>({key:c.key,name:c.name,depts:c.depts})):[],
+    exportRoadmapPayload:()=>({
+      studentName:st.studentName,
+      updatedAt:new Date().toISOString(),
+      items:window.AIX_TIMETABLE.getPlan()
+    })
+  };
+
+  /* ===== 시트 불러오기 · 편집 · 달력 ===== */
+  const SHEET_ID='14OqgXSi9sc7AnA8ici1Fyh2lQgr6NaHcxRBOYTKjr50';
+  const LOAD_SHEETS=[...SCHED_SHEETS,'과목편성','AI툴','요청사항'];
+  const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  const dc=d=>`--dc:${dCol(d)}`;
+  const SUBO=['','월수','화목','월격','화격','격일'];
+  const sortSec=(x,y)=>x.sec.localeCompare(y.sec)||SUBO.indexOf(x.sub)-SUBO.indexOf(y.sub);
+  const displaySpan=()=>Math.min(PRED_END-CUR+1,st.deptSpan);
+  let EDITS=(()=>{let b={};try{b=JSON.parse(document.getElementById('EDITS').textContent||'{}')}catch(e){}let l=null;try{l=JSON.parse(localStorage.getItem('aixtt_edits'))}catch(e){}const r=(l&&(l.ts||0)>=(b.ts||0))?l:b;return Object.assign({ov:{},add:[],rot:{},dname:{},sname:{},hide:{},delRow:{},rename:{},delKey:{},cat:{},catAdd:[]},r)})();
+  function csv(t){const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c==='"')q=true;else if(c===','){r.push(f);f=''}else if(c==='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!=='\r')f+=c}
+    if(f||r.length){r.push(f);rows.push(r)}return rows}
+  async function fetchLive(manual){
+    const btn=$('#reload');btn.disabled=true;btn.textContent='불러오는 중…';
+    try{
+      const out={};let done=0;
+      await Promise.all(LOAD_SHEETS.map(async n=>{
+        const r=await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(n)}`,{cache:'no-store'});
+        if(!r.ok)throw new Error(r.status);const t=await r.text();if(/^\s*</.test(t))throw new Error('login');
+        out[n]=csv(t);done++;btn.textContent=`불러오는 중… ${done}/${LOAD_SHEETS.length}`}));
+      const at=new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'});
+      ls.set('aixtt_cache',{at,sheets:out});load(out,{live:true,at});
+      if(manual)showToast('시트에서 최신 내용을 불러왔습니다.');
+    }catch(e){
+      if(manual)showToast('시트에 연결하지 못해 저장본을 보여 줍니다. 시트 공유가 [링크가 있는 모든 사용자 · 뷰어]인지 확인해 주세요.');
+    }finally{btn.disabled=false;btn.textContent='동기화'}
+  }
+
+// ---------- 편집 ----------
+const SUBOPT=['','월수','화목','월격','화격','격일','매일','토,일'];
+function rowTpl(M,d,sec,day,time){return M.entries.find(e=>e.dept===d&&e.sec===sec&&e.day===day&&e.time===time)}
+function mkE(M,d,sec,day,time,ym,name,sub,id){const t=rowTpl(M,d,sec,day,time)||{};
+  return Object.assign({},t,{dept:d,sec,day,time,start:time.split('~')[0],ym,name,raw:name,key:nameKey(name)||name,sub:sub||'',closed:false,pred:false,cyc:false,exam:false,id,ed:true})}
+function applyEdits(M){const E=EDITS;
+  Object.entries(E.rot).forEach(([rk,r])=>{const [d,sec,day,time]=rk.split('|');if(!r||!r.seq||!r.seq.length)return;
+    const inRow=e=>e.dept===d&&e.sec===sec&&e.day===day&&e.time===time;
+    const real=new Set(M.entries.filter(e=>inRow(e)&&!e.pred).map(e=>e.ym));
+    M.entries=M.entries.filter(e=>!(inRow(e)&&e.pred&&e.ym>=r.from));
+    for(let ym=r.from;ym<=PRED_END;ym++){if(real.has(ym))continue;const step=r.seq[(ym-r.from)%r.seq.length]||[];
+      step.forEach((c,i)=>M.entries.push(mkE(M,d,sec,day,time,ym,c.name,c.sub,[d,sec,day,time,ym,'r',i].join('|'))))}});
+  M.entries=M.entries.filter(e=>{const o=E.ov[e.id];if(!o)return true;if(o.del)return false;
+    if(o.name!=null&&o.name!==e.name){e.name=o.name;e.raw=o.name;e.key=nameKey(o.name)||o.name}if(o.sub!=null)e.sub=o.sub;if(o.closed!=null)e.closed=o.closed;e.ed=true;return true});
+  E.add.forEach(x=>M.entries.push(Object.assign(mkE(M,x.d,x.sec,x.day,x.time,x.ym,x.name,x.sub,x.id),{closed:!!x.closed})));
+  M.entries=M.entries.filter(e=>!E.delRow[e.dept+'|'+e.sec+'|'+e.day+'|'+e.time]&&!E.delKey[e.key]);
+  M.entries.forEach(e=>{const n=E.rename[e.key];if(n&&e.name!==n){e.name=n;e.raw=n;e.ed=true}});
+  Object.entries(E.cat).forEach(([k,o])=>{const c=M.catalog.find(x=>x.key===k);if(c)Object.assign(c,o);else M.catalog.push(Object.assign({key:k,name:o.name||k,dept:'',desc:'',price:'',note:''},o))});
+  E.catAdd.forEach(c=>{const k=nameKey(c.name);if(!M.catalog.some(x=>x.key===k))M.catalog.push({key:k,name:c.name,dept:c.dept||'',desc:c.desc||'',price:c.price||'',note:''})});
+}
+function secFor(d,day,t){const a=M.entries.filter(e=>e.dept===d&&e.day===day);const b=a.filter(e=>e.time===t);const pick=(b.length?b:a)[0]||M.entries.find(e=>e.dept===d);return pick?pick.sec:d}
+function restoreHTML(){const rows=Object.keys(EDITS.delRow).filter(k=>k.startsWith(st.dept+'|'));const hid=Object.keys(EDITS.hide).filter(k=>k.startsWith(st.dept+'|'));
+  if(!rows.length&&!hid.length)return '';
+  return `<div class="restore">${hid.length?`<span>숨긴 표:</span>${hid.map(k=>`<button class="t-ed2" data-eshow="${esc(k)}">${esc(EDITS.sname[k]||secShort(k.split('|')[1]))} 다시 보이기</button>`).join('')}`:''}${rows.length?`<span>지운 시간대:</span>${rows.map(k=>{const p=k.split('|');return `<button class="t-ed2" data-erowback="${esc(k)}">${esc(secShort(p[1]))} ${esc(p[2])} ${esc(p[3])} 되살리기</button>`}).join('')}`:''}</div>`}
+function courseNames(){return `<datalist id="courseList">${M.courses.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist>`}
+const ymOpts=(sel)=>{const o=[];for(let i=CUR-1;i<=PRED_END;i++)o.push(`<option value="${i}" ${i===sel?'selected':''}>${ymY(i)}년 ${ymM(i)}월</option>`);return o.join('')};
+const deptOpts=(sel)=>ORDER.map(d=>`<option value="${esc(d)}" ${d===sel?'selected':''}>${esc(dl(d))}</option>`).join('');
+function newRow(k){const [d,sec,day]=k.split('|');MCTX={k:'rownew',d,sec,day};
+  modal(`<h3>시간대 추가</h3><p class="mh">${esc(dl(d))} · ${esc(secShort(sec))} · ${esc(day)}</p>
+  <div class="two"><label>시작 시간<input id="mT1" placeholder="09:30" autocomplete="off"></label><label>끝 시간<input id="mT2" placeholder="12:30" autocomplete="off"></label></div>
+  <label>시작 달<select id="mFrom">${ymOpts(CUR)}</select></label>
+  <label>과목 순서 <small>한 줄 = 한 달. 마지막 줄 다음엔 첫 줄로 돌아가 2029년 12월까지 반복합니다. 월수/화목이 다르면 "월수 포토샵 / 화목 일러스트"처럼 / 로 나눕니다.</small><textarea id="mSeq" rows="5" placeholder="월수 포토샵 / 화목 일러스트&#10;월수 일러스트 / 화목 포토샵"></textarea></label>
+  <div class="mb"><span class="sp"></span><button class="tg2" data-mclose>취소</button><button class="btn" id="mOk">만들기</button></div>`)}
+function editCourse(key){const c=M.courses.find(x=>x.key===key);const cat=catalogFor(M,key)[0]||{};MCTX={k:'course',key,old:c?c.name:''};
+  modal(`<h3>과목 정보 고치기</h3><p class="mh">이름을 바꾸면 이 과목이 들어간 모든 칸이 함께 바뀝니다.</p>
+  <label>과목 이름<input id="mName" value="${esc(c?c.name:'')}" autocomplete="off"></label>
+  <label>학과<select id="mDept"><option value="">(없음)</option>${deptOpts((c&&c.depts[0])||'')}</select></label>
+  <label>수강료<input id="mPrice" value="${esc(cat.price||'')}" placeholder="₩500,000" autocomplete="off"></label>
+  <label>설명<textarea id="mDesc" rows="3">${esc(cat.desc||'')}</textarea></label>
+  <div class="mb"><button class="tg2 rd" data-ecdel="${esc(key)}">이 과목 전부 지우기</button><span class="sp"></span><button class="tg2" data-mclose>취소</button><button class="btn" id="mOk">저장</button></div>`)}
+function newCourse(){MCTX={k:'cnew'};
+  modal(`<h3>새 과목 만들기</h3><p class="mh">만든 과목은 칸에 '+ 추가'할 때 이름 목록에 나옵니다.</p>
+  <label>과목 이름<input id="mName" autocomplete="off"></label>
+  <label>학과<select id="mDept">${deptOpts(st.dept)}</select></label>
+  <label>수강료<input id="mPrice" placeholder="₩500,000" autocomplete="off"></label>
+  <label>설명<textarea id="mDesc" rows="3"></textarea></label>
+  <div class="mb"><span class="sp"></span><button class="tg2" data-mclose>취소</button><button class="btn" id="mOk">만들기</button></div>`)}
+const editCount=()=>['ov','rot','dname','sname','hide','delRow','rename','delKey','cat'].reduce((s,k)=>s+Object.keys(EDITS[k]).length,0)+EDITS.add.length+EDITS.catAdd.length;
+function commit(){EDITS.ts=Date.now();ls.set('aixtt_edits',EDITS);const y=scrollY;const sl=[...document.querySelectorAll('.table-scroll')].map(x=>x.scrollLeft);load(...LAST);scrollTo(0,y);document.querySelectorAll('.table-scroll').forEach((x,i)=>{if(sl[i]!=null)x.scrollLeft=sl[i]});closeMod()}
+function editBar(){let b=$('#ebar');if(!st.edit){if(b)b.remove();return}
+  if(!b){b=document.createElement('div');b.id='ebar';document.body.appendChild(b)}
+  const n=editCount();
+  b.innerHTML=`<div class="eb"><b>편집 중</b><span>${n?`고친 곳 ${n}건 · 이 브라우저에 자동 저장됨`:'과목을 누르면 고칠 수 있습니다. 빈 칸에 마우스를 올리면 + 추가, 학과별 화면에서는 시간대 추가·로테이션, 과목 찾기에서는 과목 만들기가 됩니다.'}</span><span class="sp"></span>
+  <button class="btn" id="eSave" ${n?'':'disabled'}>공유용 파일 받기</button><button class="tg2" id="eBack">백업 받기</button><button class="tg2" id="eLoad">백업 불러오기</button><button class="tg2" id="eReset" ${n?'':'disabled'}>전부 되돌리기</button><button class="tg2 dk" id="eEnd">편집 끝내기</button></div>`}
+function dl2(name,text,type){const u=URL.createObjectURL(new Blob([text],{type}));const x=document.createElement('a');x.href=u;x.download=name;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function exportHTML(){EDITS.ts=EDITS.ts||Date.now();const j=JSON.stringify(EDITS).replace(/</g,'\\u003c');
+  const html=SRC_HTML.replace(/<script id="EDITS" type="application\/json">[\s\S]*?<\/script>/,()=>`<script id="EDITS" type="application/json">${j}<\/script>`);
+  dl2('index.html',html,'text/html');
+  modal(`<h3>공유용 파일을 받았습니다</h3><p>내려받은 <b>index.html</b>을 깃허브에 올리면, 팀원들도 고친 내용 그대로 보게 됩니다.</p><p class="mh">파일이 안 받아지면 미리보기 창이 막은 것입니다. 깃허브에 올린 사이트에서 다시 눌러 주세요.</p><div class="mb"><button class="btn" data-mclose>확인</button></div>`)}
+function modal(html){let m=$('#emod');if(!m){m=document.createElement('div');m.id='emod';document.body.appendChild(m)}m.innerHTML=`<div class="mbox">${html}</div>`;m.classList.add('open');const f=m.querySelector('input,textarea');if(f)setTimeout(()=>f.focus(),30)}
+function closeMod(){const m=$('#emod');if(m){m.classList.remove('open');m.innerHTML=''}}
+const subSel=(v)=>`<select id="mSub">${SUBOPT.map(x=>`<option value="${esc(x)}" ${x===(v||'')?'selected':''}>${x||'(없음)'}</option>`).join('')}</select>`;
+let MCTX=null;
+function editEntry(id){const e=M.entries.find(x=>x.id===id);if(!e)return;MCTX={k:'entry',id};const o=EDITS.ov[id];
+  modal(`<h3>과목 고치기</h3><p class="mh">${esc(dl(e.dept))} · ${esc(e.day)} ${esc(e.time)} · ${esc(ymLabel(e.ym,true))}${e.pred?' · 예측 칸':''}</p>
+  <label>과목 이름<input id="mName" value="${esc(e.name)}" list="courseList" autocomplete="off"></label>${courseNames()}<label>요일 구분${subSel(e.sub)}</label>
+  <label class="ck"><input type="checkbox" id="mClosed" ${e.closed?'checked':''}> 폐강</label>
+  <div class="mb"><button class="tg2 rd" id="mDel">이 칸 지우기</button>${o||id.startsWith('add|')?'':''}${o?'<button class="tg2" id="mUndo">원래대로</button>':''}<span class="sp"></span><button class="tg2" data-mclose>취소</button><button class="btn" id="mOk">저장</button></div>`)}
+function addEntry(rk){const p=rk.split('|');MCTX={k:'add',p};const sub0=p[5]||'';
+  modal(`<h3>과목 추가</h3><p class="mh">${esc(dl(p[0]))} · ${esc(p[2])} ${esc(p[3])} · ${esc(ymLabel(+p[4],true))}</p>
+  <label>과목 이름<input id="mName" list="courseList" autocomplete="off"></label>${courseNames()}<label>요일 구분${subSel(sub0)}</label>
+  <label>몇 달 동안<select id="mN">${[1,2,3,4,5,6,9,12].map(n=>`<option value="${n}">${n===1?'이 달만':n+'달 연속'}</option>`).join('')}</select></label>
+  <div class="mb"><span class="sp"></span><button class="tg2" data-mclose>취소</button><button class="btn" id="mOk">추가</button></div>`)}
+function parseSeq(t){return t.split('\n').map(x=>x.trim()).filter(Boolean).map(line=>line.split('/').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(월수|화목|월격|화격|격일|매일)\s+(.+)$/);return m?{sub:m[1],name:m[2].trim()}:{sub:'',name:s}}))}
+function editRot(rk){const [d,sec,day,time]=rk.split('|');const r=EDITS.rot[rk];MCTX={k:'rot',rk};
+  const from=r?r.from:CUR;let lines;
+  if(r)lines=r.seq.map(st2=>st2.map(c=>(c.sub?c.sub+' ':'')+c.name).join(' / '));
+  else{lines=[];for(let i=from;i<from+12;i++){const l=M.entries.filter(e=>e.dept===d&&e.sec===sec&&e.day===day&&e.time===time&&e.ym===i&&!e.closed).sort(sortSec);lines.push(l.map(e=>(e.sub?e.sub+' ':'')+e.name).join(' / '))}
+    let p=lines.length;for(let q=1;q<lines.length;q++){if(lines.every((x,i)=>x===lines[i%q])){p=q;break}}lines=lines.slice(0,p)}
+  const opts=[];for(let i=CUR-1;i<=PRED_END;i++)opts.push(i);
+  modal(`<h3>로테이션 설정</h3><p class="mh">${esc(dl(d))} · ${esc(day)} ${esc(time)}</p>
+  <label>시작 달<select id="mFrom">${opts.map(i=>`<option value="${i}" ${i===from?'selected':''}>${ymY(i)}년 ${ymM(i)}월</option>`).join('')}</select></label>
+  <label>순서 <small>한 줄 = 한 달. 마지막 줄 다음엔 첫 줄로 돌아가 2029년 12월까지 반복합니다. 한 달에 여러 과목이면 / 로 나눕니다.</small><textarea id="mSeq" rows="6" placeholder="월수 포토샵 / 화목 일러스트&#10;월수 일러스트 / 화목 포토샵">${esc(lines.join('\n'))}</textarea></label>
+  <p class="mh">시트에 실제로 적힌 달은 그대로 두고, 그 뒤 달(예측 칸)만 이 순서로 채웁니다.</p>
+  <div class="mb">${r?'<button class="tg2 rd" id="mRotDel">설정 지우기</button>':''}<span class="sp"></span><button class="tg2" data-mclose>취소</button><button class="btn" id="mOk">적용</button></div>`)}
+function editName(kind,k,cur){MCTX={k:kind,key:k};modal(`<h3>이름 바꾸기</h3><label>보이는 이름<input id="mName" value="${esc(cur)}" autocomplete="off"></label><p class="mh">비워 두고 저장하면 원래 이름으로 돌아갑니다.</p><div class="mb"><span class="sp"></span><button class="tg2" data-mclose>취소</button><button class="btn" id="mOk">저장</button></div>`)}
+function mOk(){const c=MCTX;if(!c)return;const v=id=>{const x=$('#'+id);return x?x.value.trim():''};
+  if(c.k==='entry'){const e=M.entries.find(x=>x.id===c.id);const name=v('mName')||e.name,sub=$('#mSub').value,closed=$('#mClosed').checked;
+    const ad=EDITS.add.find(x=>x.id===c.id);if(ad)Object.assign(ad,{name,sub,closed});else EDITS.ov[c.id]=Object.assign(EDITS.ov[c.id]||{},{name,sub,closed})}
+  else if(c.k==='add'){const name=v('mName');if(!name)return;const [d,sec,day,time,ym]=c.p;const n=+($('#mN')?$('#mN').value:1);const base=Date.now().toString(36);
+    for(let i=0;i<n&&+ym+i<=PRED_END;i++)EDITS.add.push({id:'add|'+base+'|'+i,d,sec,day,time,ym:+ym+i,name,sub:$('#mSub').value})}
+  else if(c.k==='rownew'){const nt=s=>{const m=String(s).match(/(\d{1,2})\s*[:시.]?\s*(\d{2})?/);return m?String(m[1]).padStart(2,'0')+':'+(m[2]||'00'):''};
+    const t1=nt(v('mT1')),t2=nt(v('mT2'));if(!t1||!t2){$('#mT1').focus();return}const seq=parseSeq($('#mSeq').value);if(!seq.length){$('#mSeq').focus();return}
+    const rk=[c.d,c.sec,c.day,t1+'~'+t2].join('|');delete EDITS.delRow[rk];EDITS.rot[rk]={from:+$('#mFrom').value,seq}}
+  else if(c.k==='course'){const name=v('mName');if(name&&name!==c.old)EDITS.rename[c.key]=name;EDITS.cat[c.key]=Object.assign(EDITS.cat[c.key]||{},{name:name||c.old,dept:$('#mDept').value,price:v('mPrice'),desc:v('mDesc')})}
+  else if(c.k==='cnew'){const name=v('mName');if(!name)return;EDITS.catAdd.push({name,dept:$('#mDept').value,price:v('mPrice'),desc:v('mDesc')});delete EDITS.delKey[nameKey(name)];st.key=nameKey(name)}
+  else if(c.k==='rot'){const seq=parseSeq($('#mSeq').value);if(!seq.length){delete EDITS.rot[c.rk]}else EDITS.rot[c.rk]={from:+$('#mFrom').value,seq}}
+  else if(c.k==='dname'||c.k==='sname'){const n=v('mName');if(n)EDITS[c.k][c.key]=n;else delete EDITS[c.k][c.key]}
+  commit()}
+function editClick(b){
+  if(b.id==='editBtn'){st.edit=!st.edit;render();return true}
+  if(b.hasAttribute('data-mclose')){closeMod();return true}
+  if(b.id==='mOk'){mOk();return true}
+  if(b.id==='mDel'){const id=MCTX.id;const i=EDITS.add.findIndex(x=>x.id===id);if(i>=0)EDITS.add.splice(i,1);else EDITS.ov[id]={del:true};commit();return true}
+  if(b.id==='mUndo'){delete EDITS.ov[MCTX.id];commit();return true}
+  if(b.id==='mRotDel'){delete EDITS.rot[MCTX.rk];commit();return true}
+  if(b.id==='calPrev'||b.id==='calNext'){CALM+=b.id==='calNext'?1:-1;openCal(true);return true}
+  if(b.id==='eEnd'){st.edit=false;render();return true}
+  if(b.id==='eSave'){exportHTML();return true}
+  if(b.id==='eBack'){dl2('aix-시간표-편집백업.json',JSON.stringify(EDITS,null,1),'application/json');return true}
+  if(b.id==='eLoad'){const f=document.createElement('input');f.type='file';f.accept='.json,application/json';f.onchange=()=>{const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);EDITS=Object.assign({ov:{},add:[],rot:{},dname:{},sname:{},hide:{},delRow:{},rename:{},delKey:{},cat:{},catAdd:[]},o);commit()}catch(e){modal('<h3>불러오지 못했습니다</h3><p>백업 파일이 맞는지 확인해 주세요.</p><div class="mb"><button class="btn" data-mclose>확인</button></div>')}};r.readAsText(f.files[0])};f.click();return true}
+  if(b.id==='eReset'){if(b.dataset.sure){EDITS={ov:{},add:[],rot:{},dname:{},sname:{},hide:{},delRow:{},rename:{},delKey:{},cat:{},catAdd:[],ts:Date.now()};commit()}else{b.dataset.sure=1;b.textContent='한 번 더 누르면 되돌립니다';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='전부 되돌리기'}},3000)}return true}
+  if(!st.edit)return false;
+  if(b.dataset.eid){editEntry(b.dataset.eid);return true}
+  if(b.dataset.eadd){addEntry(b.dataset.eadd);return true}
+  if(b.dataset.erot){editRot(b.dataset.erot);return true}
+  if(b.dataset.edn){editName('dname',b.dataset.edn,dl(b.dataset.edn));return true}
+  
+  if(b.dataset.ehide){EDITS.hide[b.dataset.ehide]=true;commit();return true}
+  if(b.dataset.erownew){newRow(b.dataset.erownew);return true}
+  if(b.dataset.edelrow){const k=b.dataset.edelrow;EDITS.delRow[k]=true;delete EDITS.rot[k];commit();showToast('시간대를 지웠습니다. 아래 "지운 시간대"에서 되살릴 수 있습니다.');return true}
+  if(b.dataset.erowback){delete EDITS.delRow[b.dataset.erowback];commit();return true}
+  if(b.dataset.esn2){const k=b.dataset.esn2;editName('sname',k,EDITS.sname[k]||secShort(k.split('|')[1]));return true}
+  if(b.dataset.ecourse){editCourse(b.dataset.ecourse);return true}
+  if(b.dataset.ecdel){const k=b.dataset.ecdel;if(b.dataset.sure){EDITS.delKey[k]=true;EDITS.catAdd=EDITS.catAdd.filter(c=>nameKey(c.name)!==k);commit();showToast('과목을 지웠습니다.')}else{b.dataset.sure=1;b.textContent='한 번 더 누르면 지웁니다'}return true}
+  if(b.dataset.ecnew){newCourse();return true}
+  if(b.dataset.ekeyback){delete EDITS.delKey[b.dataset.ekeyback];commit();return true}
+  if(b.dataset.eshow){delete EDITS.hide[b.dataset.eshow];commit();return true}
+  return false}
+document.addEventListener('click',ev=>{if(ev.target.id==='emod')closeMod()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='rmP'){rmGo();return}if(ev.key==='Enter'&&(ev.target.id==='rmName'||ev.target.id==='rmMentor')&&!ev.isComposing){rmMake();return}if(ev.key==='Escape')closeMod();if(ev.key==='Enter'&&ev.target.id==='mName'&&!ev.isComposing)mOk()});
+
+// ---------- 달력 ----------
+let CALM=null;
+function daysOf(p){const s=p.sub||'';if(/토|일/.test(s)||p.day==='주말'){const r=[];if(/토/.test(s)||!s)r.push(6);if(/일/.test(s)||!s)r.push(0);return r}
+  return {'월수':[1,3],'화목':[2,4],'월격':[1,3,5],'화격':[2,4],'격일':[1,3,5]}[s]||[1,2,3,4,5]}
+function openCal(keep){const pl=planItems();if(!pl.length)return;const yms=pl.map(p=>p.ym);const lo=Math.min(...yms),hi=Math.max(...yms);
+  if(!keep||CALM==null)CALM=lo;CALM=Math.max(lo,Math.min(hi,CALM));
+  const y=ymY(CALM),m=ymM(CALM);const first=new Date(y,m-1,1),days=new Date(y,m,0).getDate();const lead=(first.getDay()+6)%7;
+  const items=pl.filter(p=>p.ym===CALM).sort((a,b)=>a.start.localeCompare(b.start));
+  const cells=[];for(let i=0;i<lead;i++)cells.push('<div class="cd o"></div>');
+  for(let dd=1;dd<=days;dd++){const w=new Date(y,m-1,dd).getDay();const l=items.filter(p=>daysOf(p).includes(w));
+    cells.push(`<div class="cd${w===0?' su':w===6?' sa':''}"><span class="dn">${dd}</span>${l.map(p=>`<div class="ce" style="${dc(p.dept)}"><time>${esc(p.start)}</time>${esc(p.name)}</div>`).join('')}</div>`)}
+  while(cells.length%7)cells.push('<div class="cd o"></div>');
+  modal(`<div class="calh"><button class="tg2" id="calPrev" ${CALM<=lo?'disabled':''}>‹</button><h3>${y}년 ${m}월</h3><button class="tg2" id="calNext" ${CALM>=hi?'disabled':''}>›</button><span class="sp"></span><button class="tg2" data-mclose>닫기</button></div>
+  <div class="cal"><div class="cw">월</div><div class="cw">화</div><div class="cw">수</div><div class="cw">목</div><div class="cw">금</div><div class="cw sa">토</div><div class="cw su">일</div>${cells.join('')}</div>
+  <div class="calf">${items.map(p=>`<span style="${dc(p.dept)}"><i></i>${esc(p.name)} · ${esc(p.time)}${p.sub?' '+esc(p.sub):''}</span>`).join('')||'이 달에 담은 과목이 없습니다.'}</div>
+  <p class="mh">요일 구분(월수·화목 등)대로 표시한 것이라, 공휴일·휴강일은 반영되지 않습니다.</p>`);
+  $('#emod .mbox').classList.add('wide')}
+
+  /* ===== 로드맵 상담 · 견적서 연동 =====
+     · 상담 대상(로드맵의 학생 상담)을 고르면 그 학생의 로드맵 시간표·체크 과목과 이 화면의 수강 플랜이 같은 내용이 됩니다.
+     · 저장 공간은 로드맵과 같은 곳(student-f3e8a / roadmap / plan_학생번호)을 씁니다.
+     · 견적서는 인트라넷 견적서(quote.html)를 그대로 열어, 플랜 과목을 담아 줍니다. */
+  const RM_CFG={apiKey:"AIzaSyCb6Evq51skrbDw_cbz9_S9LsjcY1fy9hA",authDomain:"student-f3e8a.firebaseapp.com",projectId:"student-f3e8a",storageBucket:"student-f3e8a.firebasestorage.app"};
+  const RM={ok:false,user:null,db:null,main:null,plans:[],cur:null,p:null,unsub:null,virtual:[],ckOnly:[],keyOf:{},loading:false};
+  const RM_PUB=["id","name","checked","cells","rooms","startMonth","startYear","updatedAt","months","ttMeta"];
+  const RM_MAXM=36;
+  const nrm=t=>String(t||'').toLowerCase().replace(/[\s()\[\]·.,_\-]/g,'');
+  const RM_ALIAS={"visualmotion":"비주얼모션","3d맥스":"맥스","ai유튜브":"AI크리에이터 유튜브","언리얼":"언리얼엔진","모션포폴2d":"2D모션포폴","포폴디렉터":"포폴디렉터"};
+  const rmClone=o=>JSON.parse(JSON.stringify(o));
+  function rmQuoteGroups(s){
+    if(s.qskip)return [];
+    if(Array.isArray(s.qnames)&&s.qnames.length)return s.qnames.map(n=>({label:n,alts:[n]}));
+    const bases=[...new Set([s.name,RM_ALIAS[nrm(s.name)]].filter(Boolean))];
+    const m=String(s.level||'').match(/^(\d+)\s*[~\-]\s*(\d+)$/);
+    if(m&&+m[2]>=+m[1]&&+m[2]-+m[1]<30){const out=[];for(let k=+m[1];k<=+m[2];k++)out.push({label:s.name+k,alts:bases.map(b=>b+k)});return out}
+    const alts=[];bases.forEach(b=>{if(s.level)alts.push(b+s.level);if(s.note)alts.push(b+s.note);alts.push(b)});
+    return [{label:s.name+(s.level||'')+(!s.level&&s.note&&s.note.length<8?'('+s.note+')':''),alts}];
+  }
+  const rmIsSplit=x=>!!x&&x.type==='split';
+  function rmAllSubjects(c){const out=[];(c.subjects||[]).forEach(x=>rmIsSplit(x)?(x.branches||[]).forEach(b=>out.push(...(b.subjects||[]))):out.push(x));return out}
+  function rmSubjects(){const out=[];((RM.main&&RM.main.courses)||[]).forEach(c=>rmAllSubjects(c).forEach(s=>out.push({c,s})));return out}
+  function rmNames(s){const a=new Set([nrm(s.name),nrm((s.name||'')+(s.level||''))]);rmQuoteGroups(Object.assign({},s,{qskip:false})).forEach(g=>{a.add(nrm(g.label));g.alts.forEach(x=>a.add(nrm(x)))});a.delete('');return a}
+  const rmBase=t=>nrm(t).replace(/\d+$/,'');
+  /* 과목 이름 → 로드맵 과목 (같은 이름 먼저, 없으면 번호만 다른 과목) */
+  function rmSubjFor(name){
+    const n=nrm(name),b=rmBase(name),ck=(RM.p&&RM.p.checked)||{};
+    const all=rmSubjects();let hits=all.filter(x=>rmNames(x.s).has(n));
+    if(!hits.length&&b)hits=all.filter(x=>[...rmNames(x.s)].some(a=>a.replace(/\d+$/,'')===b));
+    if(!hits.length)return null;
+    const already=hits.find(x=>ck[x.s.id]);if(already)return already.s;
+    const warm=hits.find(x=>rmAllSubjects(x.c).some(y=>ck[y.id]));return (warm||hits[0]).s;
+  }
+  function rmStart(p){const now=new Date(),m=Number(p&&p.startMonth)||(now.getMonth()+1);const y=Number(p&&p.startYear)||(m<now.getMonth()+1-2?now.getFullYear()+1:now.getFullYear());return ymOf(y,m)}
+  function rmRows(){const r={};(((RM.main&&RM.main.sched)||{}).groups||[]).forEach(g=>(g.rows||[]).forEach(x=>{r[x.id]={label:x.label,group:g.label}}));return r}
+  const rmMonthsG=()=>Math.max(1,Math.min(24,Number(RM.main&&RM.main.sched&&RM.main.sched.months)||12));
+  const rmMonths=p=>{const n=Number(p&&p.months);return n>0?Math.min(RM_MAXM,n):rmMonthsG()};
+  /* 로드맵 칸 → 이 화면의 과목 */
+  function rmDerive(){
+    RM.virtual=[];RM.ckOnly=[];RM.keyOf={};
+    if(!RM.p||!M){return}
+    const p=RM.p,rows=rmRows(),st0=rmStart(p),meta=p.ttMeta||{},ids=[],names=[];
+    Object.entries(p.cells||{}).forEach(([k,v])=>{
+      v=String(v||'').trim();if(!v)return;const [rid,i]=k.split('|');const row=rows[rid];if(!row)return;
+      const ym=st0+Number(i),day=/주말/.test(row.group)?'주말':'평일',start=String(row.label).split('~')[0].trim();names.push(v);
+      let e=meta[k]&&M_MAP.get(meta[k].eid);if(e&&nrm(e.name)!==nrm(v))e=null;
+      if(!e){const c=M.entries.filter(x=>x.ym===ym&&x.day===day&&!x.closed&&(nrm(x.name)===nrm(v))&&(x.start===start||x.time===row.label));
+        e=(meta[k]&&c.find(x=>x.sub===meta[k].sub))||c[0]||null}
+      if(e&&!ids.includes(e.id)){ids.push(e.id);RM.keyOf[e.id]=k}
+      else if(!e)RM.virtual.push({key:k,name:v,ym,day,time:row.label});
+    });
+    st.plan=ids;
+    const ck=p.checked||{},have=new Set(names.map(nrm)),haveB=new Set(names.map(rmBase));
+    rmSubjects().forEach(({s})=>{if(!ck[s.id])return;const ns=rmNames(s);if([...ns].some(a=>have.has(a)||haveB.has(a.replace(/\d+$/,''))))return;
+      RM.ckOnly.push({id:s.id,label:((s.name||'')+(s.level?' '+s.level:'')).trim(),find:s.name})});
+  }
+  function rmShift(p,d){
+    ['cells','rooms','ttMeta'].forEach(f=>{const o=p[f]||{},n={};Object.entries(o).forEach(([k,v])=>{const a=k.split('|');a[1]=String(Number(a[1])+d);n[a.join('|')]=v});p[f]=n});
+    const x=p.extraSlots||{},n={};Object.keys(x).forEach(k=>{const a=k.split('|');a[1]=String(Number(a[1])+d);n[a.join('|')]=x[k]});p.extraSlots=n;
+  }
+  function rmPickRow(e){
+    const gs=(((RM.main&&RM.main.sched)||{}).groups||[]);const wk=e.day==='주말';
+    const g=gs.find(x=>/주말/.test(x.label)===wk)||gs[0];if(!g||!(g.rows||[]).length)return null;
+    const mins=t=>{const m=String(t).match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:9999};
+    return g.rows.find(r=>r.label===e.time)||g.rows.find(r=>String(r.label).split('~')[0].trim()===e.start)||g.rows.slice().sort((a,b)=>Math.abs(mins(a.label)-mins(e.start))-Math.abs(mins(b.label)-mins(e.start)))[0];
+  }
+  const RM_F=['cells','rooms','extraSlots','checked','ttMeta','ttChecked','startYear','startMonth','months','updatedAt'];
+  const rmPrep=p=>{['cells','rooms','extraSlots','checked','ttMeta','ttChecked'].forEach(k=>p[k]=p[k]||{});return p};
+  /* 저장 직전에 최신 로드맵을 다시 읽어 그 위에 바꾼 것만 얹어 저장 (다른 화면에서 고친 내용을 덮지 않음) */
+  async function rmApply(fn){
+    if(!RM.p)return;
+    const p0=rmPrep(rmClone(RM.p)),r0=fn(p0);if(r0.err){showToast(r0.err);return}
+    const prev=RM.p;p0.updatedAt=Date.now();RM.p=p0;rmDerive();render();
+    const ref=RM.db.collection('roadmap').doc('plan_'+p0.id);let saved=null,msg=r0.msg;
+    try{
+      await RM.db.runTransaction(async tx=>{
+        const sn=await tx.get(ref);if(!sn.exists)throw Object.assign(new Error('이 상담이 로드맵에서 지워졌습니다.'),{user:1});
+        const p=rmPrep(rmClone(sn.data())),r=fn(p);if(r.err)throw Object.assign(new Error(r.err),{user:1});
+        p.updatedAt=Date.now();const f={};RM_F.forEach(k=>{if(p[k]!==undefined)f[k]=p[k]});tx.update(ref,f);saved=p;msg=r.msg;
+      });
+      RM.p=saved;const i=RM.plans.findIndex(x=>x.id===saved.id);if(i>=0)RM.plans[i]=saved;rmDerive();render();
+      if(saved.viewKey){const pub={rmType:'view'};RM_PUB.forEach(k=>{if(saved[k]!==undefined)pub[k]=saved[k]});RM.db.collection('roadmap').doc(saved.viewKey).set(pub).catch(e=>console.warn(e))}
+      if(msg)showToast(msg);
+    }catch(err){console.error(err);RM.p=prev;rmDerive();render();showToast(err.user?err.message:'로드맵에 저장하지 못했습니다. 로그인과 인터넷 연결을 확인해 주세요.')}
+    qPush();
+  }
+  function rmDayLabel(e){return e.day==='주말'?(e.sub&&e.sub!=='매일'?e.sub:'주말'):fmtDaySub(e.sub,e.day)}
+  function rmAdd(e){
+    const row=rmPickRow(e);if(!row){showToast('로드맵 시간표에 시간 줄이 없습니다.');return}
+    rmApply(p=>{
+      const g=rmMonthsG();
+      if(!Object.values(p.cells).some(v=>String(v||'').trim())){p.startYear=ymY(e.ym);p.startMonth=ymM(e.ym)}
+      let s0=rmStart(p),i=e.ym-s0;
+      if(i<0){rmShift(p,-i);p.startYear=ymY(e.ym);p.startMonth=ymM(e.ym);if(p.months)p.months=Math.min(RM_MAXM,Number(p.months)-i);i=0}
+      if(i>=RM_MAXM)return{err:`로드맵 시간표는 시작 달부터 ${RM_MAXM}개월까지만 늘릴 수 있어 ${ymM(e.ym)}월은 넣지 못했습니다.`};
+      const base=row.id+'|'+i,key=!String(p.cells[base]||'').trim()?base:!String(p.cells[base+'|2']||'').trim()?base+'|2':null;
+      if(!key)return{err:`로드맵 시간표 ${ymM(e.ym)}월 ${row.label} 칸에 이미 과목이 2개 있어 넣지 못했습니다.`};
+      p.cells[key]=e.name;delete p.rooms[key];if(key!==base)p.extraSlots[base]=true;
+      p.ttMeta[key]={eid:e.id,name:e.name,sub:e.sub||'',dl:rmDayLabel(e),time:e.time,dept:e.dept};
+      const s=rmSubjFor(e.name);if(s&&!p.checked[s.id]){p.checked[s.id]=true;p.ttChecked[s.id]=true}
+      let msg=`${p.name} 님 로드맵에 담았습니다.`;
+      const cur=rmMonths(p);if(i>=cur){p.months=i+1;msg=`${p.name} 님 로드맵에 담고, 로드맵 시간표 표시 기간을 ${i+1}개월로 늘렸습니다.`}
+      return{msg};
+    });
+  }
+  function rmRemoveKey(key){
+    rmApply(p=>{
+      const [rid,i,two]=key.split('|'),k=rid+'|'+i;
+      if(!two&&String(p.cells[k+'|2']||'').trim()){
+        p.cells[k]=p.cells[k+'|2'];if(p.rooms[k+'|2'])p.rooms[k]=p.rooms[k+'|2'];else delete p.rooms[k];
+        if(p.ttMeta[k+'|2'])p.ttMeta[k]=p.ttMeta[k+'|2'];else delete p.ttMeta[k];
+        delete p.cells[k+'|2'];delete p.rooms[k+'|2'];delete p.ttMeta[k+'|2'];delete p.extraSlots[k];
+      }else{delete p.cells[key];delete p.rooms[key];delete p.ttMeta[key];if(two)delete p.extraSlots[k]}
+      const left=new Set(Object.values(p.cells).map(nrm)),leftB=new Set(Object.values(p.cells).map(rmBase));
+      Object.keys(p.ttChecked).forEach(sid=>{const hit=rmSubjects().find(x=>x.s.id===sid);if(!hit){delete p.ttChecked[sid];return}
+        if(![...rmNames(hit.s)].some(a=>left.has(a)||leftB.has(a.replace(/\d+$/,'')))){delete p.checked[sid];delete p.ttChecked[sid]}});
+      return{msg:'로드맵에서 뺐습니다.'};
+    });
+  }
+  async function rmLoad(){
+    RM.loading=true;renderSideStudio();
+    try{
+      const m=await RM.db.collection('roadmap').doc('main').get();RM.main=m.exists?m.data():null;
+      const q=await RM.db.collection('roadmap').where('rmType','==','plan').get();
+      RM.plans=q.docs.map(d=>d.data()).filter(Boolean).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+    }catch(e){console.error(e);showToast('로드맵 상담 목록을 읽지 못했습니다.')}
+    RM.loading=false;
+  }
+  function rmPick(id){
+    if(RM.unsub){RM.unsub();RM.unsub=null}
+    RM.cur=id||null;RM.p=null;try{if(!RM_EMBED)localStorage.setItem('aix_tt_plan',RM.cur||'')}catch(e){}
+    if(!RM.cur){try{st.plan=JSON.parse(localStorage.getItem('aix_plan_v4')||'[]').filter(x=>M_MAP.has(x))}catch(e){st.plan=[]}rmDerive();render();qPush();return}
+    RM.p=RM.plans.find(x=>x.id===RM.cur)||null;rmDerive();render();
+    RM.unsub=RM.db.collection('roadmap').doc('plan_'+RM.cur).onSnapshot(s=>{
+      if(!s.exists){showToast('이 상담이 로드맵에서 지워졌습니다.');rmPick(null);return}
+      const d=s.data();if(RM.p&&(d.updatedAt||0)<(RM.p.updatedAt||0))return;
+      RM.p=d;const i=RM.plans.findIndex(x=>x.id===d.id);if(i>=0)RM.plans[i]=d;rmDerive();
+      const a=document.activeElement;if(a&&a.id==='mq'){renderSideStudio()}else render();qPush();
+    },err=>{console.warn(err)});
+  }
+  function rmInit(){
+    if(!window.firebase||!firebase.initializeApp){renderSideStudio();return}
+    try{if(!firebase.apps.some(a=>a.name==='[DEFAULT]'))firebase.initializeApp(RM_CFG);RM.db=firebase.firestore();RM.ok=true}catch(e){console.warn(e);return}
+    firebase.auth().onAuthStateChanged(async u=>{
+      RM.user=u;
+      if(!u){if(RM.cur)rmPick(null);renderSideStudio();return}
+      await rmLoad();
+      let want='';try{want=RM.want||new URLSearchParams(location.search).get('plan')||(RM_EMBED?'':localStorage.getItem('aix_tt_plan'))||''}catch(e){}
+      if(want&&(RM_EMBED?RM.plans:rmVisible()).some(x=>x.id===want))rmPick(want);else renderSideStudio();
+    });
+  }
+  const rmMe=()=>String((RM.user&&RM.user.email)||'').toLowerCase();
+  /* 로드맵 상담과 같은 기준: 내가 등록한 학생만. 팀장(로드맵 관리자)만 다른 멘토 학생도 보임 */
+  const rmIsMine=p=>!p.owner||String(p.owner).toLowerCase()===rmMe();
+  const rmIsAdmin=()=>{const a=((RM.main&&RM.main.admins)||[]).map(x=>String(x).toLowerCase());return !a.length||a.includes(rmMe())};
+  const rmVisible=()=>rmIsAdmin()?RM.plans:RM.plans.filter(rmIsMine);
+  /* 로드맵 상담 안의 'B. 시간표' 탭으로 열렸을 때: 학생은 로드맵에서 고른 학생으로 고정, 견적서는 로드맵의 'C. 과정안내' 탭으로 */
+  const RM_EMBED=(()=>{try{return window.parent!==window&&new URLSearchParams(location.search).get('embed')==='roadmap'}catch(e){return false}})();
+  if(RM_EMBED)document.documentElement.classList.add('rm-embed');
+  window.addEventListener('message',async ev=>{
+    if(!RM_EMBED||ev.origin!==location.origin||ev.source!==window.parent||!ev.data||ev.data.aixRoadmap!=='plan')return;
+    const id=ev.data.planId||'';if(id===RM.cur)return;
+    if(!RM.user){RM.want=id;return}
+    if(id&&!RM.plans.some(x=>x.id===id))await rmLoad();
+    rmPick(RM.plans.some(x=>x.id===id)?id:null);
+  });
+  function rmPickerHTML(){
+    if(!RM.ok)return `<div class="rm-box"><b>로드맵 상담 연결</b><small>인트라넷 주소(t9vely3.github.io)에 올린 화면에서 로드맵 상담·견적서와 연결됩니다.</small></div>`;
+    if(!RM.user)return `<div class="rm-box"><b>로드맵 상담 연결</b><small>로그인하면 학생을 골라 로드맵 시간표·견적서와 함께 쓸 수 있습니다.</small><button class="btn-primary sm" id="rmLogin">로그인</button></div>`;
+    if(RM.loading)return `<div class="rm-box"><small>상담 목록을 불러오는 중…</small></div>`;
+    if(RM_EMBED)return `<div class="rm-box"><div class="rm-h"><b>상담 대상</b><span class="rm-who">${esc((RM.p&&RM.p.name)||'로드맵에서 학생을 골라 주세요')}</span></div>${RM.cur?`<small>여기서 담고 빼면 이 학생 로드맵(A 탭) 시간표와 체크 과목에 바로 들어갑니다.</small>`:''}</div>`;
+    const vis=rmVisible(),mine=vis.filter(rmIsMine),other=vis.filter(p=>!rmIsMine(p));
+    const opt=p=>`<option value="${esc(p.id)}" ${p.id===RM.cur?'selected':''}>${esc(p.name||'(이름 없음)')}${p.mentor?' · '+esc(p.mentor):''}</option>`;
+    return `<div class="rm-box">
+      <div class="rm-h"><b>상담 대상</b>${RM.cur?`<a class="rm-link" href="/v2/apps/roadmap/?s=${encodeURIComponent(RM.cur)}" target="_blank" rel="noopener">로드맵 열기 ↗</a>`:''}</div>
+      <div class="rm-row"><select id="rmSel"><option value="">연결 안 함 (이 화면에서만)</option>${mine.length?`<optgroup label="내 상담">${mine.map(opt).join('')}</optgroup>`:''}${other.length?`<optgroup label="다른 멘토 상담 (팀장 보기)">${other.map(opt).join('')}</optgroup>`:''}</select><button class="btn-ghost sm" id="rmNew">+ 새 상담</button></div>
+      ${RM.cur?`<small>여기서 담고 빼면 <b>${esc((RM.p&&RM.p.name)||'')}</b> 님 로드맵 시간표와 체크 과목에 바로 들어갑니다.</small>`:''}
+    </div>`;
+  }
+  function rmExtraHTML(){
+    if(!RM.p)return '';
+    return `${RM.virtual.length?`<div class="plan-month"><div class="plan-month-h"><span>로드맵에 직접 적은 일정</span><span>${RM.virtual.length}</span></div>${RM.virtual.map(v=>`<div class="plan-item rm-v"><div><b>${esc(v.name)}</b><small>${ymY(v.ym)}년 ${ymM(v.ym)}월 · ${esc(v.day)} ${esc(v.time)} · 개설 시간표에서 같은 수업을 찾지 못함</small></div><button class="plan-x" data-rm-del="${esc(v.key)}" title="로드맵에서 빼기">✕</button></div>`).join('')}</div>`:''}
+      ${RM.ckOnly.length?`<div class="plan-month"><div class="plan-month-h"><span>로드맵에서 체크만 한 과목 (일정 미정)</span><span>${RM.ckOnly.length}</span></div><div class="rm-ck">${RM.ckOnly.map(c=>`<button class="rm-chip" data-rm-find="${esc(c.find)}" title="시간표에서 이 과목 찾기">${esc(c.label)}</button>`).join('')}</div><small class="rm-hint">누르면 시간표에서 그 과목을 표시해 줍니다. 원하는 달의 과목에서 +를 누르면 일정이 잡힙니다.</small></div>`:''}`;
+  }
+  function rmNewPlan(){
+    let mentor='';try{mentor=localStorage.getItem('rm:mentor')||''}catch(e){}
+    modal(`<h3>새 상담 만들기</h3><p class="mh">로드맵 상담에도 같은 학생으로 생깁니다.</p>
+      <label>학생 이름<input id="rmName" autocomplete="off"></label><label>담당 멘토<input id="rmMentor" value="${esc(mentor)}" autocomplete="off"></label>
+      <div class="mb"><span class="sp"></span><button class="tg2" data-mclose>취소</button><button class="btn" id="rmMake">만들기</button></div>`)}
+  async function rmMake(){
+    const name=($('#rmName')||{}).value?.trim(),mentor=($('#rmMentor')||{}).value?.trim()||'';if(!name){$('#rmName').focus();return}
+    let id;try{const a=new Uint8Array(15);crypto.getRandomValues(a);id='r'+Array.from(a,x=>x.toString(36).padStart(2,'0')).join('').slice(0,21)}catch(e){id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,12)}
+    const now=new Date();const np={rmType:'plan',id,name,mentor,tag:'',phone4:'',ownerName:(RM.user.displayName||RM.user.email||''),memo:'',checked:{},cells:{},startMonth:now.getMonth()+1,owner:RM.user.email||'',createdAt:Date.now(),updatedAt:Date.now()};
+    try{await RM.db.collection('roadmap').doc('plan_'+id).set(np);try{localStorage.setItem('rm:mentor',mentor)}catch(e){}
+      RM.plans.unshift(np);closeMod();rmPick(id);showToast(`${name} 님 상담을 만들었습니다.`)}
+    catch(e){console.error(e);showToast('만들지 못했습니다. 로그인 상태를 확인해 주세요.')}
+  }
+  function rmLoginBox(){modal(`<h3>로그인</h3><p class="mh">로드맵 상담·인트라넷과 같은 계정입니다.</p>
+    <label>이메일<input id="rmE" type="email" autocomplete="username"></label><label>비밀번호<input id="rmP" type="password" autocomplete="current-password"></label>
+    <div class="mb"><span class="sp"></span><button class="tg2" data-mclose>취소</button><button class="btn" id="rmGo">로그인</button></div>`)}
+  async function rmGo(){try{await firebase.auth().signInWithEmailAndPassword($('#rmE').value.trim(),$('#rmP').value);closeMod()}catch(e){showToast('로그인하지 못했습니다. 이메일·비밀번호를 확인해 주세요.')}}
+
+  /* ---------- 견적서 ---------- */
+  const QT={ready:false,tried:false,last:'',timer:null,open:false,miss:[]};
+  function qGroups(){
+    const groups=[],seen=new Set();const push=g=>{const k=nrm(g.label);if(!k||seen.has(k))return;seen.add(k);groups.push(g)};
+    if(RM.p&&RM.main){const ck=RM.p.checked||{};rmSubjects().forEach(({s})=>{if(ck[s.id])rmQuoteGroups(s).forEach(push)})}
+    planItems().forEach(e=>{const alts=[e.name,cleanName(e.name),...catalogFor(M,e.key).map(c=>c.name)];push({label:e.name,alts:[...new Set(alts)]})});
+    RM.virtual.forEach(v=>push({label:v.name,alts:[v.name]}));
+    return groups;
+  }
+  function qPush(){
+    if(!QT.ready)return;const fr=$('#qframe');if(!fr)return;
+    const msg={aixRoadmap:'sync',planId:RM.cur||'timetable',student:(RM.p&&RM.p.name)||st.studentName||'',groups:qGroups()};
+    const key=JSON.stringify(msg);if(key===QT.last)return;QT.last=key;
+    try{fr.contentWindow.postMessage(msg,location.origin)}catch(e){console.warn(e)}
+  }
+  function openQuote(){
+    let w=$('#qwrap');
+    if(!w){w=document.createElement('div');w.id='qwrap';w.innerHTML=`<div class="qbox"><div class="qhead"><b>견적서</b><span id="qwho"></span><span class="sp"></span><span id="qmiss"></span><button class="tg2" id="qClose">닫기</button></div><div id="qoff" class="qoff hide"></div><iframe id="qframe" title="견적서"></iframe></div>`;document.body.appendChild(w)}
+    w.classList.add('open');QT.open=true;
+    $('#qwho').textContent=((RM.p&&RM.p.name)||st.studentName||'')?`· ${(RM.p&&RM.p.name)||st.studentName}`:'';
+    if(!QT.tried){QT.tried=true;$('#qframe').src='/v2/apps/quote.html?embed=roadmap';
+      QT.timer=setTimeout(()=>{if(QT.ready)return;$('#qframe').classList.add('hide');const o=$('#qoff');o.classList.remove('hide');o.innerHTML='견적서를 불러오지 못했습니다.<br>이 화면을 인트라넷과 같은 주소(t9vely3.github.io/v2/apps/)에 올려야 견적서가 함께 열립니다.'},12000)}
+    qPush();
+  }
+  window.addEventListener('message',e=>{
+    const fr=$('#qframe');if(e.origin!==location.origin||!fr||e.source!==fr.contentWindow||!e.data||!e.data.aixQuote)return;
+    const d=e.data;
+    if(d.aixQuote==='ready'){QT.ready=true;QT.last='';clearTimeout(QT.timer);qPush()}
+    else if(d.aixQuote==='result'){QT.miss=d.missing||[];const m=$('#qmiss');if(m)m.innerHTML=QT.miss.length?`견적서 과목표에 없는 과목: <b>${QT.miss.map(esc).join(', ')}</b> — 견적서에서 직접 담아 주세요`:''}
+  });
+
+  /* Event Delegation */
+  document.addEventListener('click',ev=>{
+    const b=ev.target.closest('button');
+    if(!b)return;
+    if(b.id==='reload'){fetchLive(true);return}
+    if(b.dataset.wide){st.wide=!st.wide;try{localStorage.setItem('aix_wide',st.wide?'1':'')}catch(e){}render();return}
+    if(b.id==='calPlan'){openCal();return}
+    if(editClick(b))return;
+    if(b.id==='darkBtn'){document.documentElement.classList.toggle('dark');b.textContent=document.documentElement.classList.contains('dark')?'라이트':'다크';return}
+    if(b.id==='copyPlanBtn'){copyPlanText();return}
+    if(b.id==='clearPlanBtn'){
+      if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 비웁니다';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=RM.p?'여기서 담은 것 비우기':'전체 비우기'}},2500);return}
+      if(RM.p){rmApply(p=>{const keys=Object.keys(p.ttMeta).filter(k=>p.cells[k]&&(!p.ttMeta[k].name||nrm(p.ttMeta[k].name)===nrm(p.cells[k])));
+        keys.sort((a,b)=>b.length-a.length).forEach(k=>{delete p.cells[k];delete p.rooms[k];delete p.ttMeta[k];const a=k.split('|');if(a[2])delete p.extraSlots[a[0]+'|'+a[1]]});
+        Object.keys(p.ttChecked).forEach(sid=>{delete p.checked[sid]});p.ttChecked={};return{msg:'여기서 담은 과목을 로드맵에서 뺐습니다.'}});return}
+      st.plan=[];savePlan();render();showToast('수강 플랜을 비웠습니다.');return}
+    if(b.id==='quoteBtn'){if(RM_EMBED){try{window.parent.postMessage({aixTT:'quote',planId:RM.cur},location.origin)}catch(e){}return}openQuote();return}
+    if(b.id==='qClose'){$('#qwrap').classList.remove('open');QT.open=false;return}
+    if(b.id==='rmLogin'){rmLoginBox();return}
+    if(b.id==='rmGo'){rmGo();return}
+    if(b.id==='rmNew'){rmNewPlan();return}
+    if(b.id==='rmMake'){rmMake();return}
+    if(b.dataset.rmDel){rmRemoveKey(b.dataset.rmDel);return}
+    if(b.dataset.rmFind){st.view='course';st.q=b.dataset.rmFind;st.qd='';render();const qi=$('#q');if(qi)qi.value=st.q;updateCourse();return}
+    if(b.dataset.v){st.view=b.dataset.v;render();return}
+    if(b.dataset.side){st.sideTab=b.dataset.side;renderSideStudio();return}
+    if(b.dataset.ym){st.ym=Number(b.dataset.ym);render();return}
+    if(b.dataset.day){st.day=b.dataset.day;render();return}
+    if(b.dataset.per){st.period=b.dataset.per;render();return}
+    if(b.dataset.closed){st.showClosed=!st.showClosed;render();return}
+    if(b.dataset.free){st.onlyFree=!st.onlyFree;render();return}
+    if(b.dataset.toggleDept){
+      const d=b.dataset.toggleDept;
+      if(st.excludedDepts.has(d))st.excludedDepts.delete(d);
+      else st.excludedDepts.add(d);
+      render();return;
+    }
+    if(b.dataset.deptAll){
+      const allM=M.entries.filter(e=>e.ym===st.ym&&e.day===st.day&&(st.showClosed||!e.closed));
+      const activeDepts=ORDER.filter(d=>allM.some(e=>e.dept===d));
+      if(b.dataset.deptAll==='on')st.excludedDepts.clear();
+      else activeDepts.forEach(d=>st.excludedDepts.add(d));
+      render();return;
+    }
+    if(b.dataset.dept){st.dept=b.dataset.dept;render();return}
+    if(b.dataset.shiftM){
+      const d=+b.dataset.shiftM;
+      st.deptStart=Math.max(CUR-2,Math.min(PRED_END-st.deptSpan+1,st.deptStart+d));
+      render();return;
+    }
+    if(b.dataset.setSpan){st.deptSpan=+b.dataset.setSpan;render();return}
+    if(b.dataset.addSpan){const v=+b.dataset.addSpan;st.deptSpan=Math.max(1,Math.min(PRED_END-CUR+1,displaySpan()+v));const y=scrollY;render();scrollTo(0,y);if(v>0)document.querySelectorAll('.dept-scroll').forEach(x=>x.scrollLeft=x.scrollWidth);return}
+    if(b.dataset.qd!==undefined){st.qd=b.dataset.qd;updateCourse();return}
+    if(b.dataset.addPlan&&RM.p){
+      const id=b.dataset.addPlan,e=M_MAP.get(id);if(!e)return;
+      if(st.plan.includes(id)){const k=RM.keyOf[id];if(k)rmRemoveKey(k)}else{st.sideTab='plan';rmAdd(e)}
+      return;
+    }
+    if(b.dataset.addPlan){
+      const id=b.dataset.addPlan;
+      const idx=st.plan.indexOf(id);
+      if(idx>=0){st.plan.splice(idx,1);showToast('수강 플랜에서 뺐습니다.');}
+      else{st.plan.push(id);st.sideTab='plan';showToast('수강 플랜에 담았습니다.');}
+      savePlan();render();return;
+    }
+    if(b.dataset.key){
+      st.key=b.dataset.key;
+      if(st.view==='course'){updateCourse();}
+      else{st.sideTab='detail';renderSideStudio();}
+      return;
+    }
+  });
+
+  document.addEventListener('input',ev=>{
+    if(ev.target.id==='stuName'){st.studentName=ev.target.value;qPush();return}
+    if(ev.target.id==='q'){st.q=ev.target.value;updateCourse();return}
+    if(ev.target.id==='mq'){
+      st.mq=ev.target.value;const hasQ=st.mq.trim().length>0;
+      document.querySelectorAll('#monthBody .pill-wrap').forEach(w=>{
+        const btn=w.querySelector('.pill-btn');
+        const hit=hasQ&&matchQ(btn?.querySelector('.pill-name')?.textContent||'',btn?.dataset.key||'',st.mq);
+        w.classList.toggle('hit',hit);w.classList.toggle('dim',hasQ&&!hit);
+      });
+    }
+  });
+  document.addEventListener('change',ev=>{
+    if(ev.target.id==='rmSel'){rmPick(ev.target.value);return}
+    if(ev.target.classList.contains('pastT')){st.past=ev.target.checked;if(st.view==='course')updateCourse();else renderSideStudio();return}
+  });
+
+  try{st.wide=!!localStorage.getItem('aix_wide')}catch(e){}
+  const cache=ls.get('aixtt_cache');
+  if(cache&&cache.sheets)load(cache.sheets,{live:true,at:cache.at});else load(SNAP.sheets,{live:false,at:SNAP.at});
+  fetchLive(false);
+  rmInit();
+})();
+</script>
+</body>
+</html>
