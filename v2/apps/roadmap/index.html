@@ -2736,7 +2736,7 @@ function sumHTML(p) {
   const ck = checkedOf(p);
   const rows = S.main.courses.map(c => {
     const on = allSubjects(c).filter(s => ck[s.id]);
-    return on.length ? `<div class="rowc" style="--ac:rgb(${courseRGB(c).join(",")})"><b>${esc(c.name)}</b><div class="chips">${on.map(s => `<span class="chip"${S.pub ? "" : ` draggable="true" data-sched-subject="${esc(subjLabel(s))}" title="시간표로 끌어서 배치"`}>${esc(selLabel(s, p))}</span>`).join("")}</div></div>` : "";
+    return on.length ? `<div class="rowc" style="--ac:rgb(${courseRGB(c).join(",")})"><b>${esc(c.name)}</b><div class="chips">${on.map(s => `<span class="chip"${S.pub ? "" : ` draggable="true" data-sched-subject="${esc(schedName(s, p))}" title="시간표로 끌어서 배치"`}>${esc(selLabel(s, p))}</span>`).join("")}</div></div>` : "";
   }).join("");
   let qline = "";
   if (!S.pub) {
@@ -2959,7 +2959,7 @@ function schedHTML(p) {
       ${labels.map((_, i) => cellTD(r, i, labels, p, cells)).join("")}
     </tr>`).join("") + (ed ? `<tr class="noprint"><th class="g"></th><th class="t"><button class="btn sm" data-act="addRow" data-g="${esc(g.id)}">+ ${esc(g.label)} 시간 줄</button></th><td colspan="${labels.length}"></td></tr>` : "")).join("");
   const nameOf = s => { const q = quoteAuto(s); return q.length ? q : quoteGroups(s).map(g => g.label); };
-  const mine = [...new Set((p ? S.main.courses.flatMap(c => allSubjects(c).filter(s => checkedOf(p)[s.id])) : []).flatMap(nameOf))];
+  const mine = [...new Set((p ? S.main.courses.flatMap(c => allSubjects(c).filter(s => checkedOf(p)[s.id])) : []).flatMap(s => p.parts && p.parts[s.id] ? [schedName(s, p), ...quoteGroupsSel(s, p).map(g => g.label)] : nameOf(s)))];
   const rest = [...new Set(S.main.courses.flatMap(c => allSubjects(c)).flatMap(s => [...nameOf(s), s.name]))].filter(x => x && !mine.includes(x));
   const sugg = [...mine, ...rest];
   return `<section class="panel sched">
@@ -3182,9 +3182,21 @@ function selLabel(s, p) {
   if (ps.nt && !partAll(p, s, "nt")) t += ` (${partSel(p, s, "nt").join(", ")})`;
   return t.trim();
 }
+/* 시간표에 넣을 이름: 고른 단계·세부로 (예: 디지털 드로잉 1~3, AI포토웍스) */
+function schedName(s, p) {
+  const ps = partsOf(s);
+  if (ps.nt && !ps.lv && !partAll(p, s, "nt")) { const sel = partSel(p, s, "nt"); return sel.length === 1 ? sel[0] : `${s.name} (${sel.join(", ")})`; }
+  return selLabel(s, p);
+}
+/* 고른 단계가 바뀌면 시간표에 이미 넣어 둔 칸 이름도 따라 바꿈 */
+function renameCells(p, from, to) {
+  if (!p || !p.cells || !from || from === to) return;
+  Object.keys(p.cells).forEach(k => { if (String(p.cells[k]).trim() === from) p.cells[k] = to; });
+}
 /* 단계 하나 누름: 체크 안 된 과목이면 그 단계만 담고, 담긴 과목이면 그 단계를 넣고 뺌 */
 function togglePart(c, s, g, k) {
   const p = curPlan(); if (!p) { planForm(null); return; }
+  const before = p.checked && p.checked[s.id] ? schedName(s, p) : null;
   p.checked = p.checked || {}; p.parts = p.parts || {};
   const all = (partsOf(s)[g] || []).map(x => x.k); if (!all.includes(k)) return;
   const cur = p.parts[s.id] || {};
@@ -3201,6 +3213,7 @@ function togglePart(c, s, g, k) {
       if (Object.keys(cur).length) p.parts[s.id] = cur; else delete p.parts[s.id];
     }
   }
+  if (before && p.checked[s.id]) { renameCells(p, before, schedName(s, p)); renameCells(p, subjLabel(s), schedName(s, p)); }
   savePlan(p); render();
 }
 /* 1~12처럼 단계가 많은 과목: 작은 창에서 번호를 눌러 고르기 */
@@ -3208,7 +3221,7 @@ function partPicker(c, s, g) {
   const p = curPlan(); if (!p) { planForm(null); return; }
   const items = partsOf(s)[g] || [];
   const draw = () => { const on = p.checked && p.checked[s.id] ? partSel(p, s, g) : []; return items.map(x => `<button type="button" class="ppk${on.includes(x.k) ? " on" : ""}" data-k="${esc(x.k)}">${esc(x.t)}</button>`).join(""); };
-  const box = modal({ title: `${esc(s.name)} 단계 고르기`, body: `<p class="ppk-h">수강할 단계를 눌러 고르세요. 다시 누르면 빠집니다.</p><div class="ppk-g">${draw()}</div>`, actions: [{ label: "전체 선택", fn: () => { p.checked = p.checked || {}; p.checked[s.id] = true; if (p.parts && p.parts[s.id]) { delete p.parts[s.id][g]; if (!Object.keys(p.parts[s.id]).length) delete p.parts[s.id]; } savePlan(p); render(); $(".ppk-g", box).innerHTML = draw(); return false; } }, { label: "완료", cls: "pri" }] });
+  const box = modal({ title: `${esc(s.name)} 단계 고르기`, body: `<p class="ppk-h">수강할 단계를 눌러 고르세요. 다시 누르면 빠집니다.</p><div class="ppk-g">${draw()}</div>`, actions: [{ label: "전체 선택", fn: () => { const before = p.checked && p.checked[s.id] ? schedName(s, p) : null; p.checked = p.checked || {}; p.checked[s.id] = true; if (p.parts && p.parts[s.id]) { delete p.parts[s.id][g]; if (!Object.keys(p.parts[s.id]).length) delete p.parts[s.id]; } if (before) renameCells(p, before, schedName(s, p)); savePlan(p); render(); $(".ppk-g", box).innerHTML = draw(); return false; } }, { label: "완료", cls: "pri" }] });
   box.addEventListener("click", e => { const b = e.target.closest(".ppk[data-k]"); if (!b) return; togglePart(c, s, g, b.dataset.k); $(".ppk-g", box).innerHTML = draw(); });
 }
 function partsHTML(c, s, p, on) {
