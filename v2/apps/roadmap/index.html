@@ -1514,6 +1514,19 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 .vtab.vtab-add{min-width:0;padding:0 14px;border-style:dashed;color:#7a7e88;font-size:14px}
 .vtab.vtab-add:hover{color:var(--ac);border-color:var(--ac)}
 @media (max-width:700px){.lkl{grid-template-columns:1fr}.vtabs .vsep{display:none}.vtab.vtab-lk{max-width:160px}}
+
+/* 과목 안 단계·세부 고르기 */
+.sta .pk{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 3px;margin-top:2px}
+.sta .pc{font-style:normal;display:inline-block;min-width:16px;padding:0 4px;border-radius:6px;line-height:16px;cursor:pointer;color:inherit;border:1px solid transparent}
+.sta .pc:hover{border-color:color-mix(in srgb,var(--ac) 45%,#fff);background:#fff}
+.sta.on .pc{opacity:.42;text-decoration:line-through;text-decoration-thickness:1px}
+.sta.on .pc.on{opacity:1;text-decoration:none;background:color-mix(in srgb,var(--ac) 16%,#fff);color:color-mix(in srgb,var(--ac) 75%,#111);font-weight:800;border-color:color-mix(in srgb,var(--ac) 35%,#fff)}
+.sta.on .pc.pmore{opacity:1;text-decoration:none}
+.sta .nt.pk .pc{line-height:15px}
+.ppk-h{margin:0 0 12px;color:var(--sub);font-size:13.5px}
+.ppk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.ppk{height:40px;border:1px solid #dfe2e8;border-radius:10px;background:#fff;font:inherit;font-size:14.5px;font-weight:700;color:#4a4e57;cursor:pointer}
+.ppk.on{background:var(--ac);border-color:var(--ac);color:#fff}
 </style>
 </head>
 <body>
@@ -2466,7 +2479,7 @@ function boardHTML(p) {
   const station = (c, s, list, i, a, b) => {
     const on = !!ck[s.id], ic = subjCount(subjKey(s, c), s, c);
     const pv = i > a && ck[list[i - 1].id], nx = i + 1 < b && ck[list[i + 1].id];
-    return `<button class="sta${on ? " on" : ""}${on && pv ? " jl" : ""}${on && nx ? " jr" : ""}"${ed ? ` draggable="true"` : ""} data-act="subj" data-c="${esc(c.id)}" data-s="${esc(s.id)}" title="${esc(subjLabel(s) + (ic ? " · 커리큘럼 이미지 " + ic + "장" : ""))}">${on && !nx ? `<span class="badge"></span>` : ""}${ic ? `<i class="ic"></i>` : ""}<span class="nm">${s.icon ? `<span class="si">${svg(s.icon)}</span>` : ""}${esc(s.name)}</span>${s.level ? `<span class="lv">${esc(s.level)}</span>` : ""}${s.note ? `<span class="nt">${esc(s.note)}</span>` : ""}</button>`;
+    return `<button class="sta${on ? " on" : ""}${on && pv ? " jl" : ""}${on && nx ? " jr" : ""}"${ed ? ` draggable="true"` : ""} data-act="subj" data-c="${esc(c.id)}" data-s="${esc(s.id)}" title="${esc(subjLabel(s) + (ic ? " · 커리큘럼 이미지 " + ic + "장" : ""))}">${on && !nx ? `<span class="badge"></span>` : ""}${ic ? `<i class="ic"></i>` : ""}<span class="nm">${s.icon ? `<span class="si">${svg(s.icon)}</span>` : ""}${esc(s.name)}</span>${ed ? `${s.level ? `<span class="lv">${esc(s.level)}</span>` : ""}${s.note ? `<span class="nt">${esc(s.note)}</span>` : ""}` : partsHTML(c, s, p, on)}</button>`;
   };
   const rows = vis.map((c, vi) => {
     const cnt = allSubjects(c).filter(s => ck[s.id]).length;
@@ -2634,7 +2647,7 @@ function qSync() {
   }
   if (!Q.ready) return;
   const ck = checkedOf(p), groups = [], seen = new Set();
-  S.main.courses.forEach(c => allSubjects(c).forEach(s => { if (!ck[s.id]) return; quoteGroups(s).forEach(g => { const k = nrm(g.label); if (seen.has(k)) return; seen.add(k); groups.push(g); }); }));
+  S.main.courses.forEach(c => allSubjects(c).forEach(s => { if (!ck[s.id]) return; quoteGroupsSel(s, p).forEach(g => { const k = nrm(g.label); if (seen.has(k)) return; seen.add(k); groups.push(g); }); }));
   const msg = { aixRoadmap: "sync", planId: p.id, student: p.name, groups };
   const key = JSON.stringify(msg); if (key === Q.last) return; Q.last = key;
   try { msg.groups = prepareQuoteOther(groups); fr.contentWindow.postMessage(msg, location.origin); } catch (e) { console.error(e); }
@@ -2723,7 +2736,7 @@ function sumHTML(p) {
   const ck = checkedOf(p);
   const rows = S.main.courses.map(c => {
     const on = allSubjects(c).filter(s => ck[s.id]);
-    return on.length ? `<div class="rowc" style="--ac:rgb(${courseRGB(c).join(",")})"><b>${esc(c.name)}</b><div class="chips">${on.map(s => `<span class="chip"${S.pub ? "" : ` draggable="true" data-sched-subject="${esc(subjLabel(s))}" title="시간표로 끌어서 배치"`}>${esc(subjLabel(s))}</span>`).join("")}</div></div>` : "";
+    return on.length ? `<div class="rowc" style="--ac:rgb(${courseRGB(c).join(",")})"><b>${esc(c.name)}</b><div class="chips">${on.map(s => `<span class="chip"${S.pub ? "" : ` draggable="true" data-sched-subject="${esc(subjLabel(s))}" title="시간표로 끌어서 배치"`}>${esc(selLabel(s, p))}</span>`).join("")}</div></div>` : "";
   }).join("");
   let qline = "";
   if (!S.pub) {
@@ -3135,6 +3148,87 @@ const findCourse = id => S.main.courses.find(c => c.id === id);
 /* 로드맵 과목 → 견적서 과목 이름 (예: 에펙 1~2 → 에펙1, 에펙2). 과목 창에서 직접 고른 것이 있으면 그것을 씀 */
 const nrm = t => String(t || "").toLowerCase().replace(/[\s()\[\]·.,_\-]/g, "");
 const Q_ALIAS = { "visualmotion": "비주얼모션", "3d맥스": "맥스", "ai유튜브": "AI크리에이터 유튜브", "언리얼": "언리얼엔진", "모션포폴2d": "2D모션포폴", "포폴디렉터": "포폴디렉터" };
+
+/* ───── 과목 안의 단계(1~3)·세부(포토샵, AI포토웍스)를 하나씩 골라 담기 ─────
+   저장: 학생 계획 p.parts[과목ID] = { lv:[고른 단계], nt:[고른 세부] }  (없으면 전부 선택) */
+function partsOf(s) {
+  const out = {};
+  const m = String(s.level || "").match(/^\s*(\d+)\s*[~\-]\s*(\d+)/);
+  if (m && +m[2] > +m[1] && +m[2] - +m[1] < 30) {
+    const u = /개월/.test(s.level) ? "개월" : "", items = [];
+    for (let k = +m[1]; k <= +m[2]; k++) items.push({ k: String(k), t: k + u });
+    out.lv = items;
+  }
+  const nt = String(s.note || "").split(/\s*[,，/]\s*/).map(x => x.trim()).filter(Boolean);
+  if (nt.length >= 2 && nt.length <= 8) out.nt = nt.map(x => ({ k: x, t: x }));
+  return out;
+}
+function partSel(p, s, g) {
+  const all = (partsOf(s)[g] || []).map(x => x.k); if (!all.length) return null;
+  const v = p && p.parts && p.parts[s.id] && p.parts[s.id][g];
+  return Array.isArray(v) ? v.filter(k => all.includes(k)) : all;
+}
+const partAll = (p, s, g) => { const sel = partSel(p, s, g), all = partsOf(s)[g]; return !all || !sel || sel.length === all.length; };
+/* 고른 단계를 글로 (1·2·3 → 1~3, 1·3 → 1, 3) */
+function lvText(keys, unit) {
+  const n = keys.map(Number).sort((a, b) => a - b), out = [];
+  for (let i = 0; i < n.length; i++) { let j = i; while (j + 1 < n.length && n[j + 1] === n[j] + 1) j++; out.push(j > i ? `${n[i]}~${n[j]}` : `${n[i]}`); i = j; }
+  return out.join(", ") + (unit || "");
+}
+function selLabel(s, p) {
+  const ps = partsOf(s); let t = s.name;
+  if (ps.lv) { const sel = partSel(p, s, "lv"); t += " " + (partAll(p, s, "lv") ? s.level : lvText(sel, /개월/.test(s.level) ? "개월" : "")); }
+  else if (s.level) t += " " + s.level;
+  if (ps.nt && !partAll(p, s, "nt")) t += ` (${partSel(p, s, "nt").join(", ")})`;
+  return t.trim();
+}
+/* 단계 하나 누름: 체크 안 된 과목이면 그 단계만 담고, 담긴 과목이면 그 단계를 넣고 뺌 */
+function togglePart(c, s, g, k) {
+  const p = curPlan(); if (!p) { planForm(null); return; }
+  p.checked = p.checked || {}; p.parts = p.parts || {};
+  const all = (partsOf(s)[g] || []).map(x => x.k); if (!all.includes(k)) return;
+  const cur = p.parts[s.id] || {};
+  if (!p.checked[s.id]) { p.checked[s.id] = true; p.parts[s.id] = { [g]: [k] }; }
+  else {
+    let sel = partSel(p, s, g); sel = sel.includes(k) ? sel.filter(x => x !== k) : [...sel, k];
+    if (!sel.length) {
+      const other = g === "lv" ? "nt" : "lv";
+      if (!partsOf(s)[other] || !partSel(p, s, other).length || partsOf(s)[other] && partAll(p, s, other)) { delete p.checked[s.id]; delete p.parts[s.id]; }
+      else { cur[g] = []; p.parts[s.id] = cur; }
+    } else {
+      cur[g] = sel.length === all.length ? undefined : all.filter(x => sel.includes(x));
+      if (cur[g] === undefined) delete cur[g];
+      if (Object.keys(cur).length) p.parts[s.id] = cur; else delete p.parts[s.id];
+    }
+  }
+  savePlan(p); render();
+}
+/* 1~12처럼 단계가 많은 과목: 작은 창에서 번호를 눌러 고르기 */
+function partPicker(c, s, g) {
+  const p = curPlan(); if (!p) { planForm(null); return; }
+  const items = partsOf(s)[g] || [];
+  const draw = () => { const on = p.checked && p.checked[s.id] ? partSel(p, s, g) : []; return items.map(x => `<button type="button" class="ppk${on.includes(x.k) ? " on" : ""}" data-k="${esc(x.k)}">${esc(x.t)}</button>`).join(""); };
+  const box = modal({ title: `${esc(s.name)} 단계 고르기`, body: `<p class="ppk-h">수강할 단계를 눌러 고르세요. 다시 누르면 빠집니다.</p><div class="ppk-g">${draw()}</div>`, actions: [{ label: "전체 선택", fn: () => { p.checked = p.checked || {}; p.checked[s.id] = true; if (p.parts && p.parts[s.id]) { delete p.parts[s.id][g]; if (!Object.keys(p.parts[s.id]).length) delete p.parts[s.id]; } savePlan(p); render(); $(".ppk-g", box).innerHTML = draw(); return false; } }, { label: "완료", cls: "pri" }] });
+  box.addEventListener("click", e => { const b = e.target.closest(".ppk[data-k]"); if (!b) return; togglePart(c, s, g, b.dataset.k); $(".ppk-g", box).innerHTML = draw(); });
+}
+function partsHTML(c, s, p, on) {
+  const ps = partsOf(s), canPick = !!p && !S.pub && S.mode === "check";
+  const grp = (g, cls, raw) => {
+    const items = ps[g];
+    if (!items || !canPick) return raw ? `<span class="${cls}">${esc(raw)}</span>` : "";
+    const sel = on ? partSel(p, s, g) : [];
+    if (items.length > 4) return `<span class="${cls} pk"><i class="pc pmore${on && !partAll(p, s, g) ? " on" : on ? " on all" : ""}" data-act="partMore" data-c="${esc(c.id)}" data-s="${esc(s.id)}" data-g="${g}" title="눌러서 단계 고르기">${esc(on && !partAll(p, s, g) ? lvText(sel, /개월/.test(s.level) ? "개월" : "") : raw)} ▾</i></span>`;
+    return `<span class="${cls} pk">${items.map(x => `<i class="pc${sel.includes(x.k) ? " on" : ""}" data-act="part" data-c="${esc(c.id)}" data-s="${esc(s.id)}" data-g="${g}" data-k="${esc(x.k)}" title="${esc(s.name)} ${esc(x.t)} ${sel.includes(x.k) ? "빼기" : "담기"}">${esc(x.t)}</i>`).join("")}</span>`;
+  };
+  return grp("lv", "lv", s.level) + grp("nt", "nt", s.note);
+}
+function quoteGroupsSel(s, p) {
+  let gs = quoteGroups(s); if (!p) return gs;
+  const ps = partsOf(s);
+  if (ps.lv && !partAll(p, s, "lv") && gs.length === ps.lv.length) { const sel = partSel(p, s, "lv"); gs = gs.filter((g, i) => sel.includes(ps.lv[i].k)); }
+  if (ps.nt && !partAll(p, s, "nt") && !ps.lv && !(Array.isArray(s.qnames) && s.qnames.length)) gs = partSel(p, s, "nt").map(x => ({ label: x, alts: [x, s.name + x, s.name + "(" + x + ")"] }));
+  return gs;
+}
 function quoteGroups(s) {
   if (s.qskip) return [];
   if (Array.isArray(s.qnames) && s.qnames.length) return s.qnames.map(n => ({ label: n, alts: [n] }));
@@ -3152,7 +3246,7 @@ function quoteItems(p) {
   const out = { found: [], miss: [], total: 0 }; if (!S.qmaster || !p) return out;
   const idx = {}; S.qmaster.forEach(x => { const k = nrm(x.subject); if (!idx[k]) idx[k] = x; });
   const ck = checkedOf(p), seen = new Set();
-  S.main.courses.forEach(c => allSubjects(c).forEach(s => { if (!ck[s.id]) return; quoteGroups(s).forEach(g => {
+  S.main.courses.forEach(c => allSubjects(c).forEach(s => { if (!ck[s.id]) return; quoteGroupsSel(s, p).forEach(g => {
     let hit = null; for (const a of [...g.alts,g.label]) { hit = idx[nrm(a)]; if (hit) break; }
     if (!hit) { out.miss.push(g.label); return; }
     if (seen.has(hit.subject)) return; seen.add(hit.subject); out.found.push(hit); out.total += Number(hit.fee) || 0;
@@ -3937,7 +4031,7 @@ function toggleCourseAll(c) {
 function toggleCheck(sid) {
   const p = curPlan(); if (!p) return;
   p.checked = p.checked || {};
-  if (p.checked[sid]) delete p.checked[sid]; else p.checked[sid] = true;
+  if (p.checked[sid]) { delete p.checked[sid]; if (p.parts) delete p.parts[sid]; } else p.checked[sid] = true;
   savePlan(p); render();
 }
 document.addEventListener("click", async e => {
@@ -3981,6 +4075,11 @@ document.addEventListener("click", async e => {
   else if (a === "delSchedSlot") { const p=curPlan(); if(!p)return; removeScheduleSlot(p,t.dataset.k); savePlan(p,true); sugHide(); render(); return; }
   else if (a === "goHome") { S.cur = null; S.view = "road"; S.mode = "view"; S.onlySel = false; S.vOpen = {}; try { dropQuote(); } catch (e) {} renderTop(); render(); scrollTo({ top: 0, behavior: "smooth" }); toast("처음 화면으로 돌아왔습니다"); return; }
   else if (a === "clearChecks") confirmBox("체크한 과목을 모두 풀까요?", "전체 해제", () => { const p = curPlan(); p.checked = {}; savePlan(p, true); render(); });
+  else if ((a === "part" || a === "partMore") && c) {
+    const s = locate(c, t.dataset.s)?.s; if (!s) return;
+    if (S.mode !== "check") { openSubject(c, s); return; }
+    if (a === "part") togglePart(c, s, t.dataset.g, t.dataset.k); else partPicker(c, s, t.dataset.g);
+  }
   else if (a === "subj" && c) {
     const s = locate(c, t.dataset.s)?.s; if (!s) return;
     if (S.mode === "edit") subjForm(c, s);
