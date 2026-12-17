@@ -1525,6 +1525,21 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 .vtab.vtab-add{min-width:0;padding:0 14px;border-style:dashed;color:#7a7e88;font-size:14px}
 .vtab.vtab-add:hover{color:var(--ac);border-color:var(--ac)}
 @media (max-width:700px){.lkl{grid-template-columns:1fr}.vtabs .vsep{display:none}.vtab.vtab-lk{max-width:160px}}
+/* 커리큘럼 창 위 버튼 줄: 크기 줄임 */
+.vtabs{gap:6px!important}
+.vtabs .vtab{min-width:0;height:27px;padding:0 11px;font-size:12.5px;font-weight:600;border-width:1px}
+.vtabs .vtab.vtab-pf{gap:4px}.vtabs .vtab.vtab-pf svg{width:13px;height:13px}
+.vtabs .vtab.vtab-pf em{min-width:15px;height:15px;font-size:10px;padding:0 4px}
+.vtabs .vtab.vtab-lk{gap:4px;max-width:200px;padding:0 10px}.vtabs .vtab.vtab-lk svg{width:12px;height:12px}.vtabs .vtab.vtab-lk i{font-size:10.5px}
+.vtabs .vtab.vtab-add{padding:0 10px;font-size:12px}
+.vtabs .vsep{height:16px!important}
+.vtabs{padding-top:9px!important;padding-bottom:9px!important}
+.vlk{display:inline-flex;align-items:center;gap:2px}
+.vlk-b{width:22px;height:22px;border:1px solid transparent;border-radius:7px;background:none;color:#a0a4ad;cursor:pointer;display:inline-grid;place-items:center;padding:0}
+.vlk-b svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vlk-b:hover{color:var(--ac);border-color:#e3e5ea;background:#fff}
+.vlk-b.del:hover{color:var(--danger,#e2475f);border-color:#f3c5cd;background:#fff5f7}
+@media (max-width:700px){.vtabs .vtab{height:28px;font-size:12.5px;padding:0 10px}}
 
 /* 과목 안 단계·세부 고르기 */
 .sta .pk{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 3px;margin-top:2px}
@@ -3571,8 +3586,18 @@ async function openCourse(c, init) {
 function wireViewer() {
   const v = viewer; paneClass(); vHist(false);
   $("#v-tabs", v.box).addEventListener("click", e => {
+    const ed = e.target.closest("[data-lked],[data-lkdel]");
+    if (ed && viewer === v) {
+      e.preventDefault(); const key = linkKey(v), l = linksOf(key).find(x => x.id === (ed.dataset.lked || ed.dataset.lkdel)); if (!l) return;
+      if (ed.dataset.lked) { linkForm(key, l); return; }
+      confirmBox(`‘${l.title || hostOf(l.url)}’ 링크를 지울까요?`, "삭제", async () => {
+        try { await saveLinks(key, linksOf(key).filter(x => x.id !== l.id)); toast("링크를 지웠어요"); } catch (err) { console.error(err); toast("삭제하지 못했어요"); }
+        if (viewer === v) drawViewer();
+      });
+      return;
+    }
     const b = e.target.closest("[data-tab]"); if (!b || viewer !== v) return;
-    if (b.dataset.tab === "addlk") { linkForm(v.bkey); return; }
+    if (b.dataset.tab === "addlk") { linkForm(linkKey(v)); return; }
     vGo(b.dataset.tab === "pf" ? { pane: "pf", post: null } : { pane: "cur", tab: Number(b.dataset.tab) });
   });
   setTimeout(saveUI, 0);
@@ -3652,7 +3677,20 @@ async function savePosts(key, list) {
 }
 /* ───── 포트폴리오/자료 링크: 과목·과정 페이지마다 따로. 누르면 그 사이트가 새 탭으로 바로 열림 ─────
    저장: imgidx 문서의 links[자료키] = [{ id, url, title, memo, at }] */
-const linksOf = key => (S.links && S.links[key]) || [];
+/* 링크는 이름이 같은 과목끼리 함께 씀(어느 과정에서 넣어도 똑같이 보임). 포트폴리오 과목과 작품은 과정마다 따로 */
+const lkName = n => "lk_" + (String(n || "").toLowerCase().replace(/\s+/g, "").replace(/[^0-9a-z가-힣]/g, "_") || "_");
+const linkKey = v => v && v.s && !SEP_IMG(v.s.name) ? lkName(v.s.name) : v && v.bkey;
+function legacyLinkKeys(key) {
+  if (!String(key).startsWith("lk_") || !S.main) return [];
+  const out = new Set(); S.main.courses.forEach(c => allSubjects(c).forEach(x => { if (lkName(x.name) === key) out.add(boardKey(x, c)); })); return [...out];
+}
+const linksOf = key => {
+  if (!S.links) return [];
+  if (S.links[key]) return S.links[key];
+  const seen = new Set(), out = [];
+  legacyLinkKeys(key).forEach(k => (S.links[k] || []).forEach(l => { if (seen.has(l.url)) return; seen.add(l.url); out.push(l); }));
+  return out;
+};
 const normUrl = u => {
   u = String(u || "").trim(); if (!u) return "";
   if (!/^[a-z][a-z0-9+.\-]*:/i.test(u)) u = "https://" + u.replace(/^\/+/, "");
@@ -3663,11 +3701,12 @@ const normUrl = u => {
 const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, "") || u; } catch (e) { return u; } };
 const LINK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 006.4 0l3-3a4.5 4.5 0 00-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1.2-1.2"/></svg>';
 async function saveLinks(key, list) {
-  const prev = S.links[key];
-  S.links[key] = list;
-  try { await Store.set("imgidx", { rmType: "imgidx", links: { [key]: list } }, true); }
-  catch (e) { if (prev) S.links[key] = prev; else delete S.links[key]; throw e; }
-  if (viewer && viewer.bkey === key && viewer.box) drawTabs();
+  const prev = S.links[key], legacy = legacyLinkKeys(key).filter(k => (S.links[k] || []).length), prevL = legacy.map(k => S.links[k]);
+  const payload = { [key]: list }; legacy.forEach(k => { payload[k] = []; });   /* 예전 과정별 링크는 한 곳으로 옮기고 비움 */
+  S.links[key] = list; legacy.forEach(k => { S.links[k] = []; });
+  try { await Store.set("imgidx", { rmType: "imgidx", links: payload }, true); }
+  catch (e) { if (prev) S.links[key] = prev; else delete S.links[key]; legacy.forEach((k, i) => { S.links[k] = prevL[i]; }); throw e; }
+  if (viewer && linkKey(viewer) === key && viewer.box) drawTabs();
 }
 function linkForm(key, link) {
   modal({
@@ -3682,7 +3721,7 @@ function linkForm(key, link) {
       const list = link ? linksOf(key).map(x => x.id === link.id ? item : x) : [...linksOf(key), item];
       try { await saveLinks(key, list); toast(link ? "링크를 고쳤어요" : "링크를 넣었어요"); }
       catch (e) { console.error(e); toast("저장하지 못했어요. 인터넷·로그인을 확인해 주세요"); return false; }
-      if (viewer && viewer.bkey === key) drawViewer();
+      if (viewer && linkKey(viewer) === key) drawViewer();
     } }]
   });
 }
@@ -3773,12 +3812,12 @@ function postForm(key, files = [], post = null) {
 }
 async function drawBoard() {
   const v = viewer, el = $("#v-body", v.box), admin = !S.pub && isAdmin() && !S.indexFailed;
-  const list = boardPosts(v.bkey), links = linksOf(v.bkey), post = v.post && list.find(p => p.id === v.post);
+  const list = boardPosts(v.bkey), links = linksOf(linkKey(v)), post = v.post && list.find(p => p.id === v.post);
   drawTabs();
   if (!post) {
     v.post = null;
     if (!admin && !list.length && !links.length) { el.innerHTML = `<div class="drop"><b>포트폴리오·자료는 준비 중입니다</b>담당 멘토에게 문의해 주세요.</div>`; return; }
-    const linkSec = `<section class="pfsec"><div class="pfsec-h"><b>링크</b><em>${links.length}</em><span>누르면 그 사이트가 새 탭으로 바로 열립니다</span>${admin ? `<button type="button" class="btn sm" data-lk="add">+ 링크 추가</button>` : ""}</div>
+    const linkSec = `<section class="pfsec"><div class="pfsec-h"><b>링크</b><em>${links.length}</em><span>누르면 그 사이트가 새 탭으로 바로 열립니다${v.s && !SEP_IMG(v.s.name) ? " · 같은 이름 과목은 어느 과정에서나 똑같이 보입니다" : ""}</span>${admin ? `<button type="button" class="btn sm" data-lk="add">+ 링크 추가</button>` : ""}</div>
       ${links.length ? `<ul class="lkl">${links.map((l, i) => `<li class="lk"><a class="lka" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" title="${esc(l.url)}"><span class="lki">${LINK_SVG}</span><span class="lkt"><b>${esc(l.title || hostOf(l.url))}</b><em>${esc(hostOf(l.url))}</em>${l.memo ? `<small>${esc(l.memo)}</small>` : ""}</span><span class="lkgo">열기 ↗</span></a>${admin ? `<span class="lkx noprint"><button type="button" class="btn sm" data-lk="up" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="앞으로">↑</button><button type="button" class="btn sm" data-lk="down" data-i="${i}" ${i === links.length - 1 ? "disabled" : ""} aria-label="뒤로">↓</button><button type="button" class="btn sm" data-lk="edit" data-i="${i}">수정</button><button type="button" class="btn sm danger" data-lk="del" data-i="${i}">삭제</button></span>` : ""}</li>`).join("")}</ul>`
         : `<div class="pfempty">${admin ? "아직 넣은 링크가 없습니다. ‘+ 링크 추가’로 노션·드라이브·유튜브·비핸스 같은 주소를 넣어 두세요." : "등록된 링크가 없습니다."}</div>`}</section>`;
     const workSec = `<section class="pfsec"><div class="pfsec-h"><b>작품</b><em>${list.length}</em>${admin ? `<span>이미지를 여기로 끌어다 놓으면 새 작품으로 올라갑니다</span><button type="button" class="btn sm" data-lk="post">+ 새 작품</button>` : ""}</div>
@@ -3788,9 +3827,9 @@ async function drawBoard() {
     el.querySelectorAll(".pft[data-th]").forEach(async sp => { const id = sp.dataset.th; if (!id) return; try { const d = await loadImg(id); if (d && sp.isConnected) { sp.style.backgroundImage = `url('${d.data}')`; sp.classList.add("ok"); } } catch (e) {} });
     el.querySelectorAll(".pfc").forEach(b => b.addEventListener("click", () => vGo({ pane: "pf", post: b.dataset.post })));
     el.querySelectorAll("[data-lk]").forEach(b => b.addEventListener("click", async () => {
-      const act = b.dataset.lk, i = Number(b.dataset.i), key = v.bkey, cur = linksOf(key).slice();
+      const act = b.dataset.lk, i = Number(b.dataset.i), key = linkKey(v), cur = linksOf(key).slice();
       if (act === "add") return linkForm(key);
-      if (act === "post") return postForm(key);
+      if (act === "post") return postForm(v.bkey);
       if (act === "edit") return cur[i] && linkForm(key, cur[i]);
       if (act === "del") return cur[i] && confirmBox(`‘${cur[i].title || hostOf(cur[i].url)}’ 링크를 지울까요?`, "삭제", async () => {
         try { await saveLinks(key, linksOf(key).filter(x => x.id !== cur[i].id)); toast("링크를 지웠어요"); } catch (e) { console.error(e); toast("삭제하지 못했어요"); }
@@ -3921,14 +3960,14 @@ const PF_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 
 function drawTabs() {
   const v = viewer, bar = v && v.box && $("#v-tabs", v.box); if (!bar) return;
   const n = (S.imgidx[v.key] || []).length, u = stepUnit(), pf = v.pane === "pf";
-  const pfN = postsOf(v.bkey).length + linksOf(v.bkey).length;
+  const lks = linksOf(linkKey(v)), pfN = postsOf(v.bkey).length + lks.length, adm = !S.pub && isAdmin() && !S.indexFailed;
   const steps = n >= 2 ? Array.from({ length: n }, (_, i) => `${i + 1}${u}`) : ["커리큘럼"];
   if (!pf) v.tab = Math.min(Math.max(0, v.tab || 0), steps.length - 1);
   bar.innerHTML = steps.map((l, i) => { const on = !pf && (v.tab || 0) === i; return `<button type="button" role="tab" class="vtab${on ? " on" : ""}" data-tab="${i}" aria-selected="${on}">${l}</button>`; }).join("")
     + `<span class="vsep" aria-hidden="true"></span><button type="button" role="tab" class="vtab vtab-pf${pf ? " on" : ""}" data-tab="pf" aria-selected="${pf}" title="이 ${v.s ? "과목" : "과정"}의 포트폴리오·자료 (과정마다 따로)">${PF_SVG}포트폴리오/자료${pfN ? `<em>${pfN}</em>` : ""}</button>`
     /* 포트폴리오/자료 바로 옆: 넣어 둔 링크를 버튼으로. 누르면 그 사이트로 바로 이동(새 탭) */
-    + linksOf(v.bkey).map(l => `<a class="vtab vtab-lk" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" title="${esc((l.memo ? l.memo + " · " : "") + l.url)}">${LINK_SVG}<span>${esc(l.title || hostOf(l.url))}</span><i aria-hidden="true">↗</i></a>`).join("")
-    + (!S.pub && isAdmin() && !S.indexFailed ? `<button type="button" class="vtab vtab-add" data-tab="addlk" title="이 ${v.s ? "과목" : "과정"}에 바로 가기 링크 추가">+ 링크</button>` : "");
+    + lks.map(l => `<span class="vlk"><a class="vtab vtab-lk" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer" title="${esc((l.memo ? l.memo + " · " : "") + l.url)}">${LINK_SVG}<span>${esc(l.title || hostOf(l.url))}</span><i aria-hidden="true">↗</i></a>${adm ? `<button type="button" class="vlk-b" data-lked="${esc(l.id)}" title="링크 수정" aria-label="링크 수정"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button type="button" class="vlk-b del" data-lkdel="${esc(l.id)}" title="링크 삭제" aria-label="링크 삭제"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>` : ""}</span>`).join("")
+    + (adm ? `<button type="button" class="vtab vtab-add" data-tab="addlk" title="이 ${v.s ? "과목" : "과정"}에 바로 가기 링크 추가">+ 링크</button>` : "");
 }
 function showTab(k) {
   const v = viewer, imgs = [...v.box.querySelectorAll("#v-body .imgs > .imgb")];
