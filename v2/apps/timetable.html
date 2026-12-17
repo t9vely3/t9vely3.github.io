@@ -2989,7 +2989,8 @@ function openCal(keep){const pl=planItems();if(!pl.length)return;const yms=pl.ma
     if(!RM.ok)return `<div class="rm-box"><b>로드맵 상담 연결</b><small>인트라넷 주소(t9vely3.github.io)에 올린 화면에서 로드맵 상담·견적서와 연결됩니다.</small></div>`;
     if(!RM.user)return `<div class="rm-box"><b>로드맵 상담 연결</b><small>로그인하면 학생을 골라 로드맵 시간표·견적서와 함께 쓸 수 있습니다.</small><button class="btn-primary sm" id="rmLogin">로그인</button></div>`;
     if(RM.loading)return `<div class="rm-box"><small>상담 목록을 불러오는 중…</small></div>`;
-    if(RM_EMBED)return `<div class="rm-box"><div class="rm-h"><b>상담 대상</b><span class="rm-who">${esc((RM.p&&RM.p.name)||'로드맵에서 학생을 골라 주세요')}</span></div>${RM.cur?`<small>여기서 담고 빼면 이 학생 로드맵(A 탭) 시간표와 체크 과목에 바로 들어갑니다.</small>`:''}</div>`;
+    if(RM_EMBED)return RM.cur?`<div class="rm-box"><div class="rm-h"><b>상담 대상</b><span class="rm-who">${esc((RM.p&&RM.p.name)||'')}</span></div><small>여기서 담고 빼면 이 학생 로드맵(A 탭) 시간표와 체크 과목에 바로 들어갑니다.</small></div>`
+      :`<div class="rm-box"><div class="rm-h"><b>학생 없이 둘러보는 중</b></div><small>여기서 담은 과목은 로드맵에 저장되지 않습니다. 아래 버튼을 누르면 담은 과목으로 견적서를 볼 수 있어요. 학생과 연결하려면 로드맵 '학생 목록'에서 학생을 고르세요.</small></div>`;
     const vis=rmVisible(),mine=vis.filter(rmIsMine),other=vis.filter(p=>!rmIsMine(p));
     const opt=p=>`<option value="${esc(p.id)}" ${p.id===RM.cur?'selected':''}>${esc(p.name||'(이름 없음)')}${p.mentor?' · '+esc(p.mentor):''}</option>`;
     return `<div class="rm-box">
@@ -3071,7 +3072,7 @@ function openCal(keep){const pl=planItems();if(!pl.length)return;const yms=pl.ma
         keys.sort((a,b)=>b.length-a.length).forEach(k=>{delete p.cells[k];delete p.rooms[k];delete p.ttMeta[k];const a=k.split('|');if(a[2])delete p.extraSlots[a[0]+'|'+a[1]]});
         Object.keys(p.ttChecked).forEach(sid=>{delete p.checked[sid]});p.ttChecked={};return{msg:'여기서 담은 과목을 로드맵에서 뺐습니다.'}});return}
       st.plan=[];savePlan();render();showToast('수강 플랜을 비웠습니다.');return}
-    if(b.id==='quoteBtn'){if(RM_EMBED){try{window.parent.postMessage({aixTT:'quote',planId:RM.cur},location.origin)}catch(e){}return}openQuote();return}
+    if(b.id==='quoteBtn'){if(RM_EMBED){try{window.parent.postMessage({aixTT:'quote',planId:RM.cur,groups:RM.cur?null:qGroups()},location.origin)}catch(e){}return}openQuote();return}
     if(b.id==='qClose'){$('#qwrap').classList.remove('open');QT.open=false;return}
     if(b.id==='rmLogin'){rmLoginBox();return}
     if(b.id==='rmGo'){rmGo();return}

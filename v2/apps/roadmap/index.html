@@ -1364,7 +1364,18 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 .stg h3 em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--sub)}
 .stpage .sl-wrap{max-height:none;overflow-x:auto}
 .stpage table.sl{table-layout:fixed;min-width:760px}
-.stpage .sl th:nth-child(1){width:20%}.stpage .sl th:nth-child(2){width:14%}.stpage .sl th:nth-child(3){width:16%}
+.stpage .sl th:nth-child(2){width:19%}.stpage .sl th:nth-child(3){width:13%}.stpage .sl th:nth-child(4){width:15%}
+.stpage .sl th.ck,.stpage .sl td.ck{width:44px;text-align:center;padding-left:6px;padding-right:6px}
+.stpage .sl th.del,.stpage .sl td.del{width:56px;text-align:center;padding:4px;overflow:visible;text-overflow:clip}
+.stpage .sl input[type=checkbox]{width:17px;height:17px;cursor:pointer;accent-color:var(--ac)}
+.stpage .sl tr.sel td{background:color-mix(in srgb,var(--ac) 7%,#fff)}
+.stu-del{width:32px;height:32px;border:1px solid transparent;border-radius:8px;background:none;color:#a0a4ad;cursor:pointer;display:inline-grid;place-items:center}
+.stu-del svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.stu-del:hover{color:var(--danger,#e2475f);border-color:#f3c5cd;background:#fff5f7}
+.stu-bar{display:flex;align-items:center;gap:8px;margin:0 0 14px;padding:8px 12px;border-radius:12px;background:#f8f9fb;border:1px solid #eceef2;font-size:13.5px}
+.stu-bar b{color:var(--sub);font-weight:600}
+.stu-bar.on{background:#fff5f7;border-color:#f6d3da}.stu-bar.on b{color:var(--danger,#e2475f);font-weight:800}
+.stu-bar #stuDelSel[disabled]{opacity:.4;cursor:default}
 .stpage .sl td{overflow:hidden;text-overflow:ellipsis}
 .sl td.mt{font-weight:600;color:#3b3f48}
 .sl-empty{padding:40px 16px;text-align:center;color:var(--sub);border:1px dashed var(--line);border-radius:12px}
@@ -1949,11 +1960,11 @@ function render() {
   document.documentElement.style.setProperty("--ac", "rgb(" + themeRGB().join(",") + ")");
   app.className = "wrap mode-" + S.mode + (p && Object.values(checkedOf(p)).some(Boolean) ? " dim" : "") + (S.onlySel ? " only-print-sel" : "");
   try { ttSync(); } catch (e) { console.error(e); }
-  const ttOnly = S.view === "tt" && !S.pub && !!p && !S.warn; app.style.display = ttOnly ? "none" : "";
-  if (S.view === "tt" && !S.pub) { app.innerHTML = (S.warn ? `<div class="banner noprint">${esc(S.warn)}</div>` : "") + (p ? "" : `<section class="panel"><div class="empty">시간표를 보려면 ‘학생 목록’에서 학생을 고르거나 추가해 주세요.</div></section>`); try { qSync(); } catch (e) {} return; }
+  const ttOnly = S.view === "tt" && !S.pub && !S.warn; app.style.display = ttOnly ? "none" : "";
+  if (S.view === "tt" && !S.pub) { app.innerHTML = S.warn ? `<div class="banner noprint">${esc(S.warn)}</div>` : ""; try { qSync(); } catch (e) {} return; }
   if (S.view === "students" && !S.pub) { app.innerHTML = (S.warn ? `<div class="banner noprint">${esc(S.warn)}</div>` : "") + studentsPage(); const q = $("#stuQ"); return; }
-  app.innerHTML = (S.warn ? `<div class="banner noprint">${esc(S.warn)}</div>` : "") + (S.view === "quote" && !S.pub ? heroHTML(p) : "") + (S.view === "quote" && !S.pub
-    ? (p ? "" : `<section class="panel"><div class="empty">과정안내서를 보려면 ‘학생 목록’에서 학생을 고르거나 추가해 주세요.</div></section>`)
+  app.innerHTML = (S.warn ? `<div class="banner noprint">${esc(S.warn)}</div>` : "") + (S.view === "quote" && !S.pub && p ? heroHTML(p) : "") + (S.view === "quote" && !S.pub
+    ? (p ? "" : `<section class="panel"><div class="empty" style="padding:16px 22px;text-align:left">학생 없이 견적서를 보는 중입니다. 여기서 만든 견적은 학생 로드맵에 연결되지 않습니다. 학생과 연결하려면 ‘학생 목록’에서 학생을 고르세요.</div></section>`)
     : S.pub ? `<div class="pg pg1">${heroHTML(p)}${studentNav(p)}${sumHTML(p)}${boardHTML(p)}</div>${printImgsHTML(p)}<div class="pg pg2">${p ? `<div class="pghead ponly2">${esc(S.main?.brand || "")}<b>${esc(p.name)} 님 수업 일정</b></div>` : ""}${schedHTML(p)}</div>`
     : `<div class="pg pg1">${heroHTML(p)}${boardHTML(p)}${sumHTML(p)}</div>${printImgsHTML(p)}<div class="pg pg2">${p ? `<div class="pghead ponly2">${esc(S.main?.brand || "")}<b>${esc(p.name)} 님 수업 일정</b></div>` : ""}${schedHTML(p)}</div>`);
   try { qSync(); } catch (e) { console.error(e); }
@@ -1991,25 +2002,24 @@ function renderTop() {
 }
 function renderTabs() {
   const box = $("#stabs"); if (!box) return;
-  const p = S.pub ? null : curPlan(), show = !!p && S.view !== "students" && S.mode !== "edit";
+  const p = S.pub ? null : curPlan(), show = !S.pub && !!S.main && S.view !== "students" && S.mode !== "edit";
   box.classList.toggle("hide", !show); if (!show) { box.innerHTML = ""; return; }
   const t = (v, k, n) => `<button class="stab${S.view === v ? " on" : ""}" data-act="tab" data-v="${v}"><i>${k}</i>${n}</button>`;
-  box.innerHTML = `<span class="who">${esc(p.name || "")} 님${p.mentor ? `<small>${esc(p.mentor)}</small>` : ""}</span>${t("road", "A", "로드맵")}${t("tt", "B", "시간표")}${t("quote", "C", "과정안내(견적서)")}`;
+  box.innerHTML = `<span class="who">${p ? `${esc(p.name || "")} 님${p.mentor ? `<small>${esc(p.mentor)}</small>` : ""}` : `학생 없이 둘러보기<small>저장되지 않음</small>`}</span>${t("road", "A", "로드맵")}${t("tt", "B", "시간표")}${t("quote", "C", "과정안내(견적서)")}`;
 }
 /* B 시간표: 인트라넷 개설 시간표를 이 학생으로 고정해 띄움. 한 번 연 뒤에는 탭을 오가도 다시 불러오지 않음 */
 const TT_URL = "/v2/apps/timetable.html?embed=roadmap";
 const T = { loaded: false, plan: null };
 function ttSync() {
   const p = S.pub ? null : curPlan(), dock = $("#tdock"), fr = $("#tframe"); if (!dock || !fr) return;
-  const show = !!p && S.view === "tt";
+  const show = !S.pub && S.view === "tt", id = p ? p.id : "";
   dock.classList.toggle("hide", !show);
-  if (!p) return;
-  if (!T.loaded) { if (!show) return; T.loaded = true; T.plan = p.id; fr.src = TT_URL + "&plan=" + encodeURIComponent(p.id); return; }
-  if (T.plan !== p.id) { T.plan = p.id; try { fr.contentWindow.postMessage({ aixRoadmap: "plan", planId: p.id }, location.origin); } catch (e) {} }
+  if (!T.loaded) { if (!show) return; T.loaded = true; T.plan = id; fr.src = TT_URL + (id ? "&plan=" + encodeURIComponent(id) : ""); return; }
+  if (T.plan !== id) { T.plan = id; try { fr.contentWindow.postMessage({ aixRoadmap: "plan", planId: id }, location.origin); } catch (e) {} }
 }
 window.addEventListener("message", e => {
   if (e.origin !== location.origin || e.source !== $("#tframe")?.contentWindow || !e.data || !e.data.aixTT) return;
-  if (e.data.aixTT === "quote") { S.view = "quote"; renderTop(); render(); scrollTo(0, 0); }
+  if (e.data.aixTT === "quote") { if (!curPlan() && Array.isArray(e.data.groups)) { Q.freeGroups = e.data.groups; Q.last = ""; } S.view = "quote"; renderTop(); render(); scrollTo(0, 0); }
 });
 /* 인쇄: 로드맵(체크한 과목)·시간표를 각각 A4 가로 한 장에 맞춤 */
 let printRestore = null;
@@ -2256,7 +2266,7 @@ function buildPrintDoc(opt = PRINT_OPT) {
   if (opt.road) pages.push(pRoad2(p));
   if (opt.sched && p) pages.push(pSched2(p));
   if (opt.imgs && p) pages.push(pImgPages(p));
-  const qp = opt.quote && p ? quotePrintHTML() : "";
+  const qp = opt.quote ? quotePrintHTML() : "";
   el.innerHTML = (pages.join("") || (qp ? "" : pRoad2(p))) + qp;
   el.className = "ln";
   document.body.classList.add("printing");
@@ -2311,7 +2321,7 @@ function quotePrintHTML() {
   catch (e) { console.error(e); toast("견적서를 인쇄물에 넣지 못했어요"); return ""; }
 }
 function printDialog(fromQuote) {
-  const p = curPlan(), imgN = p ? printSubjects(p).reduce((n, x) => n + x.ids.length, 0) : 0, qok = !!p && quoteReady();
+  const p = curPlan(), imgN = p ? printSubjects(p).reduce((n, x) => n + x.ids.length, 0) : 0, qok = quoteReady();
   const o = { ...PRINT_OPT }; if (fromQuote) { o.quote = true; if (!PRINT_OPT.quoteSet) { o.road = false; o.sched = false; } }
   const pre = (k, n) => `<button type="button" class="btn sm" data-pre="${k}">${n}</button>`;
   const box = modal({ title: "인쇄할 내용 고르기", body: `<div class="pdlg">
@@ -2319,7 +2329,7 @@ function printDialog(fromQuote) {
       <p class="pdlg-n" style="margin:0">5. 직접 고르기: 아래에서 넣을 것을 체크하세요.</p>
       <label class="chk"><input type="checkbox" id="po-road"${o.road ? " checked" : ""}> 수강 로드맵 <small>(A4 가로 1장)</small></label>
       <label class="chk"><input type="checkbox" id="po-sched"${o.sched && p ? " checked" : ""}${p ? "" : " disabled"}> 수강 시간표 · 학사일정 <small>(A4 가로 1장)</small></label>
-      <label class="chk"><input type="checkbox" id="po-quote"${o.quote && qok ? " checked" : ""}${qok ? "" : " disabled"}> 과정안내(견적서) <small>(${qok ? "A4 세로 1장" : p ? "견적서에 담긴 과목이 없어요" : "학생을 먼저 골라 주세요"})</small></label>
+      <label class="chk"><input type="checkbox" id="po-quote"${o.quote && qok ? " checked" : ""}${qok ? "" : " disabled"}> 과정안내(견적서) <small>(${qok ? "A4 세로 1장" : "견적서에 담긴 과목이 없어요"})</small></label>
       <label class="chk"><input type="checkbox" id="po-imgs"${imgN ? "" : " disabled"}> 수강 과목 커리큘럼 이미지 <small>(${imgN ? imgN + "장" : "올린 이미지 없음"})</small></label>
       <p class="pdlg-n">인쇄 창에서 ‘배경 그래픽’을 켜 주세요. 로드맵·시간표는 가로, 견적서는 세로로 자동으로 나옵니다.</p></div>`,
     actions: [{ label: "취소" }, { label: "인쇄", cls: "pri", fn: async m => {
@@ -2634,8 +2644,8 @@ function prepareQuoteOther(groups) {
 }
 function qSync() {
   const p = S.pub ? null : curPlan(), dock = $("#qdock"), fr = $("#qframe");
-  dock.classList.toggle("hide", !p || S.view !== "quote");
-  if (!p) return;
+  dock.classList.toggle("hide", S.pub || S.view !== "quote");
+  if (S.pub || (!p && S.view !== "quote" && !Q.tried)) return;
   if (!Q.tried) {
     Q.tried = true; fr.src = QUOTE_URL;
     /* 견적서는 따로 로그인(견적서 계정)이 필요함: 로그인 화면이 떠 있으면 숨기지 않고 그대로 보여 줌 */
@@ -2646,6 +2656,13 @@ function qSync() {
       fr.classList.add("hide"); o.innerHTML = "견적서를 불러오지 못했습니다.<br>인터넷 연결을 확인하고 새로고침(Ctrl+F5) 해 주세요. 이 화면은 인트라넷과 같은 주소(t9vely3.github.io) 안에서만 견적서가 함께 열립니다."; Q.timer = setTimeout(chk, 3000); }, 4000);
   }
   if (!Q.ready) return;
+  if (!p) {   /* 학생 없이 둘러보기: 빈 견적서(개설 시간표에서 담아 넘긴 과목이 있으면 그것) */
+    const msg = { aixRoadmap: "sync", planId: "__free", student: "", groups: Q.freeGroups || [] };
+    const key = JSON.stringify(msg); if (key === Q.last) return; Q.last = key;
+    try { msg.groups = prepareQuoteOther(msg.groups); fr.contentWindow.postMessage(msg, location.origin); } catch (e) { console.error(e); }
+    return;
+  }
+  Q.freeGroups = null;
   const ck = checkedOf(p), groups = [], seen = new Set();
   S.main.courses.forEach(c => allSubjects(c).forEach(s => { if (!ck[s.id]) return; quoteGroupsSel(s, p).forEach(g => { const k = nrm(g.label); if (seen.has(k)) return; seen.add(k); groups.push(g); }); }));
   const msg = { aixRoadmap: "sync", planId: p.id, student: p.name, groups };
@@ -3071,9 +3088,11 @@ function studentsPage() {
   const list = all.filter(x => (!S.mentorF || mentorOf(x) === S.mentorF) && (!nq || ((x.name || "") + (x.tag || "") + (x.mentor || "") + (x.ownerName || "") + (x.phone4 || "")).replace(/\s/g, "").toLowerCase().includes(nq)))
     .sort((a, b) => (new Date(b.updatedAt || b.createdAt || 0)) - (new Date(a.updatedAt || a.createdAt || 0)));
   const showOwner = isAdmin() && S.showAll;
-  const table = rows => `<div class="sl-wrap"><table class="sl"><thead><tr><th>이름</th><th>멘토</th><th>구분</th>${showOwner ? "<th>등록한 사람</th>" : ""}<th>선택 과목</th><th>관리파일</th><th>상담일</th><th>수정일</th></tr></thead><tbody>${rows.map(x => {
+  const sel = S.stuSel || (S.stuSel = new Set());
+  const allOn = rows => rows.length && rows.every(x => sel.has(x.id));
+  const table = rows => `<div class="sl-wrap"><table class="sl"><thead><tr><th class="ck"><input type="checkbox" class="stu-ckall" data-ids="${esc(rows.map(x => x.id).join(","))}"${allOn(rows) ? " checked" : ""} aria-label="이 목록 모두 선택"></th><th>이름</th><th>멘토</th><th>구분</th>${showOwner ? "<th>등록한 사람</th>" : ""}<th>선택 과목</th><th>관리파일</th><th>상담일</th><th>수정일</th><th class="del"></th></tr></thead><tbody>${rows.map(x => {
     const n = Object.values(x.checked || {}).filter(Boolean).length;
-    return `<tr data-pid="${esc(x.id)}" class="${x.id === S.cur ? "cur" : ""}" tabindex="0"><td class="nm">${esc(x.name || "(이름 없음)")}${x.id === S.cur ? `<span class="now">상담 중</span>` : ""}</td><td class="mt">${esc(mentorOf(x))}</td><td class="tg">${esc(x.tag || "")}</td>${showOwner ? `<td class="ow">${esc(x.ownerName || x.owner || "")}</td>` : ""}<td>${n ? n + "과목" : `<span class="dim">없음</span>`}</td><td>${x.studentId ? `<span class="ok">보냄</span>` : `<span class="dim">아직</span>`}</td><td class="dt">${fmtDay(x.createdAt)}</td><td class="dt">${fmtDay(x.updatedAt || x.createdAt)}</td></tr>`;
+    return `<tr data-pid="${esc(x.id)}" class="${x.id === S.cur ? "cur" : ""}${sel.has(x.id) ? " sel" : ""}" tabindex="0"><td class="ck"><input type="checkbox" class="stu-ck" data-id="${esc(x.id)}"${sel.has(x.id) ? " checked" : ""} aria-label="${esc(x.name || "")} 선택"></td><td class="nm">${esc(x.name || "(이름 없음)")}${x.id === S.cur ? `<span class="now">상담 중</span>` : ""}</td><td class="mt">${esc(mentorOf(x))}</td><td class="tg">${esc(x.tag || "")}</td>${showOwner ? `<td class="ow">${esc(x.ownerName || x.owner || "")}</td>` : ""}<td>${n ? n + "과목" : `<span class="dim">없음</span>`}</td><td>${x.studentId ? `<span class="ok">보냄</span>` : `<span class="dim">아직</span>`}</td><td class="dt">${fmtDay(x.createdAt)}</td><td class="dt">${fmtDay(x.updatedAt || x.createdAt)}</td><td class="del"><button type="button" class="stu-del" data-id="${esc(x.id)}" title="이 학생 삭제" aria-label="${esc(x.name || "")} 삭제"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></svg></button></td></tr>`;
   }).join("")}</tbody></table></div>`;
   let body;
   if (!all.length) body = `<div class="sl-empty">아직 등록한 학생이 없습니다. ‘홈’에서 학생명과 멘토명을 넣고 상담을 시작해 주세요.</div>`;
@@ -3086,6 +3105,7 @@ function studentsPage() {
       ${isAdmin() && Store.cloud ? `<label class="chk"><input type="checkbox" id="stuAll"${S.showAll ? " checked" : ""}> 다른 사람이 등록한 학생도 보기</label>` : ""}
       <button class="btn pri" data-act="goHome">+ 새 상담</button></div>
     ${mentors.length ? `<div class="mchips" role="tablist" aria-label="멘토별 보기"><button class="mchip${!S.mentorF ? " on" : ""}" data-act="mentorF" data-m="">전체<em>${all.length}</em></button>${mentors.map(m => `<button class="mchip${S.mentorF === m ? " on" : ""}" data-act="mentorF" data-m="${esc(m)}">${esc(m)}<em>${counts[m]}</em></button>`).join("")}</div>` : ""}
+    <div class="stu-bar${sel.size ? " on" : ""}${list.length ? "" : " hide"}" id="stuBar"><b id="stuSelN">${sel.size ? sel.size + "명 선택" : "체크해서 여러 명을 한 번에 지울 수 있어요"}</b><button type="button" class="btn sm" id="stuPickAll">보이는 학생 모두 선택</button>${sel.size ? `<button type="button" class="btn sm" id="stuClear">선택 풀기</button>` : ""}<div class="grow"></div><button type="button" class="btn sm danger" id="stuDelSel"${sel.size ? "" : " disabled"}>선택한 학생 삭제${sel.size ? ` (${sel.size})` : ""}</button></div>
     <div id="stuBody">${body}</div>
   </section>`;
 }
@@ -3109,9 +3129,43 @@ function startNew() {
   S.plans.unshift(np); S.cur = np.id; S.view = "road"; S.mode = "check"; savePlan(np, true); renderTop(); render(); scrollTo(0, 0); toast("수강할 과목을 눌러 체크하세요");
 }
 document.addEventListener("submit", e => { if (e.target.id === "startForm") { e.preventDefault(); startNew(); } });
-document.addEventListener("input", e => { if (e.target.id === "stuQ") { S.stuQ = e.target.value; const b = $("#stuBody"); if (b) { const tmp = document.createElement("div"); tmp.innerHTML = studentsPage(); b.innerHTML = tmp.querySelector("#stuBody").innerHTML; } } });
+document.addEventListener("input", e => { if (e.target.id === "stuQ") { S.stuQ = e.target.value; stuRefresh(); } });
 document.addEventListener("change", e => { if (e.target.id === "stuAll") { S.showAll = e.target.checked; if (S.cur && !visiblePlans().some(x => x.id === S.cur)) S.cur = null; render(); } });
-document.addEventListener("click", e => { if (S.view !== "students") return; const tr = e.target.closest && e.target.closest(".stpage tr[data-pid]"); if (tr) pickPlan(tr.dataset.pid); });
+document.addEventListener("click", e => { if (S.view !== "students") return; if (e.target.closest && e.target.closest(".stpage td.ck, .stpage th.ck, .stpage td.del, .stu-bar")) return; const tr = e.target.closest && e.target.closest(".stpage tr[data-pid]"); if (tr) pickPlan(tr.dataset.pid); });
+/* ───── 학생 목록: 체크해서 한꺼번에 삭제 / 한 명씩 삭제 (지우기 전에 꼭 확인 창) ───── */
+function stuRefresh() { const b = $("#stuBody"), bar = $("#stuBar"); if (!b) return; const tmp = document.createElement("div"); tmp.innerHTML = studentsPage(); b.innerHTML = tmp.querySelector("#stuBody").innerHTML; if (bar) bar.outerHTML = tmp.querySelector("#stuBar").outerHTML; }
+async function deletePlans(ids) {
+  let ok = 0, fail = 0;
+  for (const id of ids) {
+    const p = S.plans.find(x => x.id === id); if (!p) continue;
+    clearTimeout(timers["plan_" + id]?.t); delete timers["plan_" + id];
+    try { await Store.del("plan_" + id); if (p.viewKey) await Store.del(p.viewKey).catch(() => {}); ok++; S.plans = S.plans.filter(x => x.id !== id); S.stuSel && S.stuSel.delete(id); if (S.cur === id) { S.cur = null; S.onlySel = false; } }
+    catch (e) { console.error(e); fail++; }
+  }
+  renderTop(); render();
+  toast(fail ? `${ok}명 삭제, ${fail}명은 지우지 못했어요` : `${ok}명 삭제했어요`);
+}
+function askDelete(ids) {
+  const ps = ids.map(id => S.plans.find(x => x.id === id)).filter(Boolean); if (!ps.length) return;
+  const names = ps.slice(0, 6).map(x => `‘${x.name || "이름 없음"}’`).join(", ") + (ps.length > 6 ? ` 외 ${ps.length - 6}명` : "");
+  modal({ title: ps.length > 1 ? `학생 ${ps.length}명 삭제` : "학생 삭제", body: `<div style="font-size:14.5px;line-height:1.7">${esc(names)}의 상담 내용을 지울까요?<br><span style="color:var(--danger,#e2475f);font-weight:700">체크한 과목, 수업 일정, 학생 링크가 함께 지워지고 되돌릴 수 없습니다.</span></div>`,
+    actions: [{ label: "취소" }, { label: ps.length > 1 ? `${ps.length}명 삭제` : "삭제", cls: "danger", fn: () => { deletePlans(ps.map(x => x.id)); } }] });
+}
+document.addEventListener("change", e => {
+  if (S.view !== "students") return;
+  const t = e.target; if (!t.classList) return;
+  const sel = S.stuSel || (S.stuSel = new Set());
+  if (t.classList.contains("stu-ck")) { t.checked ? sel.add(t.dataset.id) : sel.delete(t.dataset.id); stuRefresh(); }
+  else if (t.classList.contains("stu-ckall")) { const ids = (t.dataset.ids || "").split(",").filter(Boolean); ids.forEach(id => t.checked ? sel.add(id) : sel.delete(id)); stuRefresh(); }
+});
+document.addEventListener("click", e => {
+  if (S.view !== "students" || !e.target.closest) return;
+  const d = e.target.closest(".stu-del"); if (d) { e.preventDefault(); askDelete([d.dataset.id]); return; }
+  const sel = S.stuSel || (S.stuSel = new Set());
+  if (e.target.closest("#stuPickAll")) { document.querySelectorAll(".stpage tr[data-pid]").forEach(tr => sel.add(tr.dataset.pid)); stuRefresh(); return; }
+  if (e.target.closest("#stuClear")) { sel.clear(); stuRefresh(); return; }
+  if (e.target.closest("#stuDelSel")) { if (!sel.size) { toast("지울 학생을 먼저 체크해 주세요"); return; } askDelete([...sel]); }
+});
 document.addEventListener("keydown", e => { if (S.view !== "students" || e.key !== "Enter") return; const tr = e.target.closest && e.target.closest(".stpage tr[data-pid]"); if (tr) { e.preventDefault(); pickPlan(tr.dataset.pid); } else if (e.target.id === "stuQ" && !e.isComposing && e.keyCode !== 229) { const r = $(".stpage tr[data-pid]"); if (r) { e.preventDefault(); pickPlan(r.dataset.pid); } } }, true);
 
 /* 상담 대상 */
