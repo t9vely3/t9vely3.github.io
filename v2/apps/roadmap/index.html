@@ -1637,9 +1637,10 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 .tt td.oc{background:#f0f8f4!important;cursor:copy;transition:background .12s}
 .tt td.oc:hover,.tt td.oc.sched-drop{background:#ddf0e6!important;outline:0!important}
 .tt td.oc:not(.f)::after{content:attr(data-ocl);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;white-space:pre-line;font-size:9.5px;font-weight:500;line-height:1.35;color:#6aa88b;pointer-events:none;letter-spacing:0;padding:0 3px}
-.tt td.oc.f::after{content:"+" attr(data-ocl);position:absolute;right:4px;bottom:2px;font-size:9px;font-weight:500;color:#6aa88b;pointer-events:none}
+.tt td.oc.f::after{content:"+ " attr(data-ocl);position:absolute;right:3px;bottom:2px;font-size:9px;font-weight:700;color:#fff;background:#3f9b72;border-radius:999px;padding:0 6px;line-height:15px;pointer-events:none;box-shadow:0 1px 3px rgba(23,121,90,.25)}
 .tt td.oc:not(.f) input::placeholder{color:transparent}
-.tt td.ocx{background:repeating-linear-gradient(135deg,#eceef1 0 3px,#f7f7f9 3px 6px)!important}
+.tt td.ocx{background:repeating-linear-gradient(135deg,#fbe9ec 0 3px,#fff6f7 3px 7px)!important;cursor:not-allowed}
+.tt td.ocx::after{content:attr(data-ocl);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#c8364a;pointer-events:none}
 .tt td.na{background:repeating-linear-gradient(135deg,#f4f5f7 0 2px,#fff 2px 7px)}
 .tt td.na:not(.f) input{opacity:.5}
 .ocnote{border:1px solid #ecdcb5;background:#fffaf0;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:13px;color:#7a5b1c}
@@ -1654,6 +1655,12 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 .panel.sched .tt td .slot.f .ri{color:color-mix(in srgb,var(--sc,var(--ac)) 45%,#7a7f8a)!important}
 .panel.sched .tt td.f{background:#fff!important}
 .panel.sched .tt td.oc.f{background:#f0f8f4!important}
+
+/* 넣은 수업끼리 겹침 */
+.panel.sched .tt td .slot.f.clash{background:#fdecef!important;box-shadow:inset 0 0 0 1.5px #d9485e!important}
+.panel.sched .tt td .slot.f.clash input{color:#b32a40!important;padding-top:15px!important}
+.panel.sched .tt td .slot.f.clash::before{content:"겹침";position:absolute;right:5px;top:3px;font-size:9.5px;font-weight:800;color:#fff;background:#d9485e;border-radius:999px;padding:0 6px;line-height:15px;z-index:2;pointer-events:none}
+.ocnote li:first-child:not(:only-child){font-weight:600}
 </style>
 </head>
 <body>
@@ -2095,7 +2102,14 @@ addEventListener("beforeunload", e => {
   if (LEAVE_OK) return;
   e.preventDefault(); e.returnValue = ""; return "";
 });
+let R_LAST = "";
 function render() {
+  const rk = S.view + "|" + (S.cur || "") + "|" + S.mode, same = rk === R_LAST; R_LAST = rk;
+  const ry = window.scrollY, ts0 = document.querySelector(".panel.sched .tscroll"), rl = ts0 ? ts0.scrollLeft : 0;
+  renderBody();
+  if (same) { const back = () => { if (Math.abs(window.scrollY - ry) > 2) window.scrollTo(window.scrollX, ry); const t2 = document.querySelector(".panel.sched .tscroll"); if (t2 && t2.scrollLeft !== rl) t2.scrollLeft = rl; }; back(); requestAnimationFrame(back); setTimeout(back, 120); }
+}
+function renderBody() {
   histSync();
   saveUI();
   renderTop();
@@ -3122,11 +3136,17 @@ const OC = (() => {
   function taken(p) {
     const rows = {}; S.main.sched.groups.forEach(g => g.rows.forEach(r => rows[r.id] = { r, wk: /주말/.test(g.label) }));
     const out = []; Object.entries(p.cells || {}).forEach(([k, v]) => { if (!String(v || "").trim()) return; const [rid, i] = k.split("|"), x = rows[rid]; if (!x) return;
-      const t = mins(x.r.label); if (!t) return; const m = (p.ttMeta || {})[k]; out.push({ i: +i, wk: x.wk, t, g: gOf(m && m.dl || "", x.wk) }); });
+      const t = mins(x.r.label); if (!t) return; const m = (p.ttMeta || {})[k]; out.push({ k, v: String(v).trim(), i: +i, wk: x.wk, t, g: gOf(m && m.dl || "", x.wk) }); });
     return out;
   }
-  function clash(busy, i, e) { const t = mins(e.time), wk = e.day === "주말"; if (!t) return false;
-    return busy.some(b => b.i === i && b.wk === wk && gHit(b.g, e.grp) && b.t[0] < t[1] && t[0] < b.t[1]); }
+  function clashWith(busy, i, e) { const t = mins(e.time), wk = e.day === "주말"; if (!t) return null;
+    return busy.find(b => b.i === i && b.wk === wk && gHit(b.g, e.grp) && b.t[0] < t[1] && t[0] < b.t[1]) || null; }
+  const clash = (busy, i, e) => !!clashWith(busy, i, e);
+  /* 이미 넣은 수업끼리 겹치는 것 */
+  function placedClashes(p) { const L = taken(p), out = [];
+    for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const x = L[a], y = L[b];
+      if (x.i === y.i && x.wk === y.wk && gHit(x.g, y.g) && x.t[0] < y.t[1] && y.t[0] < x.t[1]) out.push([x, y]); }
+    return out; }
   function palette(p) {
     const ck = checkedOf(p), mine = [];
     S.main.courses.forEach(c => allSubjects(c).forEach(s => { if (ck[s.id] && !s.qskip) mine.push({ c, s }); }));
@@ -3151,14 +3171,18 @@ const OC = (() => {
   }
   function hide() { cur = null; apply(); }
   function apply() {
-    document.querySelectorAll("td.oc,td.ocx").forEach(td => { td.classList.remove("oc", "ocx"); td.removeAttribute("data-ocn"); td.removeAttribute("data-ocl"); });
+    const p = curPlan();
+    document.querySelectorAll("td.oc,td.ocx").forEach(td => { td.classList.remove("oc", "ocx"); td.removeAttribute("data-ocn"); td.removeAttribute("data-ocl"); td.removeAttribute("title"); });
+    document.querySelectorAll(".slot.clash").forEach(x => x.classList.remove("clash"));
+    if (p) placedClashes(p).forEach(pair => pair.forEach(x => { const inp = document.querySelector(`input[data-cell="${CSS.escape(x.k)}"]`); const sl = inp && inp.closest(".slot"); if (sl) { sl.classList.add("clash"); sl.title = `${pair[0].v} · ${pair[1].v} 시간이 겹칩니다`; } }));
     document.querySelectorAll(".ocs.sel").forEach(x => x.classList.remove("sel"));
-    const bar = document.getElementById("ocbar"); const p = curPlan();
+    const bar = document.getElementById("ocbar");
     if (!cur || !p) { if (bar) { bar.classList.remove("on"); bar.innerHTML = `<span>${OPEN.list() ? "왼쪽 과목을 끌어다 놓거나 눌러 보세요. 열리는 칸이 초록으로 뜹니다." : "개설 시간표를 불러오는 중입니다…"}</span>`; } return; }
     document.querySelectorAll(`.ocs[data-oc="${CSS.escape(cur.sid)}"]`).forEach(x => x.classList.add("sel"));
     let ok = 0; const busy = taken(p);
     Object.entries(cur.cells).forEach(([k, L]) => { const td = document.querySelector(`td[data-sched-key="${CSS.escape(k)}"]`); if (!td) return;
-      const i = +k.split("|")[1], free = L.filter(e => !clash(busy, i, e)); if (!free.length) return;
+      const i = +k.split("|")[1], free = L.filter(e => !clash(busy, i, e));
+      if (!free.length) { const hit = clashWith(busy, i, L[0]); if (hit && !String(p.cells?.[k] || "").trim()) { td.classList.add("ocx"); td.dataset.ocl = "겹침"; td.dataset.ocn = `${hit.v}와(과) 겹쳐요`; td.title = `${L[0].name} ${dl(L[0])} · ${hit.v}와(과) 시간이 겹칩니다`; } return; }
       const full = String(p.cells?.[k] || "").trim() && String(p.cells?.[k + "|2"] || "").trim(); if (full) return;
       td.classList.add("oc"); td.dataset.ocn = free.map(e => `${e.name} · ${dl(e)}`).join("\n");
       const days = [...new Set(free.map(dl))].join("·"), same = free.every(e => OPEN.base(e.name) === OPEN.base(cur.value)), nm = [...new Set(free.map(e => e.name))].join("/");
@@ -3182,6 +3206,7 @@ const OC = (() => {
       if (!pv) out.push(`'${c.v}'은(는) 있는데 ${+k - 1}단계가 없어요.`);
       else if (pv.i > c.i) out.push(`'${c.v}'(${colYM(p, c.i).m}월)이 ${+k - 1}단계(${colYM(p, pv.i).m}월)보다 먼저예요.`); });
     Object.entries(cnt).forEach(([n, set]) => { if (set.size > 1 && !/포폴|포트폴리오|드로잉|굿즈|웹툰/.test(n)) out.push(`'${n}'이(가) ${set.size}번 들어가 있어요 (${[...set].sort((a, b) => a - b).map(i => colYM(p, i).m + "월").join(", ")}).`); });
+    placedClashes(p).forEach(([x, y]) => out.unshift(`${colYM(p, x.i).m}월 '${x.v}'와(과) '${y.v}'가 시간이 겹쳐요.`));
     return out.length ? `<div class="ocnote noprint"><b>상담 전에 확인해 주세요</b><ul>${out.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "";
   }
   /* 다시 그려도 보던 자리 그대로 (화면 위치 · 과목 목록 스크롤) */
@@ -3195,6 +3220,7 @@ const OC = (() => {
     const tg = e.target.closest?.("[data-octog]"); if (tg) { const id = tg.dataset.octog, k = id === "mine" ? id : "o:" + id; if (closed[k]) delete closed[k]; else closed[k] = 1; saveClosed(); tg.parentElement.classList.toggle("shut", id === "mine" ? !!closed[k] : !closed[k]); return; }
     if (e.target.closest?.("[data-ocx]")) { hide(); return; }
     const c = e.target.closest?.(".ocs"); if (c) { if (cur && cur.sid === c.dataset.oc) hide(); else show(c.dataset.oc, c.dataset.schedSubject); return; }
+    const tx = e.target.closest?.("td.ocx"); if (tx && cur) { e.preventDefault(); e.stopPropagation(); toast(`이 자리는 ${tx.dataset.ocn || "다른 수업과 겹쳐요"}. 다른 칸을 골라 주세요.`); return; }
     const td = e.target.closest?.("td.oc"); const p = curPlan();
     if (td && cur && p && !S.pub) { e.preventDefault(); e.stopPropagation();
       const base = td.dataset.schedKey, cells = p.cells || {}; const key = !String(cells[base] || "").trim() ? base : !String(cells[base + "|2"] || "").trim() ? base + "|2" : null; if (!key) return;
@@ -3243,7 +3269,7 @@ document.addEventListener('drop',e=>{
   if(d.src) removeScheduleSlot(p,d.src);
   const ent=d.oc?OC.pick(p,base):null;
   p.cells[key]=d.value; delete p.rooms[key];if(key!==base)p.extraSlots[base]=true;
-  if(d.oc){OC.place(p,key,base,ent);if(!ent&&OC.active())setTimeout(()=>toast('개설 시간표에 없는 칸이라 직접 넣었어요. 일정을 한 번 더 확인해 주세요.'),50);OC.hide();}
+  if(d.oc){const wasX=td.classList.contains('ocx');OC.place(p,key,base,ent);if(wasX)setTimeout(()=>toast('다른 수업과 시간이 겹치는 자리에 넣었어요. 빨간 칸을 확인해 주세요.'),50);else if(!ent&&OC.active())setTimeout(()=>toast('개설 시간표에 없는 칸이라 직접 넣었어요. 일정을 한 번 더 확인해 주세요.'),50);OC.hide();}
   savePlan(p,true);sugHide();OC.keep(render);if(!d.oc||OC.cur()===null)toast(d.src?'시간표 과목을 이동했어요':'시간표에 과목을 추가했어요');
 });
 document.addEventListener('dragend',()=>{const d=scheduleDrag;scheduleDrag=null;clearScheduleDrop();if(d&&d.oc)setTimeout(()=>{if(OC.active()&&!document.querySelector('td.sched-drop'))OC.hide()},0);});
