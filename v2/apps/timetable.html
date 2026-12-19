@@ -832,6 +832,43 @@ html.dark{--grid:#334155;--grid-in:#263244}
   .side-pane{position:static;height:auto;border-left:0;border-top:1px solid var(--hair)}
   .finder-grid{grid-template-columns:1fr}
 }
+
+/* ===== 한눈에 짜기 ===== */
+.p2{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+.p2side{position:sticky;top:10px;max-height:calc(100vh - 20px);display:flex;flex-direction:column;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:var(--card,#fff);overflow:hidden}
+.p2h{padding:12px 14px 8px;display:flex;align-items:baseline;gap:8px}.p2h b{font-size:14px;font-weight:800}.p2h span{font-size:11px;color:var(--mute)}
+.p2q{margin:0 12px 8px;border:1px solid var(--line,#e2e8f0);border-radius:9px;padding:7px 10px;font:inherit;font-size:13px;background:transparent;color:inherit;outline:none}
+.p2q:focus{border-color:var(--acc)}
+.p2box{overflow:auto;padding:0 12px 10px}
+.p2grp{border-top:1px solid color-mix(in srgb,var(--line,#e2e8f0) 70%,transparent);padding:3px 0}.p2grp:first-child{border-top:0}
+.p2gh2{display:flex;align-items:center;gap:7px;width:100%;padding:7px 2px;font-size:12.5px;font-weight:700;background:none;border:0;color:inherit;cursor:pointer;text-align:left}
+.p2gh2 i{width:3px;height:12px;border-radius:2px;background:var(--dc)}.p2gh2 em{font-style:normal;font-size:11px;color:var(--mute);font-weight:600}
+.p2gh2 .ar{margin-left:auto;color:var(--mute);transform:rotate(90deg);transition:transform .15s}.p2grp.shut .ar{transform:none}
+.p2list{display:flex;flex-wrap:wrap;gap:5px;padding:2px 0 8px}.p2grp.shut .p2list{display:none}
+.p2s{padding:5px 9px;border:1px solid var(--line,#e2e8f0);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:600;cursor:pointer;line-height:1.25}
+.p2s:hover{border-color:var(--dc)}
+.p2s.in{background:#1e2434;border-color:#1e2434;color:#fff}
+.p2s.sel{border-color:#2f9e6e;box-shadow:0 0 0 3px rgba(47,158,110,.15);background:#eaf6f0;color:#17633f}
+.p2none{font-size:12px;color:var(--mute);padding:10px 2px}
+.p2bar{display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 12px;margin-bottom:10px;border-radius:10px;background:color-mix(in srgb,var(--line,#e2e8f0) 45%,transparent);color:var(--mute);font-size:13px;font-weight:600;flex-wrap:wrap}
+.p2bar.on{background:#eaf6f0;color:#17633f}.p2bar b{font-weight:800;margin-right:3px}
+.p2bar button{border:1px solid var(--line,#e2e8f0);background:var(--card,#fff);color:inherit;border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.p2nav{margin-left:auto;display:inline-flex;align-items:center;gap:8px;color:var(--mute)}.p2nav b{font-size:12.5px;font-weight:700;color:inherit}
+.p2wrap{overflow-x:auto;border:1px solid var(--line,#e2e8f0);border-radius:12px;background:var(--card,#fff)}
+.p2t3{width:100%;min-width:1100px;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12px}
+.p2t3 th,.p2t3 td{border-right:1px solid color-mix(in srgb,var(--line,#e2e8f0) 70%,transparent);border-bottom:1px solid color-mix(in srgb,var(--line,#e2e8f0) 70%,transparent);text-align:center;vertical-align:middle}
+.p2t3 tr>*:last-child{border-right:0}.p2t3 tbody tr:last-child>*{border-bottom:0}
+.p2t3 thead th{padding:9px 4px;font-weight:700;font-size:12.5px;background:color-mix(in srgb,var(--line,#e2e8f0) 30%,transparent)}
+.p2t3 thead th small{display:block;font-size:10px;font-weight:500;color:var(--mute)}
+.p2g{font-weight:700;font-size:12px;color:var(--mute)}.p2t{font-weight:500;font-size:11.5px;color:var(--mute);white-space:nowrap}
+.p2t3 td{height:46px;padding:3px;position:relative}
+.p2t3 td.p2o{background:#f0f8f4;cursor:pointer}.p2t3 td.p2o:hover{background:#ddf0e6}
+.p2gh{font-size:9.5px;font-weight:500;color:#6aa88b;pointer-events:none}
+.p2t3 td.f .p2gh{display:block;margin-top:2px;font-size:9px}
+.p2c{display:block;width:100%;border:0;border-radius:7px;padding:4px 5px;background:color-mix(in srgb,var(--dc) 15%,transparent);color:inherit;font:inherit;cursor:pointer;line-height:1.25}
+.p2c+.p2c{margin-top:3px}.p2c b{display:block;font-size:11.5px;font-weight:600;letter-spacing:-.02em;color:color-mix(in srgb,var(--dc) 65%,currentColor)}.p2c small{font-size:9.5px;color:var(--mute)}
+body.dark .p2t3 td.p2o,[data-theme=dark] .p2t3 td.p2o{background:rgba(47,158,110,.12)}
+@media(max-width:1000px){.p2{grid-template-columns:1fr}.p2side{position:static;max-height:none}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -848,6 +885,7 @@ html.dark{--grid:#334155;--grid-in:#263244}
     <button data-v="month" class="on">시간표 편성</button>
     <button data-v="dept">학과별</button>
     <button data-v="course">과목 찾기</button>
+    <button data-v="plan2">한눈에 짜기</button>
   </nav>
   <div class="top-divider"></div>
   <div class="top-months" id="topMonths"></div>
@@ -2042,7 +2080,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
   function renderTopMonths(){
     const el=$('#topMonths');
     if(st.view!=='month'){
-      el.innerHTML=`<span style="font-size:12.5px;font-weight:600;color:var(--mute)">${st.view==='dept'?'학과별 기간·로테이션 시간표':'전체 과목 검색 및 개설 일정'}</span>`;
+      el.innerHTML=`<span style="font-size:12.5px;font-weight:600;color:var(--mute)">${st.view==='dept'?'학과별 기간·로테이션 시간표':st.view==='plan2'?'과목을 눌러 안 겹치는 자리 찾기':'전체 과목 검색 및 개설 일정'}</span>`;
       return;
     }
     const baseYms=[];
@@ -2607,6 +2645,73 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     try{navigator.clipboard.writeText(txt).then(ok,fb)}catch(e){fb()}
   }
 
+  /* ===== 한눈에 짜기: 과목을 누르면 그 과목이 열리는 자리 중 담은 수업과 안 겹치는 곳만 연하게 표시 ===== */
+  const P2={key:null,start:null,q:'',open:(()=>{try{return JSON.parse(localStorage.getItem('aix_p2open')||'{}')}catch(e){return {}}})()};
+  const p2Months=()=>{const s=P2.start==null?CUR:P2.start;return Array.from({length:12},(_,i)=>s+i)};
+  const p2Day=e=>e.day==='주말'?'주말':fmtDaySub(e.sub,e.day);
+  function p2Subjects(){
+    const out=new Map();
+    M.entries.forEach(e=>{if(e.closed||e.exam)return;const k=e.dept;if(!out.has(k))out.set(k,new Map());const m=out.get(k);if(!m.has(e.key))m.set(e.key,e.name)});
+    return out;
+  }
+  function viewPlanner(){
+    const ms=p2Months(),P=planItems(),pSet=new Set(P.map(e=>e.id));
+    const inRange=e=>e.ym>=ms[0]&&e.ym<=ms[ms.length-1];
+    const ents=M.entries.filter(e=>!e.closed&&!e.exam&&inRange(e));
+    /* 시간 줄: 평일 2시간 · 평일 3시간(격일) · 주말 */
+    const rowKey=e=>e.day+'|'+e.time;
+    const rows=[...new Set(ents.concat(P.filter(inRange)).map(rowKey))].sort((a,b)=>{const [da,ta]=a.split('|'),[db,tb]=b.split('|');if(da!==db)return da==='평일'?-1:1;
+      const la=toMins(ta.split('~')[1])-toMins(ta.split('~')[0]),lb=toMins(tb.split('~')[1])-toMins(tb.split('~')[0]);if(da==='평일'&&(la>=180)!==(lb>=180))return la>=180?1:-1;return toMins(ta.split('~')[0])-toMins(tb.split('~')[0])});
+    const grp=rk=>{const [d,t]=rk.split('|');if(d==='주말')return '주말';const [a,b]=t.split('~');return toMins(b)-toMins(a)>=180?'평일·격일':'평일'};
+    /* 고른 과목이 열리는 자리 (담은 수업과 겹치면 뺌) */
+    const cand=new Map();
+    if(P2.key)ents.forEach(e=>{if(e.key!==P2.key||pSet.has(e.id)||conflictsWithPlan(e,P))return;const k=rowKey(e)+'|'+e.ym;if(!cand.has(k))cand.set(k,[]);cand.get(k).push(e)});
+    const placed=new Map();P.filter(inRange).forEach(e=>{const k=rowKey(e)+'|'+e.ym;if(!placed.has(k))placed.set(k,[]);placed.get(k).push(e)});
+    let body='',lastG='';
+    rows.forEach(rk=>{const g=grp(rk),[d,t]=rk.split('|');const gs=rows.filter(x=>grp(x)===g).length;
+      body+=`<tr>${g!==lastG?`<th class="p2g" rowspan="${gs}">${g}</th>`:''}<th class="p2t">${esc(t.replace('~',' ~ '))}</th>`;lastG=g;
+      ms.forEach(m=>{const k=rk+'|'+m,pl=placed.get(k)||[],cd=cand.get(k)||[];
+        const chips=pl.map(e=>`<button class="p2c" style="--dc:${dCol(e.dept)}" data-p2rm="${esc(e.id)}" title="${esc(dl(e.dept)+' · '+e.time+' · 누르면 빠집니다')}"><b>${esc(e.name)}</b><small>${esc(p2Day(e))}</small></button>`).join('');
+        const days=[...new Set(cd.map(p2Day))].join('·');
+        body+=`<td class="${cd.length?'p2o':''}${pl.length?' f':''}"${cd.length?` data-p2add="${esc(cd[0].id)}" title="${esc(cd.map(e=>e.name+' · '+p2Day(e)+' · '+dl(e.dept)).join('\n'))}"`:''}>${chips}${cd.length?`<span class="p2gh">${pl.length?'+':''}${esc(days)}</span>`:''}</td>`});
+      body+='</tr>'});
+    const subj=p2Subjects(),pk=new Set(P.map(e=>e.key));
+    const q=P2.q.replace(/\s/g,'').toLowerCase();
+    const groups=ORDER.filter(d=>subj.has(d)).concat([...subj.keys()].filter(d=>!ORDER.includes(d))).map(d=>{
+      const list=[...subj.get(d)].filter(([k,n])=>!q||n.replace(/\s/g,'').toLowerCase().includes(q));if(!list.length)return '';
+      const op=!!q||!!P2.open[d]||list.some(([k])=>k===P2.key);
+      return `<div class="p2grp${op?'':' shut'}" style="--dc:${dCol(d)}"><button class="p2gh2" data-p2tog="${esc(d)}"><i></i>${esc(dl(d))}<em>${list.length}</em><span class="ar">›</span></button><div class="p2list">${list.map(([k,n])=>`<button class="p2s${pk.has(k)?' in':''}${P2.key===k?' sel':''}" data-p2key="${esc(k)}">${esc(n)}</button>`).join('')}</div></div>`}).join('');
+    const nm=P2.key?(M.entries.find(e=>e.key===P2.key)||{}).name:'';
+    const n=cand.size;
+    return `<div class="p2">
+      <aside class="p2side"><div class="p2h"><b>과목</b><span>눌러서 자리 보기</span></div><input class="p2q" id="p2q" placeholder="과목 찾기" autocomplete="off" value="${esc(P2.q)}"><div class="p2box">${groups||'<p class="p2none">찾는 과목이 없어요</p>'}</div></aside>
+      <section class="p2main">
+        <div class="p2bar${P2.key?' on':''}">${P2.key?`<span><b>${esc(nm)}</b> 담은 수업과 안 겹치는 자리 ${n}곳 · 연한 칸을 누르면 담깁니다</span><button data-p2x>닫기</button>`:'<span>왼쪽 과목을 누르면, 그 과목이 열리는 자리 중 이미 담은 수업과 겹치지 않는 곳만 연하게 표시됩니다.</span>'}
+          <span class="p2nav"><button data-p2mv="-1" aria-label="이전 달">‹</button><b>${ymY(ms[0])}.${ymM(ms[0])} ~ ${ymY(ms[11])}.${ymM(ms[11])}</b><button data-p2mv="1" aria-label="다음 달">›</button></span></div>
+        <div class="p2wrap"><table class="p2t3"><colgroup><col style="width:64px"><col style="width:104px">${ms.map(()=>'<col>').join('')}</colgroup>
+          <thead><tr><th colspan="2">시간</th>${ms.map((m,i)=>`<th>${i===0||ymM(m)===1?`<small>${ymY(m)}</small>`:''}${ymM(m)}월</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
+      </section></div>`;
+  }
+  function p2Keep(fn){const y=scrollY,w=document.querySelector('.p2wrap'),l=w?w.scrollLeft:0,b=document.querySelector('.p2box'),bt=b?b.scrollTop:0;fn();
+    const back=()=>{scrollTo(scrollX,y);const w2=document.querySelector('.p2wrap');if(w2)w2.scrollLeft=l;const b2=document.querySelector('.p2box');if(b2)b2.scrollTop=bt};back();requestAnimationFrame(back)}
+  document.addEventListener('click',ev=>{
+    if(st.view!=='plan2')return;const t=ev.target.closest('[data-p2key],[data-p2tog],[data-p2x],[data-p2mv],[data-p2rm],td[data-p2add]');if(!t)return;
+    ev.stopPropagation();
+    if(t.dataset.p2key){P2.key=P2.key===t.dataset.p2key?null:t.dataset.p2key;p2Keep(render);return}
+    if(t.dataset.p2tog){const d=t.dataset.p2tog;if(P2.open[d])delete P2.open[d];else P2.open[d]=1;try{localStorage.setItem('aix_p2open',JSON.stringify(P2.open))}catch(e){}t.parentElement.classList.toggle('shut',!P2.open[d]);return}
+    if(t.dataset.p2x!=null&&t.hasAttribute('data-p2x')){P2.key=null;p2Keep(render);return}
+    if(t.dataset.p2mv){P2.start=(P2.start==null?CUR:P2.start)+Number(t.dataset.p2mv);p2Keep(render);return}
+    const id=t.dataset.p2rm||t.dataset.p2add;if(!id)return;const e=M_MAP.get(id);if(!e)return;
+    if(RM.p){if(st.plan.includes(id)){const k=RM.keyOf[id];if(k)rmRemoveKey(k)}else{if(t.dataset.p2add)P2.key=null;rmAdd(e)}setTimeout(()=>p2Keep(()=>{}),0);return}
+    const idx=st.plan.indexOf(id);if(idx>=0){st.plan.splice(idx,1);showToast('수강 플랜에서 뺐습니다.')}else{st.plan.push(id);P2.key=null;showToast(`${e.name}을(를) 담았습니다.`)}
+    savePlan();p2Keep(render);
+  },true);
+  (()=>{let comp=false;const f=v=>{P2.q=v;const b=document.querySelector('.p2box');if(!b)return;const q=v.replace(/\s/g,'').toLowerCase();
+      b.querySelectorAll('.p2grp').forEach(g=>{let any=false;g.querySelectorAll('.p2s').forEach(x=>{const hit=!q||x.textContent.replace(/\s/g,'').toLowerCase().includes(q);x.style.display=hit?'':'none';if(hit)any=true});g.style.display=any?'':'none';g.classList.toggle('shut',!q&&!P2.open[g.querySelector('[data-p2tog]').dataset.p2tog])})};
+    document.addEventListener('compositionstart',e=>{if(e.target.id==='p2q')comp=true});
+    document.addEventListener('compositionend',e=>{if(e.target.id==='p2q'){comp=false;f(e.target.value)}});
+    document.addEventListener('input',e=>{if(e.target.id==='p2q'&&!comp)f(e.target.value)});})();
+
   function render(){
     if(!M)return;
     document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.view));
@@ -2616,6 +2721,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     const main=$('#main');
     if(st.view==='month')main.innerHTML=viewMonth();
     else if(st.view==='dept')main.innerHTML=viewDept();
+    else if(st.view==='plan2')main.innerHTML=viewPlanner();
     else main.innerHTML=viewCourse();
     renderSideStudio();
     document.body.classList.toggle('editing',st.edit);document.body.classList.toggle('wide',st.wide);editBar();
@@ -2878,6 +2984,7 @@ function openCal(keep){const pl=planItems();if(!pl.length)return;const yms=pl.ma
   }
   function rmPickRow(e){
     const gs=(((RM.main&&RM.main.sched)||{}).groups||[]);const wk=e.day==='주말';
+    for(const gg of gs){if(/주말/.test(gg.label)!==wk)continue;const hit=(gg.rows||[]).find(r=>String(r.label).replace(/\s/g,'')===String(e.time).replace(/\s/g,''));if(hit)return hit}
     const g=gs.find(x=>/주말/.test(x.label)===wk)||gs[0];if(!g||!(g.rows||[]).length)return null;
     const mins=t=>{const m=String(t).match(/(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:9999};
     return g.rows.find(r=>r.label===e.time)||g.rows.find(r=>String(r.label).split('~')[0].trim()===e.start)||g.rows.slice().sort((a,b)=>Math.abs(mins(a.label)-mins(e.start))-Math.abs(mins(b.label)-mins(e.start)))[0];
