@@ -869,6 +869,13 @@ html.dark{--grid:#334155;--grid-in:#263244}
 .p2c+.p2c{margin-top:3px}.p2c b{display:block;font-size:11.5px;font-weight:600;letter-spacing:-.02em;color:color-mix(in srgb,var(--dc) 65%,currentColor)}.p2c small{font-size:9.5px;color:var(--mute)}
 body.dark .p2t3 td.p2o,[data-theme=dark] .p2t3 td.p2o{background:rgba(47,158,110,.12)}
 @media(max-width:1000px){.p2{grid-template-columns:1fr}.p2side{position:static;max-height:none}}
+
+.p2t3 td.p2x{background:repeating-linear-gradient(135deg,#fbe9ec 0 3px,#fff6f7 3px 7px);cursor:not-allowed}
+.p2xl{font-size:9.5px;font-weight:700;color:#c8364a}
+.p2gh.pill{display:inline-block!important;margin-top:3px;font-size:9px!important;font-weight:700;color:#fff;background:#3f9b72;border-radius:999px;padding:0 6px;line-height:15px}
+.p2c.bad{background:#fdecef;box-shadow:inset 0 0 0 1.5px #d9485e;position:relative}
+.p2c.bad b{color:#b32a40}
+.p2bd{position:absolute;right:3px;top:2px;font-style:normal;font-size:8.5px;font-weight:800;color:#fff;background:#d9485e;border-radius:999px;padding:0 5px;line-height:13px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -2665,15 +2672,20 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     const grp=rk=>{const [d,t]=rk.split('|');if(d==='주말')return '주말';const [a,b]=t.split('~');return toMins(b)-toMins(a)>=180?'평일·격일':'평일'};
     /* 고른 과목이 열리는 자리 (담은 수업과 겹치면 뺌) */
     const cand=new Map();
-    if(P2.key)ents.forEach(e=>{if(e.key!==P2.key||pSet.has(e.id)||conflictsWithPlan(e,P))return;const k=rowKey(e)+'|'+e.ym;if(!cand.has(k))cand.set(k,[]);cand.get(k).push(e)});
+    const blocked=new Map();
+    if(P2.key)ents.forEach(e=>{if(e.key!==P2.key||pSet.has(e.id))return;const k=rowKey(e)+'|'+e.ym;const hit=P.find(p=>entriesConflict(e,p));
+      if(hit){if(!blocked.has(k))blocked.set(k,{e,hit});return}if(!cand.has(k))cand.set(k,[]);cand.get(k).push(e)});
+    /* 담은 수업끼리 겹침 */
+    const bad=new Set();P.forEach(a=>P.forEach(b=>{if(a!==b&&entriesConflict(a,b)){bad.add(a.id);bad.add(b.id)}}));
     const placed=new Map();P.filter(inRange).forEach(e=>{const k=rowKey(e)+'|'+e.ym;if(!placed.has(k))placed.set(k,[]);placed.get(k).push(e)});
     let body='',lastG='';
     rows.forEach(rk=>{const g=grp(rk),[d,t]=rk.split('|');const gs=rows.filter(x=>grp(x)===g).length;
       body+=`<tr>${g!==lastG?`<th class="p2g" rowspan="${gs}">${g}</th>`:''}<th class="p2t">${esc(t.replace('~',' ~ '))}</th>`;lastG=g;
       ms.forEach(m=>{const k=rk+'|'+m,pl=placed.get(k)||[],cd=cand.get(k)||[];
-        const chips=pl.map(e=>`<button class="p2c" style="--dc:${dCol(e.dept)}" data-p2rm="${esc(e.id)}" title="${esc(dl(e.dept)+' · '+e.time+' · 누르면 빠집니다')}"><b>${esc(e.name)}</b><small>${esc(p2Day(e))}</small></button>`).join('');
-        const days=[...new Set(cd.map(p2Day))].join('·');
-        body+=`<td class="${cd.length?'p2o':''}${pl.length?' f':''}"${cd.length?` data-p2add="${esc(cd[0].id)}" title="${esc(cd.map(e=>e.name+' · '+p2Day(e)+' · '+dl(e.dept)).join('\n'))}"`:''}>${chips}${cd.length?`<span class="p2gh">${pl.length?'+':''}${esc(days)}</span>`:''}</td>`});
+        const chips=pl.map(e=>`<button class="p2c${bad.has(e.id)?' bad':''}" style="--dc:${dCol(e.dept)}" data-p2rm="${esc(e.id)}" title="${esc(dl(e.dept)+' · '+e.time+(bad.has(e.id)?' · 다른 수업과 시간이 겹칩니다':'')+' · 누르면 빠집니다')}">${bad.has(e.id)?'<i class="p2bd">겹침</i>':''}<b>${esc(e.name)}</b><small>${esc(p2Day(e))}</small></button>`).join('');
+        const days=[...new Set(cd.map(p2Day))].join('·'),bk=!cd.length&&!pl.length?blocked.get(k):null;
+        if(bk){body+=`<td class="p2x" data-p2blk="${esc(bk.hit.name)}" title="${esc(bk.e.name+' '+p2Day(bk.e)+' · '+bk.hit.name+'와(과) 시간이 겹칩니다')}"><span class="p2xl">겹침</span></td>`;return}
+        body+=`<td class="${cd.length?'p2o':''}${pl.length?' f':''}"${cd.length?` data-p2add="${esc(cd[0].id)}" title="${esc(cd.map(e=>e.name+' · '+p2Day(e)+' · '+dl(e.dept)).join('\n'))}"`:''}>${chips}${cd.length?`<span class="p2gh${pl.length?' pill':''}">${pl.length?'+ ':''}${esc(days)}</span>`:''}</td>`});
       body+='</tr>'});
     const subj=p2Subjects(),pk=new Set(P.map(e=>e.key));
     const q=P2.q.replace(/\s/g,'').toLowerCase();
@@ -2686,7 +2698,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     return `<div class="p2">
       <aside class="p2side"><div class="p2h"><b>과목</b><span>눌러서 자리 보기</span></div><input class="p2q" id="p2q" placeholder="과목 찾기" autocomplete="off" value="${esc(P2.q)}"><div class="p2box">${groups||'<p class="p2none">찾는 과목이 없어요</p>'}</div></aside>
       <section class="p2main">
-        <div class="p2bar${P2.key?' on':''}">${P2.key?`<span><b>${esc(nm)}</b> 담은 수업과 안 겹치는 자리 ${n}곳 · 연한 칸을 누르면 담깁니다</span><button data-p2x>닫기</button>`:'<span>왼쪽 과목을 누르면, 그 과목이 열리는 자리 중 이미 담은 수업과 겹치지 않는 곳만 연하게 표시됩니다.</span>'}
+        <div class="p2bar${P2.key?' on':''}">${P2.key?`<span><b>${esc(nm)}</b> 안 겹치는 자리 ${n}곳${blocked.size?` · 겹치는 자리 ${blocked.size}곳(빨간 빗금)`:''} · 연한 칸을 누르면 담깁니다</span><button data-p2x>닫기</button>`:'<span>왼쪽 과목을 누르면, 그 과목이 열리는 자리 중 이미 담은 수업과 겹치지 않는 곳만 연하게 표시됩니다.</span>'}
           <span class="p2nav"><button data-p2mv="-1" aria-label="이전 달">‹</button><b>${ymY(ms[0])}.${ymM(ms[0])} ~ ${ymY(ms[11])}.${ymM(ms[11])}</b><button data-p2mv="1" aria-label="다음 달">›</button></span></div>
         <div class="p2wrap"><table class="p2t3"><colgroup><col style="width:64px"><col style="width:104px">${ms.map(()=>'<col>').join('')}</colgroup>
           <thead><tr><th colspan="2">시간</th>${ms.map((m,i)=>`<th>${i===0||ymM(m)===1?`<small>${ymY(m)}</small>`:''}${ymM(m)}월</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
@@ -2695,14 +2707,15 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
   function p2Keep(fn){const y=scrollY,w=document.querySelector('.p2wrap'),l=w?w.scrollLeft:0,b=document.querySelector('.p2box'),bt=b?b.scrollTop:0;fn();
     const back=()=>{scrollTo(scrollX,y);const w2=document.querySelector('.p2wrap');if(w2)w2.scrollLeft=l;const b2=document.querySelector('.p2box');if(b2)b2.scrollTop=bt};back();requestAnimationFrame(back)}
   document.addEventListener('click',ev=>{
-    if(st.view!=='plan2')return;const t=ev.target.closest('[data-p2key],[data-p2tog],[data-p2x],[data-p2mv],[data-p2rm],td[data-p2add]');if(!t)return;
+    if(st.view!=='plan2')return;const t=ev.target.closest('[data-p2key],[data-p2tog],[data-p2x],[data-p2mv],[data-p2rm],td[data-p2add],td[data-p2blk]');if(!t)return;
     ev.stopPropagation();
+    if(t.dataset.p2blk){showToast(`이 자리는 '${t.dataset.p2blk}'와(과) 시간이 겹쳐 담을 수 없습니다.`);return}
     if(t.dataset.p2key){P2.key=P2.key===t.dataset.p2key?null:t.dataset.p2key;p2Keep(render);return}
     if(t.dataset.p2tog){const d=t.dataset.p2tog;if(P2.open[d])delete P2.open[d];else P2.open[d]=1;try{localStorage.setItem('aix_p2open',JSON.stringify(P2.open))}catch(e){}t.parentElement.classList.toggle('shut',!P2.open[d]);return}
     if(t.dataset.p2x!=null&&t.hasAttribute('data-p2x')){P2.key=null;p2Keep(render);return}
     if(t.dataset.p2mv){P2.start=(P2.start==null?CUR:P2.start)+Number(t.dataset.p2mv);p2Keep(render);return}
     const id=t.dataset.p2rm||t.dataset.p2add;if(!id)return;const e=M_MAP.get(id);if(!e)return;
-    if(RM.p){if(st.plan.includes(id)){const k=RM.keyOf[id];if(k)rmRemoveKey(k)}else{if(t.dataset.p2add)P2.key=null;rmAdd(e)}setTimeout(()=>p2Keep(()=>{}),0);return}
+    if(RM.p){if(st.plan.includes(id)){const k=RM.keyOf[id];if(k)rmRemoveKey(k)}else{if(t.dataset.p2add)P2.key=null;rmAdd(e)}return}
     const idx=st.plan.indexOf(id);if(idx>=0){st.plan.splice(idx,1);showToast('수강 플랜에서 뺐습니다.')}else{st.plan.push(id);P2.key=null;showToast(`${e.name}을(를) 담았습니다.`)}
     savePlan();p2Keep(render);
   },true);
@@ -2712,8 +2725,15 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     document.addEventListener('compositionend',e=>{if(e.target.id==='p2q'){comp=false;f(e.target.value)}});
     document.addEventListener('input',e=>{if(e.target.id==='p2q'&&!comp)f(e.target.value)});})();
 
+  let P2_LAST='';
   function render(){
     if(!M)return;
+    const keep2=st.view==='plan2'&&P2_LAST==='plan2';P2_LAST=st.view;
+    if(keep2){const y=scrollY,w=document.querySelector('.p2wrap'),l=w?w.scrollLeft:0,b=document.querySelector('.p2box'),bt=b?b.scrollTop:0;renderInner();
+      const back=()=>{if(Math.abs(scrollY-y)>2)scrollTo(scrollX,y);const w2=document.querySelector('.p2wrap');if(w2)w2.scrollLeft=l;const b2=document.querySelector('.p2box');if(b2)b2.scrollTop=bt};back();requestAnimationFrame(back);setTimeout(back,120);return}
+    renderInner();
+  }
+  function renderInner(){
     document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===st.view));
     document.querySelectorAll('#daySeg button').forEach(b=>b.classList.toggle('on',b.dataset.day===st.day));
     $('#daySeg').style.display=st.view==='month'?'inline-flex':'none';
