@@ -3138,7 +3138,7 @@ const OC = (() => {
     const grp = (id, title, list, rgb) => `<div class="ocg${isShut(id) ? " shut" : ""}" data-ocg="${esc(id)}"${rgb ? ` style="--ac:${rgb}"` : ""}><button type="button" class="och" data-octog="${esc(id)}"><i></i>${esc(title)}<em>${list.length}</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ocl">${list.join("")}</div></div>`;
     const groups = [grp("mine", "이 학생이 고른 과목", mine.map(({ c, s }) => chip(c, s, schedName(s, p))), "rgb(30,36,52)")];
     S.main.courses.forEach(c => { const L = allSubjects(c).filter(s => !s.qskip); if (L.length) groups.push(grp("c:" + c.id, c.name, L.map(s => chip(c, s, s.name)), `rgb(${courseRGB(c).join(",")})`)); });
-    return `<aside class="opal noprint"><div class="oph"><b>과목</b><span>${OPEN.list() ? `개설 시간표 ${esc(OPEN.at() || "저장본")} 기준` : "개설 시간표 불러오는 중…"}</span></div>
+    return `<aside class="opal noprint"><div class="oph"><b>과목</b><span>${OPEN.list() ? (OPEN.list().length ? `개설 시간표 ${esc(OPEN.at() || "저장본")} 기준` : "개설 시간표를 읽지 못했어요") : "개설 시간표 불러오는 중…"}</span></div>
       <div class="opf"><input id="ocq" placeholder="과목 찾기" autocomplete="off" value="${esc(q)}"></div>
       <div class="opb">${groups.join("")}</div><p class="opn">과목을 시간표로 끌어다 놓거나 눌러 보세요. 그 과목이 열리는 칸이 초록으로 뜹니다.</p></aside>`;
   }
@@ -3184,6 +3184,12 @@ const OC = (() => {
     Object.entries(cnt).forEach(([n, set]) => { if (set.size > 1 && !/포폴|포트폴리오|드로잉|굿즈|웹툰/.test(n)) out.push(`'${n}'이(가) ${set.size}번 들어가 있어요 (${[...set].sort((a, b) => a - b).map(i => colYM(p, i).m + "월").join(", ")}).`); });
     return out.length ? `<div class="ocnote noprint"><b>상담 전에 확인해 주세요</b><ul>${out.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "";
   }
+  /* 다시 그려도 보던 자리 그대로 (화면 위치 · 과목 목록 스크롤) */
+  let opbTop = 0;
+  document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("opb")) opbTop = e.target.scrollTop; }, true);
+  function keep(fn) { const y = window.scrollY, x = window.scrollX, ts = document.querySelector(".panel.sched .tscroll"), tl = ts ? ts.scrollLeft : 0; fn();
+    const back = () => { window.scrollTo(x, y); const t2 = document.querySelector(".panel.sched .tscroll"); if (t2) t2.scrollLeft = tl; const o = document.querySelector(".opal .opb"); if (o) o.scrollTop = opbTop; };
+    back(); requestAnimationFrame(back); }
   /* 이벤트 */
   document.addEventListener("click", e => {
     const tg = e.target.closest?.("[data-octog]"); if (tg) { const id = tg.dataset.octog, k = id === "mine" ? id : "o:" + id; if (closed[k]) delete closed[k]; else closed[k] = 1; saveClosed(); tg.parentElement.classList.toggle("shut", id === "mine" ? !!closed[k] : !closed[k]); return; }
@@ -3193,7 +3199,7 @@ const OC = (() => {
     if (td && cur && p && !S.pub) { e.preventDefault(); e.stopPropagation();
       const base = td.dataset.schedKey, cells = p.cells || {}; const key = !String(cells[base] || "").trim() ? base : !String(cells[base + "|2"] || "").trim() ? base + "|2" : null; if (!key) return;
       p.cells = cells; p.rooms = p.rooms || {}; p.extraSlots = p.extraSlots || {}; const ent = pick(p, base); place(p, key, base, ent); if (!ent) p.cells[key] = cur.value;
-      delete p.rooms[key]; if (key !== base) p.extraSlots[base] = true; const v = p.cells[key]; cur = null; savePlan(p, true); sugHide(); render(); toast(`'${v}'을(를) 시간표에 넣었어요`); }
+      delete p.rooms[key]; if (key !== base) p.extraSlots[base] = true; const v = p.cells[key]; cur = null; savePlan(p, true); sugHide(); keep(render); toast(`'${v}'을(를) 시간표에 넣었어요`); }
   }, true);
   document.addEventListener("keydown", e => { const c = e.target.closest?.(".ocs,[data-octog]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); c.click(); } if (e.key === "Escape" && cur) hide(); });
   let comp = false;
@@ -3202,8 +3208,8 @@ const OC = (() => {
   document.addEventListener("input", e => { if (e.target.id === "ocq" && !comp) { q = e.target.value; filter(); } });
   /* 처음 한 번 시트를 읽어 오면 목록 숫자·초록 칸을 다시 그림 */
   let asked = false;
-  function ensure() { if (asked) return; asked = true; OPEN.load().then(() => { if (curPlan() && !S.pub && !document.querySelector("#layer .mask")) render(); }); }
-  return { palette: p => { ensure(); return palette(p); }, notes, apply: () => { apply(); filter(); }, show, hide, pick, place, active: () => !!cur, cur: () => cur };
+  function ensure() { if (asked) return; asked = true; OPEN.load().then(() => { if (curPlan() && !S.pub && !document.querySelector("#layer .mask")) keep(render); }); }
+  return { keep, palette: p => { ensure(); return palette(p); }, notes, apply: () => { apply(); filter(); const o = document.querySelector(".opal .opb"); if (o && opbTop) o.scrollTop = opbTop; }, show, hide, pick, place, active: () => !!cur, cur: () => cur };
 })();
 let scheduleDrag = null;
 function clearScheduleDrop(){document.querySelectorAll('.sched-drop,.sched-full').forEach(el=>el.classList.remove('sched-drop','sched-full'));}
@@ -3238,7 +3244,7 @@ document.addEventListener('drop',e=>{
   const ent=d.oc?OC.pick(p,base):null;
   p.cells[key]=d.value; delete p.rooms[key];if(key!==base)p.extraSlots[base]=true;
   if(d.oc){OC.place(p,key,base,ent);if(!ent&&OC.active())setTimeout(()=>toast('개설 시간표에 없는 칸이라 직접 넣었어요. 일정을 한 번 더 확인해 주세요.'),50);OC.hide();}
-  savePlan(p,true);sugHide();render();if(!d.oc||OC.cur()===null)toast(d.src?'시간표 과목을 이동했어요':'시간표에 과목을 추가했어요');
+  savePlan(p,true);sugHide();OC.keep(render);if(!d.oc||OC.cur()===null)toast(d.src?'시간표 과목을 이동했어요':'시간표에 과목을 추가했어요');
 });
 document.addEventListener('dragend',()=>{const d=scheduleDrag;scheduleDrag=null;clearScheduleDrop();if(d&&d.oc)setTimeout(()=>{if(OC.active()&&!document.querySelector('td.sched-drop'))OC.hide()},0);});
 function schedHTML(p) {
@@ -3670,22 +3676,33 @@ function buildModel(sheets,today){
       }); });
     return out;
   }
+  /* 개설 시간표(B 탭)와 같은 자료를 씀: ① B 탭이 시트에서 받아 둔 최신본 → ② 개설 시간표 파일 안의 저장본 → ③ 시트 직접 */
+  function fromTT() { try { const c = JSON.parse(localStorage.getItem("aixtt_cache") || "null"); if (c && c.sheets && Object.keys(c.sheets).length) return c; } catch (e) {} return null; }
+  async function fromSnap() {
+    const r = await fetch("/v2/apps/timetable.html", { cache: "no-store" }); if (!r.ok) throw new Error(r.status);
+    const t = await r.text(), a = t.indexOf("const SNAP="), b = t.indexOf("// ===== 시트 해석", a); if (a < 0 || b < 0) throw new Error("snap");
+    const snap = new Function(t.slice(a, b) + "\nreturn SNAP;")(); return { at: snap.at || "", sheets: snap.sheets || {} };
+  }
+  async function fromLive() {
+    const out = {};
+    await Promise.all(TABS.map(async n => {
+      const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(n)}`, { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status); const t = await r.text(); if (/^\s*</.test(t)) throw new Error("login"); out[n] = csv(t); }));
+    return { at: new Date().toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }), sheets: out };
+  }
+  function use(c, tag) { E = build(c.sheets); AT = (c.at || "") + (tag ? " " + tag : ""); }
   function load(force) {
     if (E && !force) return Promise.resolve(E);
     if (busy) return busy;
-    if (!E) { try { const c = JSON.parse(localStorage.getItem(CK) || "null"); if (c && c.sheets) { E = build(c.sheets); AT = c.at || ""; } } catch (e) {} }
     busy = (async () => {
-      try {
-        const out = {};
-        await Promise.all(TABS.map(async n => {
-          const r = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(n)}`, { cache: "no-store" });
-          if (!r.ok) throw new Error(r.status); const t = await r.text(); if (/^\s*</.test(t)) throw new Error("login"); out[n] = csv(t); }));
-        AT = new Date().toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
-        E = build(out); try { localStorage.setItem(CK, JSON.stringify({ at: AT, sheets: out })); } catch (e) {}
-      } catch (e) { console.warn("개설 시간표를 불러오지 못함", e); }
+      const tt = fromTT();
+      if (tt) use(tt, "시트");
+      else { try { use(await fromSnap(), "저장본"); } catch (e) { console.warn("개설 시간표 저장본", e); } }
+      if (!tt) { try { const lv = await fromLive(); use(lv, "시트"); } catch (e) {} }
+      if (!E) E = [];
       busy = null; return E;
     })();
-    return E ? Promise.resolve(E) : busy;
+    return busy;
   }
   /* 이름 맞추기: 시트 이름과 로드맵 이름이 다를 때 */
   const nk = x => String(x || "").toLowerCase().replace(/\(.*?\)|\[.*?\]/g, "").replace(/[\s.\-·_/+]/g, "");
@@ -5045,7 +5062,7 @@ setInterval(() => {
     if (fixOpenCells(d)) setTimeout(() => savePlan(d, true), 0);
     const a = document.activeElement;
     if (document.querySelector("#layer .mask") || (a && a.matches && a.matches("input,textarea,select"))) return;
-    render(); if (S.view === "quote") qSync();
+    OC.keep(render); if (S.view === "quote") qSync();
   }, e => console.warn("시간표 연동", e));
 }, 1000);
 (function start() {
