@@ -2859,11 +2859,17 @@ function prepareQuoteOther(groups) {
         const norm = t => String(t||'').toLowerCase().replace(/[\\s()\\[\\]·.,_\\-]/g,'');
         const all = () => MASTER.departments.flatMap(d=>(d.processes||[]).flatMap(p=>(p.courses||[]).map(c=>({c,d,p}))));
         const idx = new Map();all().forEach(x=>{if(!idx.has(norm(x.c.subject)))idx.set(norm(x.c.subject),x);});
-        const added=[], pending=[];let d,p;
+        all().forEach(x=>(x.c.aliases||[]).forEach(a=>{const k=norm(a),o=idx.get(k);if(!o||(!Number(o.c.fee)&&Number(x.c.fee)))idx.set(k,x);}));
         const removed=[];
+        /* 견적서에서 '같은 과목'으로 연결해 둔 이름의 0원 자동 등록 과목은 정리 */
+        { const al=new Set();all().forEach(x=>{if(Number(x.c.fee)>0)(x.c.aliases||[]).forEach(a=>al.add(norm(a)));});
+          all().forEach(x=>{if(x.c.roadmapPendingFee&&!Number(x.c.fee)&&al.has(norm(x.c.subject))){x.p.courses=(x.p.courses||[]).filter(cc=>cc.id!==x.c.id);removed.push(x.c.subject);}}); }
+        const added=[], pending=[];let d,p;
         for(const g of groups){
           const cands=(g.alts||[]).map(a=>idx.get(norm(a))).filter(Boolean); if(!cands.length&&idx.get(norm(g.label)))cands.push(idx.get(norm(g.label)));
           let hit=cands.find(x=>Number(x.c.fee)>0)||cands[0];
+          /* 금액 있는 과목으로 잡히면, 같은 이름으로 예전에 자동 등록된 0원 과목은 정리 */
+          if(hit&&Number(hit.c.fee)>0)cands.forEach(x=>{if(x!==hit&&x.c.roadmapPendingFee&&!Number(x.c.fee)){x.p.courses=(x.p.courses||[]).filter(cc=>cc.id!==x.c.id);idx.delete(norm(x.c.subject));removed.push(x.c.subject);}});
           /* 단계 과목은 단계마다 0원 과목을 만들지 않고, 기본 이름(예: 에펙) 하나만 등록 → 거기에 금액을 한 번만 넣으면 모든 단계에 적용 */
           if(g.base&&(!hit||(hit.c.roadmapPendingFee&&!Number(hit.c.fee)&&norm(hit.c.subject)!==norm(g.base)))){
             const bh=idx.get(norm(g.base));
@@ -2881,7 +2887,7 @@ function prepareQuoteOther(groups) {
           if(hit){g.alts=(g.alts||[]).filter(a=>norm(a)!==norm(hit.c.subject));g.alts.unshift(hit.c.subject);if(hit.c.roadmapPendingFee && !Number(hit.c.fee)&&!pending.includes(hit.c.subject))pending.push(hit.c.subject);}
         }
         if(added.length||removed.length){saveMaster();if(typeof render==='function')render();}
-        return {added,pending,groups,courses:all().map(x=>({subject:x.c.subject,fee:x.c.fee||0,dept:x.d.name,roadmapPendingFee:!!x.c.roadmapPendingFee}))};
+        return {added,pending,groups,courses:all().map(x=>({subject:x.c.subject,fee:x.c.fee||0,dept:x.d.name,aliases:x.c.aliases||[],roadmapPendingFee:!!x.c.roadmapPendingFee}))};
       };`;
       (frame.contentDocument.head || frame.contentDocument.documentElement).appendChild(script);script.remove();
     }
@@ -4065,6 +4071,7 @@ function quoteGroups(s) {
 function quoteItems(p) {
   const out = { found: [], miss: [], total: 0 }; if (!S.qmaster || !p) return out;
   const idx = {}; S.qmaster.forEach(x => { const k = nrm(x.subject); if (!idx[k]) idx[k] = x; });
+  S.qmaster.forEach(x => (x.aliases || []).forEach(a => { const k = nrm(a); if (!idx[k] || (!Number(idx[k].fee) && Number(x.fee))) idx[k] = x; }));
   const ck = checkedOf(p), seen = new Set();
   S.main.courses.forEach(c => allSubjects(c).forEach(s => { if (!ck[s.id]) return; quoteGroupsSel(s, p).forEach(g => {
     const cands = [...g.alts, g.label].map(a => idx[nrm(a)]).filter(Boolean), hit = cands.find(x => Number(x.fee) > 0) || cands[0] || null;
