@@ -1604,14 +1604,14 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 /* ───── 시간표 옆 과목 목록 (끌어다 놓기) ───── */
 .swrap.has-pal{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
 .smain{min-width:0}
-.opal{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.opal{position:sticky;top:calc(var(--toph,64px) + 12px);max-height:calc(100vh - var(--toph,64px) - 24px);display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
 .oph{padding:12px 14px 8px;display:flex;align-items:baseline;gap:8px}
 .oph b{font-size:14px;font-weight:800}
 .oph span{font-size:11px;color:var(--faint,#9aa0aa)}
 .opf{padding:0 12px 8px}
 .opf input{width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;font-size:13px;background:#f8f8fa;outline:none}
 .opf input:focus{border-color:#1e2434;background:#fff}
-.opb{overflow:auto;padding:0 12px 6px;flex:1}
+.opb{overflow:auto;overscroll-behavior:contain;padding:0 12px 6px;flex:1;scroll-behavior:auto}
 .ocg{border-top:1px solid #f0f1f4;padding:4px 0}
 .ocg:first-child{border-top:0}
 .och{display:flex;align-items:center;gap:7px;width:100%;padding:7px 2px;font-size:12.5px;font-weight:700;color:#3d414b;background:none;border:0;cursor:pointer;text-align:left}
@@ -1661,6 +1661,21 @@ table.tt{border-collapse:separate;border-spacing:0;width:100%;min-width:900px;fo
 .panel.sched .tt td .slot.f.clash input{color:#b32a40!important;padding-top:15px!important}
 .panel.sched .tt td .slot.f.clash::before{content:"겹침";position:absolute;right:5px;top:3px;font-size:9.5px;font-weight:800;color:#fff;background:#d9485e;border-radius:999px;padding:0 6px;line-height:15px;z-index:2;pointer-events:none}
 .ocnote li:first-child:not(:only-child){font-weight:600}
+
+/* 스크롤이 튀지 않게: 화면 위 내용이 바뀌어도 자동으로 끌려가지 않음, 휠은 브라우저 기본 속도 */
+html{scroll-behavior:auto!important}
+.panel.sched,.panel.sched *{overflow-anchor:none}
+.panel.sched .tscroll{overscroll-behavior-x:contain}
+
+/* 묶음 이름: '평일·격일' → 두 줄로 */
+.tt th.g,.pp-sched .t3 th.gl{white-space:nowrap;line-height:1.35}
+/* 단계 나눠 보기 (에펙 1~2 → 에펙1 / 에펙2) */
+.ocsub{display:none;width:100%;gap:5px;flex-wrap:wrap;padding:4px 0 2px 12px;position:relative}
+.ocsub::before{content:"";position:absolute;left:4px;top:2px;bottom:6px;width:2px;border-radius:2px;background:#dfe2e8}
+.ocsub.on{display:flex}
+.ocsub .ocs{font-size:11.5px;padding:4px 8px}
+.ocs .lvn{font-size:10px;color:#9aa0aa;font-weight:600;margin-left:-2px}
+.ocs.in .lvn{color:#9aa3b8}
 </style>
 </head>
 <body>
@@ -2102,13 +2117,19 @@ addEventListener("beforeunload", e => {
   if (LEAVE_OK) return;
   e.preventDefault(); e.returnValue = ""; return "";
 });
-let R_LAST = "";
+let R_LAST = "", USER_SCROLL = 0;
+["wheel", "touchmove", "keydown", "mousedown"].forEach(t => addEventListener(t, () => { USER_SCROLL = performance.now(); }, { passive: true, capture: true }));
 function render() {
   const rk = S.view + "|" + (S.cur || "") + "|" + S.mode, same = rk === R_LAST; R_LAST = rk;
   const ry = window.scrollY, ts0 = document.querySelector(".panel.sched .tscroll"), rl = ts0 ? ts0.scrollLeft : 0;
   renderBody();
-  if (same) { const back = () => { if (Math.abs(window.scrollY - ry) > 2) window.scrollTo(window.scrollX, ry); const t2 = document.querySelector(".panel.sched .tscroll"); if (t2 && t2.scrollLeft !== rl) t2.scrollLeft = rl; }; back(); requestAnimationFrame(back); setTimeout(back, 120); }
+  if (same) { const t0 = performance.now();
+    const back = () => { if (USER_SCROLL > t0) return; if (Math.abs(window.scrollY - ry) > 2) window.scrollTo({ left: window.scrollX, top: ry, behavior: "instant" }); const t2 = document.querySelector(".panel.sched .tscroll"); if (t2 && t2.scrollLeft !== rl) t2.scrollLeft = rl; };
+    back(); requestAnimationFrame(back); }
 }
+const gLab = t => esc(t).replace(/\s*[·・]\s*/g, "<br>");
+function setTopH() { const t = document.querySelector(".top"); if (t) document.documentElement.style.setProperty("--toph", t.offsetHeight + "px"); }
+addEventListener("resize", setTopH);
 function renderBody() {
   histSync();
   saveUI();
@@ -2127,6 +2148,7 @@ function renderBody() {
     : `<div class="pg pg1">${heroHTML(p)}${boardHTML(p)}${sumHTML(p)}</div>${printImgsHTML(p)}<div class="pg pg2">${p ? `<div class="pghead ponly2">${esc(S.main?.brand || "")}<b>${esc(p.name)} 님 수업 일정</b></div>` : ""}${schedHTML(p)}</div>`);
   try { qSync(); } catch (e) { console.error(e); }
   try { OC.apply(); } catch (e) { console.error(e); }
+  try { setTopH(); } catch (e) {}
 }
 const TBI = {
   users: '<path d="M16 19v-1.2a3.8 3.8 0 0 0-3.8-3.8H7.8A3.8 3.8 0 0 0 4 17.8V19"/><circle cx="10" cy="7.5" r="3.5"/><path d="M20 19v-1.1a3.4 3.4 0 0 0-2.6-3.3M15.2 4.3a3.5 3.5 0 0 1 0 6.4"/>',
@@ -2271,7 +2293,7 @@ function pSchedPage(p) {
   const used = r => months.some(mo => ["", "|2"].some(sfx => String((p.cells || {})[r.id + "|" + mo.i + sfx] || "").trim()));
   const anyUsed = S.main.sched.groups.some(g => g.rows.some(used));
   const groups = S.main.sched.groups.map(g => ({ ...g, rows: anyUsed ? g.rows.filter(used) : g.rows })).filter(g => g.rows.length);
-  const tt = groups.map(g => g.rows.map((r, ri) => `<tr${ri === 0 ? ' class="gtop"' : ""}>${ri === 0 ? `<th class="pg" rowspan="${g.rows.length}">${esc(g.label)}</th>` : ""}<th class="ptm">${esc(r.label)}</th>${months.map(mo => { const L = ["", "|2"].map(sfx => [String((p.cells || {})[r.id + "|" + mo.i + sfx] || "").trim(), sfx]).filter(x => x[0]); if (!L.length) return "<td></td>"; return `<td${L.length > 1 ? ' class="two"' : ""}>${L.map(([v, sfx]) => { const room = pRoom(p, r.label, mo.i, v, sfx); return `<div class="pcl" style="--ac:${subjColor(v)}"><b>${esc(v)}${dayTag(p, r.id + "|" + mo.i + sfx, v)}</b>${room ? `<small>${esc(room)}</small>` : ""}</div>`; }).join("")}</td>`; }).join("")}</tr>`).join("")).join("");
+  const tt = groups.map(g => g.rows.map((r, ri) => `<tr${ri === 0 ? ' class="gtop"' : ""}>${ri === 0 ? `<th class="pg" rowspan="${g.rows.length}">${gLab(g.label)}</th>` : ""}<th class="ptm">${esc(r.label)}</th>${months.map(mo => { const L = ["", "|2"].map(sfx => [String((p.cells || {})[r.id + "|" + mo.i + sfx] || "").trim(), sfx]).filter(x => x[0]); if (!L.length) return "<td></td>"; return `<td${L.length > 1 ? ' class="two"' : ""}>${L.map(([v, sfx]) => { const room = pRoom(p, r.label, mo.i, v, sfx); return `<div class="pcl" style="--ac:${subjColor(v)}"><b>${esc(v)}${dayTag(p, r.id + "|" + mo.i + sfx, v)}</b>${room ? `<small>${esc(room)}</small>` : ""}</div>`; }).join("")}</td>`; }).join("")}</tr>`).join("")).join("");
   const timetable = `<div class="psec"><h3><i></i>시간표</h3><table class="pcal">${cols}<thead><tr><th colspan="2" class="pcorner">시간</th>${months.map(mo => `<th class="pmh">${mo.m}월${mo.m === 1 || mo.i === 0 ? `<small>${mo.y}</small>` : ""}</th>`).join("")}</tr></thead><tbody>${tt}</tbody></table></div>`;
   /* 전체 학사일정: 평일반·주말반 따로, 달마다 개강·종강 */
   /* 수업 목록: 듣는 순서대로 달·시간·과목·강의장 */
@@ -2348,7 +2370,7 @@ function pSched2(p) {
       h += `<td class="on two">${L.map(([v, sfx]) => bar(r, k, v, sfx, true)).join("")}</td>`; k++; }
     return h; };
   const cols = `<colgroup><col style="width:9mm"><col style="width:21mm">${months.map(() => "<col>").join("")}</colgroup>`;
-  const tt = gs.map(g => g.rows.map((r, ri) => `<tr${ri === 0 ? ' class="gt"' : ""}>${ri === 0 ? `<th class="gl" rowspan="${g.rows.length}">${esc(g.label)}</th>` : ""}<th class="tm">${esc(r.label).replace("~", "<i>~</i>")}</th>${rowHTML(r)}</tr>`).join("")).join("");
+  const tt = gs.map(g => g.rows.map((r, ri) => `<tr${ri === 0 ? ' class="gt"' : ""}>${ri === 0 ? `<th class="gl" rowspan="${g.rows.length}">${gLab(g.label)}</th>` : ""}<th class="tm">${esc(r.label).replace("~", "<i>~</i>")}</th>${rowHTML(r)}</tr>`).join("")).join("");
   const timetable = `<div class="psec s3"><h3><i></i>시간표</h3><table class="t3">${cols}<thead><tr><th colspan="2" class="cn">시간</th>${months.map(mo => `<th class="${mo.i % 2 ? "alt" : ""}"><b>${mo.m}</b>월${mo.m === 1 || mo.i === 0 ? `<small>${mo.y}</small>` : ""}</th>`).join("")}</tr></thead><tbody>${tt}</tbody></table></div>`;
   const yms = new Set(months.map(mo => mo.y + "-" + String(mo.m).padStart(2, "0"))), kinds = acadKinds(p);
   const md = d => { const x = ymd(d); return x ? `${x.getMonth() + 1}.${String(x.getDate()).padStart(2, "0")}<em>${WD[x.getDay()]}</em>` : "-"; };
@@ -2410,7 +2432,7 @@ function cSchedPage(p) {
   const val = (r, i) => ["", "|2"].map(sfx => [String((p.cells || {})[r.id + "|" + i + sfx] || "").trim(), sfx]).filter(x => x[0]);
   const used = g => g.rows.some(r => months.some(mo => val(r, mo.i).length));
   const gs = S.main.sched.groups.some(used) ? S.main.sched.groups.filter(used) : S.main.sched.groups;
-  const tt = gs.map(g => g.rows.map((r, ri) => `<tr>${ri === 0 ? `<th class="cg" rowspan="${g.rows.length}">${esc(g.label)}</th>` : ""}<th class="ct">${esc(r.label)}</th>${months.map(mo => { const L = val(r, mo.i); return `<td>${L.map(([v, sfx]) => { const room = pRoom(p, r.label, mo.i, v, sfx); return `<div class="cv"><b>${esc(v)}${dayTag(p, r.id + "|" + mo.i + sfx, v)}</b>${room ? `<small>(${esc(room)})</small>` : ""}</div>`; }).join("")}</td>`; }).join("")}</tr>`).join("")).join("");
+  const tt = gs.map(g => g.rows.map((r, ri) => `<tr>${ri === 0 ? `<th class="cg" rowspan="${g.rows.length}">${gLab(g.label)}</th>` : ""}<th class="ct">${esc(r.label)}</th>${months.map(mo => { const L = val(r, mo.i); return `<td>${L.map(([v, sfx]) => { const room = pRoom(p, r.label, mo.i, v, sfx); return `<div class="cv"><b>${esc(v)}${dayTag(p, r.id + "|" + mo.i + sfx, v)}</b>${room ? `<small>(${esc(room)})</small>` : ""}</div>`; }).join("")}</td>`; }).join("")}</tr>`).join("")).join("");
   const timetable = `<table class="ctt"><colgroup><col style="width:9mm"><col style="width:24mm">${months.map(() => "<col>").join("")}</colgroup>
     <thead><tr><th colspan="${n + 2}" class="ccap">시간표</th></tr><tr><th colspan="2">시간</th>${months.map(mo => `<th>${mo.m}월${mo.i === 0 || mo.m === 1 ? `<small>${mo.y}</small>` : ""}</th>`).join("")}</tr></thead><tbody>${tt}</tbody></table>`;
   const yms = new Set(months.map(mo => mo.y + "-" + String(mo.m).padStart(2, "0"))), kinds = acadKinds(p);
@@ -3117,9 +3139,15 @@ const OC = (() => {
   const subjById = id => { for (const c of S.main.courses) { const s = allSubjects(c).find(x => x.id === id); if (s) return { c, s }; } return null; };
   const namesOf = s => [s.name, ...(String(s.note || "").split(/\s*[,，/]\s*/).filter(Boolean))];
   /* 학생 시간표 칸 위치로 바꾸기 */
-  function cellsFor(p, names) {
+  /* 단계: 에펙 1~2 → ["1","2"] (개월 단위는 단계로 보지 않음) */
+  const levelsOf = (s, p) => { const ps = partsOf(s); if (!ps.lv || /개월/.test(s.level || "")) return []; return (partSel(p, s, "lv") || []).slice(); };
+  /* 시트 이름의 단계: 에펙1 → [1], AI프롬프트1,2 → [1,2], 숫자 없으면 [] */
+  const lvOfE = e => { const m = String(e.name).replace(/\s/g, "").match(/(\d+(?:[.,\-~]\d+)*)$/); return m ? m[1].split(/[.,\-~]/).map(String) : []; };
+  function cellsFor(p, names, lv) {
     const out = {}, labels = monthLabels(p), st = startYM(p), s0 = st.y * 12 + st.m - 1;
-    OPEN.forSubject(names).forEach(e => {
+    let L = OPEN.forSubject(names);
+    if (lv) { const hit = L.filter(e => lvOfE(e).includes(String(lv))); if (hit.length) L = hit; }
+    L.forEach(e => {
       const i = e.ym - s0; if (i < 0 || i >= labels.length) return;
       const wk = e.day === "주말", t = String(e.time).replace(/\s/g, "");
       for (const g of S.main.sched.groups) { if (/주말/.test(g.label) !== wk || !rowLive(g, p, i)) continue;
@@ -3153,7 +3181,13 @@ const OC = (() => {
     const has = new Set(Object.values(p.cells || {}).map(v => OPEN.base(v)).filter(Boolean));
     const placed = s => has.has(OPEN.base(s.name));
     const n = s => { if (!OPEN.list()) return ""; const busy = taken(p), k = Object.entries(cellsFor(p, namesOf(s))).filter(([key, L]) => L.some(e => !clash(busy, +key.split("|")[1], e))).length; return `<small>${k ? k + "곳" : "없음"}</small>`; };
-    const chip = (c, s, val) => `<span class="ocs${placed(s) ? " in" : ""}${cur && cur.sid === s.id ? " sel" : ""}" draggable="true" tabindex="0" role="button" data-sched-subject="${esc(val)}" data-oc="${esc(s.id)}" style="--ac:rgb(${courseRGB(c).join(",")})">${esc(val)}${n(s)}</span>`;
+    const cellNames = new Set(Object.values(p.cells || {}).map(v => String(v).replace(/\s/g, "")));
+    const chip = (c, s, val) => { const lvs = levelsOf(s, p), rgb = courseRGB(c).join(",");
+      const main = `<span class="ocs${placed(s) ? " in" : ""}${cur && cur.sid === s.id && !cur.lv ? " sel" : ""}" draggable="true" tabindex="0" role="button" data-sched-subject="${esc(val)}" data-oc="${esc(s.id)}" style="--ac:rgb(${rgb})"${lvs.length > 1 ? ` title="누르면 ${esc(s.name)}${lvs[0]}~${lvs[lvs.length - 1]}를 따로 고를 수 있고, 그대로 넣으면 ${lvs[0]}단계부터 다음 달로 이어서 넣습니다"` : ""}>${esc(val)}${n(s)}</span>`;
+      if (lvs.length < 2) return main;
+      const subs = lvs.map(k => { const nm = s.name.replace(/\s+$/, "") + k, inn = [...cellNames].some(v => OPEN.base(v) === OPEN.base(s.name) && v.endsWith(k));
+        return `<span class="ocs${inn ? " in" : ""}${cur && cur.sid === s.id && cur.lv === k ? " sel" : ""}" draggable="true" tabindex="0" role="button" data-sched-subject="${esc(nm)}" data-oc="${esc(s.id)}" data-oclv="${esc(k)}" style="--ac:rgb(${rgb})">${esc(nm)}</span>`; }).join("");
+      return main + `<div class="ocsub${cur && cur.sid === s.id ? " on" : ""}" data-ocsub="${esc(s.id)}">${subs}</div>`; };
     const isShut = id => id === "mine" ? !!closed[id] : !closed["o:" + id];
     const grp = (id, title, list, rgb) => `<div class="ocg${isShut(id) ? " shut" : ""}" data-ocg="${esc(id)}"${rgb ? ` style="--ac:${rgb}"` : ""}><button type="button" class="och" data-octog="${esc(id)}"><i></i>${esc(title)}<em>${list.length}</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ocl">${list.join("")}</div></div>`;
     const groups = [grp("mine", "이 학생이 고른 과목", mine.map(({ c, s }) => chip(c, s, schedName(s, p))), "rgb(30,36,52)")];
@@ -3164,9 +3198,11 @@ const OC = (() => {
   }
   function filter() { const k = q.replace(/\s/g, "").toLowerCase();
     document.querySelectorAll(".opal .ocg").forEach(g => { let any = false; g.querySelectorAll(".ocs").forEach(c => { const hit = !k || c.textContent.replace(/\s/g, "").toLowerCase().includes(k); c.classList.toggle("hide", !hit); if (hit) any = true; }); g.classList.toggle("hide", !any); g.classList.toggle("force", !!k && any); }); }
-  function show(sid, value) {
+  function show(sid, value, lv) {
     const p = curPlan(), x = subjById(sid); if (!p || !x) return;
-    cur = { sid, value, names: namesOf(x.s), cells: cellsFor(p, namesOf(x.s)) };
+    const lvs = levelsOf(x.s, p), chain = !lv && lvs.length > 1 ? lvs : null;
+    /* 1~2처럼 묶인 과목은 첫 단계가 열리는 자리를 보여 주고, 넣으면 다음 단계를 이어서 넣음 */
+    cur = { sid, value, lv: lv || null, chain, names: namesOf(x.s), cells: cellsFor(p, namesOf(x.s), lv || (chain ? chain[0] : null)) };
     apply();
   }
   function hide() { cur = null; apply(); }
@@ -3176,9 +3212,11 @@ const OC = (() => {
     document.querySelectorAll(".slot.clash").forEach(x => x.classList.remove("clash"));
     if (p) placedClashes(p).forEach(pair => pair.forEach(x => { const inp = document.querySelector(`input[data-cell="${CSS.escape(x.k)}"]`); const sl = inp && inp.closest(".slot"); if (sl) { sl.classList.add("clash"); sl.title = `${pair[0].v} · ${pair[1].v} 시간이 겹칩니다`; } }));
     document.querySelectorAll(".ocs.sel").forEach(x => x.classList.remove("sel"));
+    if (!cur) document.querySelectorAll(".ocsub.on").forEach(x => x.classList.remove("on"));
     const bar = document.getElementById("ocbar");
     if (!cur || !p) { if (bar) { bar.classList.remove("on"); bar.innerHTML = `<span>${OPEN.list() ? "왼쪽 과목을 끌어다 놓거나 눌러 보세요. 열리는 칸이 초록으로 뜹니다." : "개설 시간표를 불러오는 중입니다…"}</span>`; } return; }
-    document.querySelectorAll(`.ocs[data-oc="${CSS.escape(cur.sid)}"]`).forEach(x => x.classList.add("sel"));
+    document.querySelectorAll(`.ocs[data-oc="${CSS.escape(cur.sid)}"]`).forEach(x => { if ((x.dataset.oclv || null) === cur.lv) x.classList.add("sel"); });
+    document.querySelectorAll(".ocsub").forEach(x => x.classList.toggle("on", x.dataset.ocsub === cur.sid));
     let ok = 0; const busy = taken(p);
     Object.entries(cur.cells).forEach(([k, L]) => { const td = document.querySelector(`td[data-sched-key="${CSS.escape(k)}"]`); if (!td) return;
       const i = +k.split("|")[1], free = L.filter(e => !clash(busy, i, e));
@@ -3187,15 +3225,34 @@ const OC = (() => {
       td.classList.add("oc"); td.dataset.ocn = free.map(e => `${e.name} · ${dl(e)}`).join("\n");
       const days = [...new Set(free.map(dl))].join("·"), same = free.every(e => OPEN.base(e.name) === OPEN.base(cur.value)), nm = [...new Set(free.map(e => e.name))].join("/");
       td.dataset.ocl = td.classList.contains("f") || same ? days : nm + "\n" + days; ok++; });
-    if (bar) { bar.classList.add("on"); bar.innerHTML = `<span><b>${esc(cur.value)}</b> ${ok ? `다른 수업과 안 겹치는 자리 ${ok}곳 · 연두색 칸에 놓거나 눌러 넣으세요` : OPEN.list() ? "이 학생 기간 안에 안 겹치게 넣을 자리가 없어요. 필요하면 직접 칸에 놓아도 됩니다" : "개설 시간표를 불러오는 중입니다"}</span><button type="button" class="btn sm" data-ocx>닫기</button>`; }
+    if (bar) { bar.classList.add("on"); bar.innerHTML = `<span><b>${esc(cur.value)}</b> ${cur.chain ? `(${esc(cur.chain[0])}단계 자리 · 넣으면 ${esc(cur.chain.slice(1).join("·"))}단계를 다음 달로 이어서 넣어요) ` : ""}${ok ? `다른 수업과 안 겹치는 자리 ${ok}곳 · 연두색 칸에 놓거나 눌러 넣으세요` : OPEN.list() ? "이 학생 기간 안에 안 겹치게 넣을 자리가 없어요. 필요하면 직접 칸에 놓아도 됩니다" : "개설 시간표를 불러오는 중입니다"}</span><button type="button" class="btn sm" data-ocx>닫기</button>`; }
   }
   /* 칸에 넣을 이름과 요일 표시: 그 칸에 열리는 수업 (월수/화목이 둘 다면 비어 있는 쪽 먼저) */
   function pick(p, base) { if (!cur || !cur.cells[base]) return null; const L = cur.cells[base]; const used = new Set(["", "|2"].map(x => (p.ttMeta || {})[base + x]?.dl).filter(Boolean)); return L.find(e => !used.has(dl(e))) || L[0]; }
+  const meta = e => ({ eid: e.id, name: e.name, sub: e.sub || "", dl: dl(e), time: e.time, dept: e.dept });
+  function put(p, base, e) { const key = !String(p.cells[base] || "").trim() ? base : !String(p.cells[base + "|2"] || "").trim() ? base + "|2" : null; if (!key) return null;
+    p.cells[key] = e.name; p.ttMeta = p.ttMeta || {}; p.ttMeta[key] = meta(e); if (p.rooms) delete p.rooms[key]; if (key !== base) { p.extraSlots = p.extraSlots || {}; p.extraSlots[base] = true; } return key; }
+  let lastChain = [];
   function place(p, key, base, e) {
-    p.ttMeta = p.ttMeta || {};
-    if (e) { p.cells[key] = e.name; p.ttMeta[key] = { eid: e.id, name: e.name, sub: e.sub || "", dl: dl(e), time: e.time, dept: e.dept }; }
+    p.ttMeta = p.ttMeta || {}; lastChain = [];
+    if (e) { p.cells[key] = e.name; p.ttMeta[key] = meta(e); }
     if (cur) { const x = subjById(cur.sid); if (x && !checkedOf(p)[x.s.id]) { p.checked = p.checked || {}; p.checked[x.s.id] = true; } }
+    /* 다음 단계 이어 넣기: 앞 단계 다음 달부터, 같은 시간·같은 요일을 먼저, 없으면 가장 빠른 안 겹치는 자리 */
+    if (cur && cur.chain && e) {
+      const got = lvOfE(e); if (got.length > 1 && cur.chain.every(k => got.includes(k))) return;   /* 한 수업에 1~2가 다 들어 있으면 끝 */
+      let prev = { e, i: +base.split("|")[1], row: base.split("|")[0] };
+      lastChain.push({ name: e.name, i: prev.i });
+      for (const k of cur.chain.slice(1)) {
+        const cells = cellsFor(p, cur.names, k), busy = taken(p), opts = [];
+        Object.entries(cells).forEach(([b, L]) => { const i = +b.split("|")[1]; if (i <= prev.i) return; L.forEach(x => { if (lvOfE(x).length && !lvOfE(x).includes(k)) return; if (!clash(busy, i, x)) opts.push({ b, i, x }); }); });
+        opts.sort((a, c) => (a.i - c.i) || ((a.b.split("|")[0] === prev.row ? 0 : 1) - (c.b.split("|")[0] === prev.row ? 0 : 1)) || ((dl(a.x) === dl(prev.e) ? 0 : 1) - (dl(c.x) === dl(prev.e) ? 0 : 1)));
+        const o = opts[0]; if (!o) { lastChain.push({ name: cur.names[0] + k, i: -1 }); break; }
+        if (!put(p, o.b, o.x)) break;
+        lastChain.push({ name: o.x.name, i: o.i }); prev = { e: o.x, i: o.i, row: o.b.split("|")[0] };
+      }
+    }
   }
+  const chainMsg = p => lastChain.length > 1 ? lastChain.map(c => c.i < 0 ? `${c.name}은(는) 열리는 자리가 없어 못 넣었어요` : `${c.name} ${colYM(p, c.i).m}월`).join(" → ") : "";
   /* 상담 전에 확인할 것: 단계 순서, 같은 과목 두 번 */
   function notes(p) {
     const cells = p.cells || {}, first = {}, cnt = {}, out = [];
@@ -3212,20 +3269,20 @@ const OC = (() => {
   /* 다시 그려도 보던 자리 그대로 (화면 위치 · 과목 목록 스크롤) */
   let opbTop = 0;
   document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("opb")) opbTop = e.target.scrollTop; }, true);
-  function keep(fn) { const y = window.scrollY, x = window.scrollX, ts = document.querySelector(".panel.sched .tscroll"), tl = ts ? ts.scrollLeft : 0; fn();
-    const back = () => { window.scrollTo(x, y); const t2 = document.querySelector(".panel.sched .tscroll"); if (t2) t2.scrollLeft = tl; const o = document.querySelector(".opal .opb"); if (o) o.scrollTop = opbTop; };
+  function keep(fn) { const y = window.scrollY, x = window.scrollX, ts = document.querySelector(".panel.sched .tscroll"), tl = ts ? ts.scrollLeft : 0, t0 = performance.now(); fn();
+    const back = () => { if (USER_SCROLL > t0) return; if (Math.abs(window.scrollY - y) > 2) window.scrollTo({ left: x, top: y, behavior: "instant" }); const t2 = document.querySelector(".panel.sched .tscroll"); if (t2) t2.scrollLeft = tl; const o = document.querySelector(".opal .opb"); if (o) o.scrollTop = opbTop; };
     back(); requestAnimationFrame(back); }
   /* 이벤트 */
   document.addEventListener("click", e => {
     const tg = e.target.closest?.("[data-octog]"); if (tg) { const id = tg.dataset.octog, k = id === "mine" ? id : "o:" + id; if (closed[k]) delete closed[k]; else closed[k] = 1; saveClosed(); tg.parentElement.classList.toggle("shut", id === "mine" ? !!closed[k] : !closed[k]); return; }
     if (e.target.closest?.("[data-ocx]")) { hide(); return; }
-    const c = e.target.closest?.(".ocs"); if (c) { if (cur && cur.sid === c.dataset.oc) hide(); else show(c.dataset.oc, c.dataset.schedSubject); return; }
+    const c = e.target.closest?.(".ocs"); if (c) { const lv = c.dataset.oclv || null; if (cur && cur.sid === c.dataset.oc && cur.lv === lv) hide(); else show(c.dataset.oc, c.dataset.schedSubject, lv); return; }
     const tx = e.target.closest?.("td.ocx"); if (tx && cur) { e.preventDefault(); e.stopPropagation(); toast(`이 자리는 ${tx.dataset.ocn || "다른 수업과 겹쳐요"}. 다른 칸을 골라 주세요.`); return; }
     const td = e.target.closest?.("td.oc"); const p = curPlan();
     if (td && cur && p && !S.pub) { e.preventDefault(); e.stopPropagation();
       const base = td.dataset.schedKey, cells = p.cells || {}; const key = !String(cells[base] || "").trim() ? base : !String(cells[base + "|2"] || "").trim() ? base + "|2" : null; if (!key) return;
       p.cells = cells; p.rooms = p.rooms || {}; p.extraSlots = p.extraSlots || {}; const ent = pick(p, base); place(p, key, base, ent); if (!ent) p.cells[key] = cur.value;
-      delete p.rooms[key]; if (key !== base) p.extraSlots[base] = true; const v = p.cells[key]; cur = null; savePlan(p, true); sugHide(); keep(render); toast(`'${v}'을(를) 시간표에 넣었어요`); }
+      delete p.rooms[key]; if (key !== base) p.extraSlots[base] = true; const v = p.cells[key], cm = chainMsg(p); cur = null; savePlan(p, true); sugHide(); keep(render); toast(cm ? `넣었어요: ${cm}` : `'${v}'을(를) 시간표에 넣었어요`); }
   }, true);
   document.addEventListener("keydown", e => { const c = e.target.closest?.(".ocs,[data-octog]"); if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); c.click(); } if (e.key === "Escape" && cur) hide(); });
   let comp = false;
@@ -3235,7 +3292,7 @@ const OC = (() => {
   /* 처음 한 번 시트를 읽어 오면 목록 숫자·초록 칸을 다시 그림 */
   let asked = false;
   function ensure() { if (asked) return; asked = true; OPEN.load().then(() => { if (curPlan() && !S.pub && !document.querySelector("#layer .mask")) keep(render); }); }
-  return { keep, palette: p => { ensure(); return palette(p); }, notes, apply: () => { apply(); filter(); const o = document.querySelector(".opal .opb"); if (o && opbTop) o.scrollTop = opbTop; }, show, hide, pick, place, active: () => !!cur, cur: () => cur };
+  return { chainMsg, keep, palette: p => { ensure(); return palette(p); }, notes, apply: () => { apply(); filter(); const o = document.querySelector(".opal .opb"); if (o && opbTop) o.scrollTop = opbTop; }, show, hide, pick, place, active: () => !!cur, cur: () => cur };
 })();
 let scheduleDrag = null;
 function clearScheduleDrop(){document.querySelectorAll('.sched-drop,.sched-full').forEach(el=>el.classList.remove('sched-drop','sched-full'));}
@@ -3252,7 +3309,7 @@ document.addEventListener('dragstart',e=>{
   const src=grip?.dataset.schedMove||'', value=src?String(p.cells?.[src]||'').trim():chip.dataset.schedSubject;
   if(!value){e.preventDefault();return;}
   scheduleDrag={plan:p.id,src,value,oc:chip?.dataset.oc||''};
-  if(chip&&chip.dataset.oc) setTimeout(()=>OC.show(chip.dataset.oc,value),0);
+  if(chip&&chip.dataset.oc) setTimeout(()=>OC.show(chip.dataset.oc,value,chip.dataset.oclv||null),0);
   e.dataTransfer.setData('text/plain',value);e.dataTransfer.effectAllowed=src?'move':'copy';
 });
 document.addEventListener('dragover',e=>{
@@ -3269,16 +3326,20 @@ document.addEventListener('drop',e=>{
   if(d.src) removeScheduleSlot(p,d.src);
   const ent=d.oc?OC.pick(p,base):null;
   p.cells[key]=d.value; delete p.rooms[key];if(key!==base)p.extraSlots[base]=true;
-  if(d.oc){const wasX=td.classList.contains('ocx');OC.place(p,key,base,ent);if(wasX)setTimeout(()=>toast('다른 수업과 시간이 겹치는 자리에 넣었어요. 빨간 칸을 확인해 주세요.'),50);else if(!ent&&OC.active())setTimeout(()=>toast('개설 시간표에 없는 칸이라 직접 넣었어요. 일정을 한 번 더 확인해 주세요.'),50);OC.hide();}
+  if(d.oc){const wasX=td.classList.contains('ocx');OC.place(p,key,base,ent);const cm=OC.chainMsg(p);if(cm)setTimeout(()=>toast('넣었어요: '+cm),50);else if(wasX)setTimeout(()=>toast('다른 수업과 시간이 겹치는 자리에 넣었어요. 빨간 칸을 확인해 주세요.'),50);else if(!ent&&OC.active())setTimeout(()=>toast('개설 시간표에 없는 칸이라 직접 넣었어요. 일정을 한 번 더 확인해 주세요.'),50);OC.hide();}
   savePlan(p,true);sugHide();OC.keep(render);if(!d.oc||OC.cur()===null)toast(d.src?'시간표 과목을 이동했어요':'시간표에 과목을 추가했어요');
 });
+(()=>{let vy=0,raf=0;const step=()=>{if(!vy){raf=0;return}window.scrollBy(0,vy);raf=requestAnimationFrame(step)};
+  document.addEventListener('dragover',e=>{if(!scheduleDrag){vy=0;return}const h=innerHeight,top=(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--toph'))||64)+40,y=e.clientY;
+    vy=y<top?-Math.ceil((top-y)/8):y>h-60?Math.ceil((y-(h-60))/8):0;vy=Math.max(-8,Math.min(8,vy));if(vy&&!raf)raf=requestAnimationFrame(step)});
+  ['drop','dragend'].forEach(t=>document.addEventListener(t,()=>{vy=0}));})();
 document.addEventListener('dragend',()=>{const d=scheduleDrag;scheduleDrag=null;clearScheduleDrop();if(d&&d.oc)setTimeout(()=>{if(OC.active()&&!document.querySelector('td.sched-drop'))OC.hide()},0);});
 function schedHTML(p) {
   const sc = S.main.sched, ed = S.mode === "edit", labels = monthLabels(p), cells = (p && p.cells) || {};
   const start = Number(p?.startMonth) || (new Date().getMonth() + 1);
   const liveG = g => labels.some((_, i) => rowLive(g, p, i)) || g.rows.some(r => labels.some((_, i) => String(cells[r.id + "|" + i] || "").trim()));
   const body = sc.groups.filter(g => ed || !p || liveG(g)).map(g => g.rows.map((r, ri) => `<tr>
-      ${ri === 0 ? `<th class="g" rowspan="${g.rows.length}">${esc(g.label)}</th>` : ""}
+      ${ri === 0 ? `<th class="g" rowspan="${g.rows.length}">${gLab(g.label)}</th>` : ""}
       <th class="t">${ed ? `<input data-row="${esc(r.id)}" value="${esc(r.label)}" aria-label="시간"><button class="x" data-act="delRow" data-g="${esc(g.id)}" data-r="${esc(r.id)}" aria-label="이 줄 삭제">×</button>` : esc(r.label)}</th>
       ${labels.map((_, i) => cellTD(r, i, labels, p, cells, g)).join("")}
     </tr>`).join("") + (ed ? `<tr class="noprint"><th class="g"></th><th class="t"><button class="btn sm" data-act="addRow" data-g="${esc(g.id)}">+ ${esc(g.label)} 시간 줄</button></th><td colspan="${labels.length}"></td></tr>` : "")).join("");
