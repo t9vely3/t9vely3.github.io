@@ -1683,6 +1683,9 @@ html{scroll-behavior:auto!important}
 .rowc .ocs.in{background:#1e2434;border-color:#1e2434;color:#fff}
 .rowc .ocsub{width:auto;padding:0 0 0 10px}
 .rowc .ocsub::before{top:4px;bottom:4px}
+
+.btn.sclear.warn{background:#fdecef;border-color:#e8a3ae;color:#b32a40}
+button.btn[data-sact="undo"]:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
@@ -2014,8 +2017,34 @@ async function mergeLatest(p) {
   const a = document.activeElement;
   if (!document.querySelector("#layer .mask") && !(a && a.matches && a.matches("input,textarea,select"))) setTimeout(() => render(), 0);
 }
+/* ───── 되돌리기: 시간표·체크가 바뀔 때마다 바로 전 상태를 기억 (학생별 30번까지) ───── */
+const UNDO = {}, UNDO_LAST = {}; let UNDO_SKIP = false;
+const undoState = p => JSON.stringify({ cells: p.cells || {}, ttMeta: p.ttMeta || {}, rooms: p.rooms || {}, extraSlots: p.extraSlots || {}, checked: p.checked || {}, parts: p.parts || {} });
+function undoSeen(p) { if (p && !(p.id in UNDO_LAST)) UNDO_LAST[p.id] = undoState(p); }
+function undoTrack(p) {
+  if (!p || UNDO_SKIP) return; const now = undoState(p), prev = UNDO_LAST[p.id];
+  if (prev != null && prev !== now) { const L = UNDO[p.id] = UNDO[p.id] || []; L.push(prev); if (L.length > 30) L.shift(); }
+  UNDO_LAST[p.id] = now;
+}
+function undoPlan() {
+  const p = curPlan(); if (!p || S.pub) return; const L = UNDO[p.id] || []; if (!L.length) { toast("되돌릴 내용이 없어요"); return; }
+  const st = JSON.parse(L.pop()); Object.assign(p, st); UNDO_LAST[p.id] = undoState(p);
+  UNDO_SKIP = true; try { savePlan(p, true); } finally { UNDO_SKIP = false; }
+  OC.keep(render); toast("바로 전으로 되돌렸어요");
+}
+let clearArm = 0;
+function clearSchedule(btn) {
+  const p = curPlan(); if (!p || S.pub) return;
+  if (!Object.values(p.cells || {}).some(v => String(v || "").trim())) { toast("비울 과목이 없어요"); return; }
+  if (Date.now() - clearArm > 3000) { clearArm = Date.now(); if (btn) { btn.textContent = "한 번 더 누르면 비워져요"; btn.classList.add("warn"); setTimeout(() => { if (btn.isConnected) { btn.textContent = "전체 비우기"; btn.classList.remove("warn"); } }, 3000); } return; }
+  clearArm = 0; p.cells = {}; p.ttMeta = {}; p.rooms = {}; p.extraSlots = {};
+  savePlan(p, true); OC.keep(render); toast("시간표를 모두 비웠어요. '되돌리기'로 다시 살릴 수 있어요");
+}
+document.addEventListener("click", e => { const b = e.target.closest?.("[data-sact]"); if (!b) return; e.preventDefault(); if (b.dataset.sact === "undo") undoPlan(); else if (b.dataset.sact === "clear") clearSchedule(b); });
+document.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "z" && !e.target.closest?.("input,textarea,select,[contenteditable]") && curPlan() && !S.pub && S.view === "road") { e.preventDefault(); undoPlan(); } });
 function savePlan(p, now) {
   if (S.pub) return;
+  undoTrack(p);
   syncRooms(p);
   p.updatedAt = Date.now();
   queue("plan_" + p.id, async () => {
@@ -3139,8 +3168,9 @@ function removeScheduleSlot(p,key) {
   if (!second && hasExtra(p,k)) {
     if (p.cells[k+"|2"]) p.cells[k]=p.cells[k+"|2"]; else delete p.cells[k];
     if (p.rooms[k+"|2"]) p.rooms[k]=p.rooms[k+"|2"]; else delete p.rooms[k];
-    delete p.cells[k+"|2"]; delete p.rooms[k+"|2"]; delete p.extraSlots[k];
-  } else { delete p.cells[key]; delete p.rooms[key]; if(second) delete p.extraSlots[k]; }
+    p.ttMeta=p.ttMeta||{}; if (p.ttMeta[k+"|2"]) p.ttMeta[k]=p.ttMeta[k+"|2"]; else delete p.ttMeta[k];
+    delete p.cells[k+"|2"]; delete p.rooms[k+"|2"]; delete p.ttMeta[k+"|2"]; delete p.extraSlots[k];
+  } else { delete p.cells[key]; delete p.rooms[key]; if (p.ttMeta) delete p.ttMeta[key]; if(second) delete p.extraSlots[k]; }
 }
 /* ───── 시간표 옆 과목 목록: 끌어다 놓으면 그 과목이 열리는 칸만 초록으로 ───── */
 const OC = (() => {
@@ -3246,26 +3276,63 @@ const OC = (() => {
   function put(p, base, e) { const key = !String(p.cells[base] || "").trim() ? base : !String(p.cells[base + "|2"] || "").trim() ? base + "|2" : null; if (!key) return null;
     p.cells[key] = e.name; p.ttMeta = p.ttMeta || {}; p.ttMeta[key] = meta(e); if (p.rooms) delete p.rooms[key]; if (key !== base) { p.extraSlots = p.extraSlots || {}; p.extraSlots[base] = true; } return key; }
   let lastChain = [];
-  function place(p, key, base, e) {
-    p.ttMeta = p.ttMeta || {}; lastChain = [];
-    if (e) { p.cells[key] = e.name; p.ttMeta[key] = meta(e); }
-    if (cur) { const x = subjById(cur.sid); if (x && !checkedOf(p)[x.s.id]) { p.checked = p.checked || {}; p.checked[x.s.id] = true; } }
-    /* 다음 단계 이어 넣기: 앞 단계 다음 달부터, 같은 시간·같은 요일을 먼저, 없으면 가장 빠른 안 겹치는 자리 */
-    if (cur && cur.chain && e) {
-      const got = lvOfE(e); if (got.length > 1 && cur.chain.every(k => got.includes(k))) return;   /* 한 수업에 1~2가 다 들어 있으면 끝 */
-      let prev = { e, i: +base.split("|")[1], row: base.split("|")[0] };
-      lastChain.push({ name: e.name, i: prev.i });
-      for (const k of cur.chain.slice(1)) {
-        const cells = cellsFor(p, cur.names, k), busy = taken(p), opts = [];
-        Object.entries(cells).forEach(([b, L]) => { const i = +b.split("|")[1]; if (i <= prev.i) return; L.forEach(x => { if (lvOfE(x).length && !lvOfE(x).includes(k)) return; if (!clash(busy, i, x)) opts.push({ b, i, x }); }); });
-        opts.sort((a, c) => (a.i - c.i) || ((a.b.split("|")[0] === prev.row ? 0 : 1) - (c.b.split("|")[0] === prev.row ? 0 : 1)) || ((dl(a.x) === dl(prev.e) ? 0 : 1) - (dl(c.x) === dl(prev.e) ? 0 : 1)));
-        const o = opts[0]; if (!o) { lastChain.push({ name: cur.names[0] + k, i: -1 }); break; }
-        if (!put(p, o.b, o.x)) break;
-        lastChain.push({ name: o.x.name, i: o.i }); prev = { e: o.x, i: o.i, row: o.b.split("|")[0] };
+  /* 칸 이름: 시트 수업이 'AI프롬프트1,2'처럼 묶여 있어도 넣는 단계 이름(AI프롬프트2)으로 */
+  const stem = s => String(s.name || "").replace(/\s+$/, "");
+  const lab = (s, e, k) => !k ? (e ? e.name : stem(s)) : (e && lvOfE(e).length === 1 && lvOfE(e)[0] === String(k) ? e.name : stem(s) + k);
+  function putV(p, base, v, e) { const key = !String(p.cells[base] || "").trim() ? base : !String(p.cells[base + "|2"] || "").trim() ? base + "|2" : null; if (!key) return null;
+    p.cells[key] = v; p.ttMeta = p.ttMeta || {}; if (e) p.ttMeta[key] = { ...meta(e), name: v }; else delete p.ttMeta[key]; if (p.rooms) delete p.rooms[key]; if (key !== base) { p.extraSlots = p.extraSlots || {}; p.extraSlots[base] = true; } return key; }
+  /* 다음 단계 이어 넣기: 앞 단계 다음 달부터 · 같은 시간·같은 요일 먼저 · 없으면 가장 빠른 안 겹치는 자리 · 시간표에 자리가 없으면 같은 줄 다음 달 */
+  function chainFrom(p, s, rest, prev) {
+    const names = namesOf(s), n = monthLabels(p).length;
+    for (const k of rest) {
+      const cells = cellsFor(p, names, k), busy = taken(p), opts = [];
+      Object.entries(cells).forEach(([b, L]) => { const i = +b.split("|")[1]; if (i <= prev.i) return; L.forEach(x => { if (lvOfE(x).length && !lvOfE(x).includes(String(k))) return; if (!clash(busy, i, x)) opts.push({ b, i, x }); }); });
+      /* 평일 학생은 평일로, 주말 학생은 주말로: 바로 다음 2개월 안에 같은 쪽 자리가 있으면 그걸 먼저 */
+      const wkOf = r => S.main.sched.groups.some(g => /주말/.test(g.label) && g.rows.some(x => x.id === r)), pw = wkOf(prev.row);
+      opts.sort((a, c) => (a.i - c.i) || ((a.b.split("|")[0] === prev.row ? 0 : 1) - (c.b.split("|")[0] === prev.row ? 0 : 1)) || ((prev.dl && dl(a.x) === prev.dl ? 0 : 1) - (prev.dl && dl(c.x) === prev.dl ? 0 : 1)));
+      const near = opts.filter(o => wkOf(o.b.split("|")[0]) === pw && o.i <= prev.i + 2);
+      const use = o => { if (!putV(p, o.b, lab(s, o.x, k), o.x)) return false; lastChain.push({ name: lab(s, o.x, k), i: o.i }); prev = { i: o.i, row: o.b.split("|")[0], dl: dl(o.x) }; return true; };
+      if (near[0] && use(near[0])) continue;
+      /* 시간표 자료에 가까운 자리가 없으면: 바로 다음 달 같은 시간대(3월부터는 같은 시작 시간의 격일 줄)에 그대로 */
+      const i2 = prev.i + 1; let ok = false;
+      if (i2 < n) {
+        const g0 = S.main.sched.groups.find(g => g.rows.some(r => r.id === prev.row)), r0 = g0 && g0.rows.find(r => r.id === prev.row), st0 = mins(r0 ? r0.label : "");
+        let g = g0, r = r0;
+        if (g0 && !rowLive(g0, p, i2) && st0) { let best = null; S.main.sched.groups.forEach(gg => { if (/주말/.test(gg.label) !== /주말/.test(g0.label) || !rowLive(gg, p, i2)) return; gg.rows.forEach(rr => { const t = mins(rr.label); if (!t) return; const d = Math.abs(t[0] - st0[0]); if (!best || d < best.d) best = { d, g: gg, r: rr }; }); }); if (best) { g = best.g; r = best.r; } }
+        const b2 = r ? r.id + "|" + i2 : null, busy2 = taken(p), t2 = r ? mins(r.label) : null;
+        const hit = t2 && busy2.some(b => b.i === i2 && b.wk === /주말/.test(g.label) && gHit(b.g, gOf(prev.dl || "", false)) && b.t[0] < t2[1] && t2[0] < b.t[1]);
+        if (b2 && g && rowLive(g, p, i2) && !hit && putV(p, b2, stem(s) + k, null)) { const kk = String(p.cells[b2] || "").trim() === stem(s) + k ? b2 : b2 + "|2"; if (prev.dl) p.ttMeta[kk] = { name: stem(s) + k, dl: prev.dl, time: r.label }; lastChain.push({ name: stem(s) + k, i: i2, guess: true }); prev = { ...prev, i: i2, row: r.id }; ok = true; }
       }
+      if (ok) continue;
+      if (opts[0] && use(opts[0])) continue;
+      lastChain.push({ name: stem(s) + k, i: -1 }); break;
     }
   }
-  const chainMsg = p => lastChain.length > 1 ? lastChain.map(c => c.i < 0 ? `${c.name}은(는) 열리는 자리가 없어 못 넣었어요` : `${c.name} ${colYM(p, c.i).m}월`).join(" → ") : "";
+  function place(p, key, base, e) {
+    p.ttMeta = p.ttMeta || {}; lastChain = [];
+    const x = cur ? subjById(cur.sid) : null, k0 = cur ? (cur.lv || (cur.chain ? cur.chain[0] : null)) : null;
+    if (e) { p.cells[key] = x ? lab(x.s, e, k0) : e.name; p.ttMeta[key] = { ...meta(e), name: p.cells[key] }; }
+    if (x && !checkedOf(p)[x.s.id]) { p.checked = p.checked || {}; p.checked[x.s.id] = true; }
+    if (cur && cur.chain && e && x) { lastChain.push({ name: p.cells[key], i: +base.split("|")[1] }); chainFrom(p, x.s, cur.chain.slice(1), { i: +base.split("|")[1], row: base.split("|")[0], dl: dl(e) }); }
+  }
+  /* 시간표 안에서 칸을 옮기면: 그 자리의 수업 정보로 바꾸고, 뒤 단계(에펙2 등)도 다음 달로 따라 옮김 */
+  function afterMove(p, key, base, value) {
+    lastChain = []; const sid = OPEN.subjectFor(value, p), x = sid ? subjById(sid) : null; if (!x) return;
+    const v = String(value).replace(/\s/g, ""), lvs = levelsOf(x.s, p);
+    let k = (v.match(/(\d+)$/) || [])[1] || null; const range = /\d+\s*[~\-]\s*\d+$/.test(String(value));
+    if (range && lvs.length) k = lvs[0];
+    const i = +base.split("|")[1], L = (cellsFor(p, namesOf(x.s), k)[base] || []).filter(e => !k || !lvOfE(e).length || lvOfE(e).includes(String(k)));
+    const e = L[0] || null;
+    if (e) { p.cells[key] = lab(x.s, e, k); p.ttMeta = p.ttMeta || {}; p.ttMeta[key] = { ...meta(e), name: p.cells[key] }; } else { if (range && k) p.cells[key] = stem(x.s) + k; if (p.ttMeta) delete p.ttMeta[key]; }
+    if (!k || lvs.length < 2 || !lvs.includes(String(k)) || String(k) === lvs[lvs.length - 1]) return;
+    const rest = lvs.slice(lvs.indexOf(String(k)) + 1), sb = OPEN.base(x.s.name);
+    /* 원래 있던 뒤 단계 칸은 지우고 새로 이어 넣음 */
+    Object.keys(p.cells || {}).forEach(c => { if (c === key) return; const cv = String(p.cells[c] || "").replace(/\s/g, ""), m = cv.match(/(\d+)$/); if (!m || !rest.includes(m[1])) return;
+      if (OPEN.subjectFor(p.cells[c], p) === sid || OPEN.base(cv) === sb) removeScheduleSlot(p, c); });
+    lastChain.push({ name: p.cells[key], i });
+    chainFrom(p, x.s, rest, { i, row: base.split("|")[0], dl: e ? dl(e) : (p.ttMeta?.[key]?.dl || "") });
+  }
+  const chainMsg = p => lastChain.length > 1 ? lastChain.map(c => c.i < 0 ? `${c.name}은(는) 넣을 자리가 없어 못 넣었어요` : `${c.name} ${colYM(p, c.i).m}월${c.guess ? "(같은 시간)" : ""}`).join(" → ") : "";
   /* 상담 전에 확인할 것: 단계 순서, 같은 과목 두 번 */
   function notes(p) {
     const cells = p.cells || {}, first = {}, cnt = {}, out = [];
@@ -3305,7 +3372,7 @@ const OC = (() => {
   /* 처음 한 번 시트를 읽어 오면 목록 숫자·초록 칸을 다시 그림 */
   let asked = false;
   function ensure() { if (asked) return; asked = true; OPEN.load().then(() => { if (curPlan() && !S.pub && !document.querySelector("#layer .mask")) keep(render); }); }
-  return { chip: (c, s, val, p, top) => chipHTML(c, s, val, p, top), chainMsg, keep, palette: p => { ensure(); return palette(p); }, notes, apply: () => { apply(); filter(); const o = document.querySelector(".opal .opb"); if (o && opbTop) o.scrollTop = opbTop; }, show, hide, pick, place, active: () => !!cur, cur: () => cur };
+  return { afterMove, chip: (c, s, val, p, top) => chipHTML(c, s, val, p, top), chainMsg, keep, palette: p => { ensure(); return palette(p); }, notes, apply: () => { apply(); filter(); const o = document.querySelector(".opal .opb"); if (o && opbTop) o.scrollTop = opbTop; }, show, hide, pick, place, active: () => !!cur, cur: () => cur };
 })();
 let scheduleDrag = null;
 function clearScheduleDrop(){document.querySelectorAll('.sched-drop,.sched-full').forEach(el=>el.classList.remove('sched-drop','sched-full'));}
@@ -3339,6 +3406,7 @@ document.addEventListener('drop',e=>{
   if(d.src) removeScheduleSlot(p,d.src);
   const ent=d.oc?OC.pick(p,base):null;
   p.cells[key]=d.value; delete p.rooms[key];if(key!==base)p.extraSlots[base]=true;
+  if(d.src&&!d.oc){try{OC.afterMove(p,key,base,d.value)}catch(err){console.error(err)}const cm=OC.chainMsg(p);if(cm){savePlan(p,true);sugHide();OC.keep(render);toast('옮겼어요: '+cm);return}}
   if(d.oc){const wasX=td.classList.contains('ocx');OC.place(p,key,base,ent);const cm=OC.chainMsg(p);if(cm)setTimeout(()=>toast('넣었어요: '+cm),50);else if(wasX)setTimeout(()=>toast('다른 수업과 시간이 겹치는 자리에 넣었어요. 빨간 칸을 확인해 주세요.'),50);else if(!ent&&OC.active())setTimeout(()=>toast('개설 시간표에 없는 칸이라 직접 넣었어요. 일정을 한 번 더 확인해 주세요.'),50);OC.hide();}
   savePlan(p,true);sugHide();OC.keep(render);if(!d.oc||OC.cur()===null)toast(d.src?'시간표 과목을 이동했어요':'시간표에 과목을 추가했어요');
 });
@@ -3366,7 +3434,7 @@ function schedHTML(p) {
         ${p && !S.pub ? `<label class="noprint" style="font-size:13px;color:var(--sub)">시작 <select id="startYear">${[0, 1, 2].map(k => { const y = new Date().getFullYear() - 1 + k; return `<option value="${y}"${y === startYM(p).y ? " selected" : ""}>${y}년</option>`; }).join("")}</select> <select id="startMonth">${Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${i + 1 === start ? " selected" : ""}>${i + 1}월</option>`).join("")}</select></label>` : (S.pub ? "" : `<span class="hint noprint">상담 대상을 고르면 칸에 과목을 적을 수 있습니다.</span>`)}
         <div class="grow"></div>
         ${!S.pub && Store.cloud ? `<span class="hint noprint opsn">${S.opsState === "ok" ? `강의장: 운영계획표 시간표 기준 (${S.ops.length}반)` : S.opsState === "login" ? `강의장: 운영계획표에 로그인하면 그 시간표로 표시됩니다 <a href="/hongdae/" target="_blank" rel="noopener">운영계획표 열기</a>` : S.opsState === "wait" ? "강의장 자료 불러오는 중…" : S.tt ? "강의장: 관리파일 강의장 시간표 기준" : ""}</span>` : ""}
-        ${p && !S.pub ? `<a class="btn noprint" href="/v2/apps/timetable.html?plan=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">개설 시간표에서 잡기</a>` : ""}
+        ${p && !S.pub ? (undoSeen(p), `<button type="button" class="btn noprint" data-sact="undo"${(UNDO[p.id] || []).length ? "" : " disabled"} title="바로 전으로 (Ctrl+Z)">되돌리기</button><button type="button" class="btn noprint sclear" data-sact="clear">전체 비우기</button><a class="btn noprint" href="/v2/apps/timetable.html?plan=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">개설 시간표에서 잡기</a>`) : ""}
         ${p && Store.cloud && !S.pub ? `<button class="btn noprint" data-act="sendMgmt">${p.studentId ? "관리파일에 다시 보내기" : "수강생 관리파일로 보내기"}</button>` : ""}
         ${ed ? `<span class="noprint" style="font-size:13px;color:var(--sub)">공통 개월 수 <button class="btn sm" data-act="months" data-d="-1">−</button> <b>${Math.max(1, Math.min(24, Number(S.main.sched.months) || 12))}</b> <button class="btn sm" data-act="months" data-d="1">+</button></span>` : ""}
         ${p && !S.pub ? `<span class="noprint" style="font-size:13px;color:var(--sub)" title="이 학생만 표시 기간을 바꿉니다. 개설 시간표에서 먼 달 과목을 담으면 자동으로 늘어납니다.">이 학생 <button class="btn sm" data-act="pmonths" data-d="-1">−</button> <b>${labels.length}</b>개월 <button class="btn sm" data-act="pmonths" data-d="1">+</button></span>` : ""}
