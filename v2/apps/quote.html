@@ -493,7 +493,8 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
 .pend-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 6px 14px; max-height: 190px; overflow: auto; }
 .pend-row { display: grid; grid-template-columns: 1fr 110px 170px; gap: 6px; align-items: center; background: #fff; border: 0.5px solid #EEE3CC; border-radius: 5px; padding: 6px 8px; }
 .pend-row .nm { font-weight: 600; color: #1C1B19; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pend-row .nm small { display: block; font-weight: 400; color: #9C9890; font-size: 10.5px; }
+.pend-row .nm small { display: block; font-weight: 400; color: #9C9890; font-size: 10.5px; white-space: normal; line-height: 1.5; }
+.pend-row .nm small a { color: #B06A00; font-weight: 600; text-decoration: underline; }
 .pend-row input, .pend-row select { width: 100%; border: 0.5px solid #D8D3C8; border-radius: 4px; padding: 5px 6px; font: inherit; font-size: 12px; background: #fff; }
 
 .list-item { cursor: pointer; align-items: center; }
@@ -2011,18 +2012,30 @@ function renderPendingFees() {
   const all = []; MASTER.departments.forEach(d => (d.processes || []).forEach(p => (p.courses || []).forEach(c => all.push({ c, d, p }))));
   const pend = all.filter(x => x.c.roadmapPendingFee && !Number(x.c.fee));
   if (!pend.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  /* 단계만 다른 과목(웹툰1~6, 크리에이터굿즈23·24 …)은 한 줄로 묶어서: 금액을 한 번 넣으면 모든 단계에 같이 들어감 */
+  const baseOf = t => String(t || '').replace(/\s*\d+(\s*[~\-]\s*\d+)?\s*$/, '').trim() || String(t || '').trim();
+  const nk = t => String(t || '').toLowerCase().replace(/[\s()\[\]·.,_\-]/g, '');
+  const groups = []; const gi = {};
+  pend.forEach(x => { const b = baseOf(x.c.subject), k = nk(b); if (!(k in gi)) { gi[k] = groups.length; groups.push({ base: b, list: [] }); } groups[gi[k]].list.push(x); });
   const priced = all.filter(x => Number(x.c.fee) > 0).sort((a, b) => String(a.c.subject).localeCompare(String(b.c.subject), 'ko'));
+  /* 같은 과목의 다른 단계에 이미 금액이 있으면 그 금액을 바로 쓸 수 있게 */
+  groups.forEach(g => { g.sib = priced.find(x => nk(baseOf(x.c.subject)) === nk(g.base)) || null; });
   const opts = '<option value="">기존 과목과 같은 과목…</option>' + priced.map(x => `<option value="${esc(x.c.id)}">${esc(x.c.subject)} · ${fmt(x.c.fee)}원 (${esc(x.d.name)})</option>`).join('');
+  const lvTxt = g => { const n = g.list.map(x => (String(x.c.subject).match(/(\d+)\s*$/) || [])[1]).filter(Boolean); return n.length > 1 ? `${g.base} ${n.join('·')}단계 (${g.list.length}개)` : g.list[0].c.subject; };
   box.style.display = '';
-  box.innerHTML = `<b>수강료 미설정 과목 ${pend.length}개 — 로드맵에서 자동으로 등록된 0원 과목입니다. 금액을 넣거나, 같은 과목을 골라 연결해 주세요.</b><div class="pend-list">${pend.map(x => `<div class="pend-row" data-cid="${esc(x.c.id)}"><div class="nm" title="${esc(x.c.subject)}">${esc(x.c.subject)}<small>${esc(x.d.name)} · ${esc(x.p.name)}</small></div><input type="number" min="0" step="1000" placeholder="금액(원)" data-pfee><select data-plink>${opts}</select></div>`).join('')}</div>`;
+  box.innerHTML = `<b>수강료 미설정 과목 ${pend.length}개 — 로드맵에서 자동으로 등록된 0원 과목입니다. 단계만 다른 과목은 한 줄로 묶었고, 금액을 한 번 넣으면 모든 단계에 같이 들어갑니다.</b><div class="pend-list">${groups.map((g, i) => `<div class="pend-row" data-g="${i}"><div class="nm" title="${esc(g.list.map(x => x.c.subject).join(', '))}">${esc(lvTxt(g))}<small>${esc(g.list[0].d.name)} · ${esc(g.list[0].p.name)}${g.sib ? `<br><a href="#" data-psib title="${esc(g.sib.c.subject)} ${fmt(g.sib.c.fee)}원">→ ${esc(g.sib.c.subject)} 금액(${fmt(g.sib.c.fee)}원)으로 모두 채우기</a>` : ''}</small></div><input type="number" min="0" step="1000" placeholder="금액(원)" data-pfee><select data-plink>${opts}</select></div>`).join('')}</div>`;
+  const setFee = (g, v) => { g.list.forEach(x => { x.c.fee = v; delete x.c.roadmapPendingFee; x.c.desc = String(x.c.desc || '').replace(/로드맵 자동 등록 · .*$/, '').trim(); }); saveMaster(); renderMasterModal(); };
   box.querySelectorAll('.pend-row').forEach(row => {
-    const x = pend.find(y => y.c.id === row.dataset.cid); if (!x) return;
-    row.querySelector('[data-pfee]').onchange = e => { const v = Number(e.target.value) || 0; if (!v) return; x.c.fee = v; delete x.c.roadmapPendingFee; x.c.desc = String(x.c.desc || '').replace(/로드맵 자동 등록 · .*$/, '').trim(); saveMaster(); renderMasterModal(); };
+    const g = groups[+row.dataset.g]; if (!g) return;
+    const inp = row.querySelector('[data-pfee]');
+    inp.onchange = e => { const v = Number(e.target.value) || 0; if (v) setFee(g, v); };
+    inp.onkeydown = e => { if (e.key === 'Enter') { const v = Number(inp.value) || 0; if (v) setFee(g, v); } };
+    const sb = row.querySelector('[data-psib]'); if (sb) sb.onclick = e => { e.preventDefault(); setFee(g, Number(g.sib.c.fee)); };
     row.querySelector('[data-plink]').onchange = e => {
       const t = priced.find(y => y.c.id === e.target.value); if (!t) return;
       t.c.aliases = Array.isArray(t.c.aliases) ? t.c.aliases : [];
-      if (!t.c.aliases.includes(x.c.subject)) t.c.aliases.push(x.c.subject);
-      x.p.courses = x.p.courses.filter(c => c.id !== x.c.id);
+      g.list.forEach(x => { if (!t.c.aliases.includes(x.c.subject)) t.c.aliases.push(x.c.subject); x.p.courses = x.p.courses.filter(c => c.id !== x.c.id); });
+      if (!t.c.aliases.includes(g.base) && g.list.length > 1) t.c.aliases.push(g.base);
       saveMaster(); renderMasterModal();
     };
   });
