@@ -478,6 +478,30 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
   .q-row, .q-policy-list li, .q-promo-item { page-break-inside: avoid; break-inside: avoid; }
   .q-summary-box, .q-bottom-section, .q-promotions-box, .q-policies { page-break-inside: avoid; break-inside: avoid; }
 }
+
+/* 마스터 편집 창: 크게, 각 칸 제목은 칸 위에 고정 (내용이 제목 위로 비치지 않게) */
+#masterModal .modal { max-width: min(1680px, 96vw); width: 96vw; height: 94vh; max-height: 94vh; }
+#masterModal .master-grid { grid-template-columns: 210px 240px 1fr; height: calc(94vh - 290px); min-height: 360px; }
+#masterModal .col-deps, #masterModal .col-procs, #masterModal .col-courses { max-height: none; height: 100%; }
+#masterModal .col-courses { padding: 0 14px 12px; }
+#masterModal .col-courses > .col-header { margin: 0 -14px 0 !important; padding: 10px 14px !important; }
+#masterModal .col-header { z-index: 3; }
+#masterCourses > .master-row:first-child { position: sticky; top: 33px; z-index: 2; background: #fff; padding-top: 8px; padding-bottom: 6px; border-bottom: 0.5px solid #ECE8DE; }
+/* 수강료 미설정 과목 정리 */
+.pend-box { border: 1px solid #F0D9A8; background: #FFFAF0; border-radius: 6px; padding: 12px 14px; margin-bottom: 12px; font-size: 12px; color: #6B4D12; }
+.pend-box > b { display: block; font-size: 12.5px; margin-bottom: 8px; }
+.pend-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 6px 14px; max-height: 190px; overflow: auto; }
+.pend-row { display: grid; grid-template-columns: 1fr 110px 170px; gap: 6px; align-items: center; background: #fff; border: 0.5px solid #EEE3CC; border-radius: 5px; padding: 6px 8px; }
+.pend-row .nm { font-weight: 600; color: #1C1B19; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pend-row .nm small { display: block; font-weight: 400; color: #9C9890; font-size: 10.5px; }
+.pend-row input, .pend-row select { width: 100%; border: 0.5px solid #D8D3C8; border-radius: 4px; padding: 5px 6px; font: inherit; font-size: 12px; background: #fff; }
+
+.list-item { cursor: pointer; align-items: center; }
+.list-item .nm-txt { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list-item .ed-x { background: none; border: none; color: inherit; opacity: 0; cursor: pointer; font-size: 13px; padding: 2px 6px; flex-shrink: 0; border-radius: 3px; }
+.list-item:hover .ed-x, .list-item.active .ed-x { opacity: .55; }
+.list-item .ed-x:hover { opacity: 1; background: rgba(127,127,127,.15); }
+.list-item input.rename, .list-item input.rename-meta { background: rgba(255,255,255,.12); border-bottom: 1px solid currentColor; }
 </style>
 </head>
 <body>
@@ -616,6 +640,7 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
           <span>미성년자 체크 시 시수가 입력된 과목은 <b>시수 × 시간당 단가</b>로 자동 계산됩니다.</span>
           <label class="rate-ctrl">미성년자 시간당 단가 <input type="number" id="masterMinorRate" min="0" step="50" value="9750"> 원</label>
         </div>
+        <div class="pend-box" id="masterPending" style="display:none"></div>
         <div class="master-grid">
           <div class="col-deps">
             <div class="col-header">학과</div>
@@ -1977,6 +2002,31 @@ function addAddon(kind) {
   saveMaster();
   renderAddonsEditor();
 }
+/* ===== 로드맵에서 자동 등록된 '수강료 미설정(0원)' 과목 정리 =====
+   · 금액을 바로 넣거나
+   · '기존 과목과 같은 과목'을 고르면: 이 0원 과목은 지우고, 그 과목에 이 이름을 '다른 이름'으로 붙여 둠
+     → 다음부터 로드맵에서 이 이름으로 와도 그 과목 금액으로 바로 잡힘 */
+function renderPendingFees() {
+  const box = document.getElementById('masterPending'); if (!box) return;
+  const all = []; MASTER.departments.forEach(d => (d.processes || []).forEach(p => (p.courses || []).forEach(c => all.push({ c, d, p }))));
+  const pend = all.filter(x => x.c.roadmapPendingFee && !Number(x.c.fee));
+  if (!pend.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const priced = all.filter(x => Number(x.c.fee) > 0).sort((a, b) => String(a.c.subject).localeCompare(String(b.c.subject), 'ko'));
+  const opts = '<option value="">기존 과목과 같은 과목…</option>' + priced.map(x => `<option value="${esc(x.c.id)}">${esc(x.c.subject)} · ${fmt(x.c.fee)}원 (${esc(x.d.name)})</option>`).join('');
+  box.style.display = '';
+  box.innerHTML = `<b>수강료 미설정 과목 ${pend.length}개 — 로드맵에서 자동으로 등록된 0원 과목입니다. 금액을 넣거나, 같은 과목을 골라 연결해 주세요.</b><div class="pend-list">${pend.map(x => `<div class="pend-row" data-cid="${esc(x.c.id)}"><div class="nm" title="${esc(x.c.subject)}">${esc(x.c.subject)}<small>${esc(x.d.name)} · ${esc(x.p.name)}</small></div><input type="number" min="0" step="1000" placeholder="금액(원)" data-pfee><select data-plink>${opts}</select></div>`).join('')}</div>`;
+  box.querySelectorAll('.pend-row').forEach(row => {
+    const x = pend.find(y => y.c.id === row.dataset.cid); if (!x) return;
+    row.querySelector('[data-pfee]').onchange = e => { const v = Number(e.target.value) || 0; if (!v) return; x.c.fee = v; delete x.c.roadmapPendingFee; x.c.desc = String(x.c.desc || '').replace(/로드맵 자동 등록 · .*$/, '').trim(); saveMaster(); renderMasterModal(); };
+    row.querySelector('[data-plink]').onchange = e => {
+      const t = priced.find(y => y.c.id === e.target.value); if (!t) return;
+      t.c.aliases = Array.isArray(t.c.aliases) ? t.c.aliases : [];
+      if (!t.c.aliases.includes(x.c.subject)) t.c.aliases.push(x.c.subject);
+      x.p.courses = x.p.courses.filter(c => c.id !== x.c.id);
+      saveMaster(); renderMasterModal();
+    };
+  });
+}
 function getMasterDept() { return MASTER.departments.find(d => d.id === state.masterEditDept); }
 function getMasterProc() {
   const d = getMasterDept();
@@ -2022,7 +2072,10 @@ function renderMasterModal() {
   MASTER.departments.forEach(d => {
     const el = document.createElement('div');
     el.className = 'list-item' + (d.id === state.masterEditDept ? ' active' : '');
-    el.innerHTML = `<div class="label-wrap"><input class="rename" value="${esc(d.name)}"></div><button class="del-x" title="삭제">×</button>`;
+    const renD = state.masterRenameDept === d.id;
+    el.innerHTML = renD
+      ? `<div class="label-wrap"><input class="rename" value="${esc(d.name)}"></div><button class="del-x" title="삭제">×</button>`
+      : `<div class="label-wrap"><div class="nm-txt">${esc(d.name)}</div></div><button class="ed-x" title="이름 고치기">✎</button><button class="del-x" title="삭제">×</button>`;
     el.onclick = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.classList.contains('del-x')) return;
       state.masterEditDept = d.id;
@@ -2044,10 +2097,16 @@ function renderMasterModal() {
       masterDragCourseId = null;
       moveMasterCourse(cid, d.id, null);
     };
-    el.querySelector('input').onchange = (e) => { d.name = e.target.value; saveMaster(); };
-    /* 선택 안 된 학과는 눌러도 글자 수정이 아니라 '선택'이 되게 (선택된 뒤에 눌러야 이름 수정) */
-    if (d.id !== state.masterEditDept) el.querySelectorAll('input').forEach(i => { i.readOnly = true; i.tabIndex = -1; i.addEventListener('mousedown', ev => ev.preventDefault()); });
-    el.querySelector('input').onclick = (e) => { e.stopPropagation(); if (d.id !== state.masterEditDept) { state.masterEditDept = d.id; state.masterEditProc = d.processes[0]?.id || null; renderMasterModal(); } };
+    /* 줄 어디를 눌러도 선택, 이름은 ✎ 를 눌러 고침 */
+    const edD = el.querySelector('.ed-x');
+    if (edD) edD.onclick = (e) => { e.stopPropagation(); state.masterRenameDept = d.id; state.masterEditDept = d.id; state.masterEditProc = state.masterEditProc && d.processes.some(x => x.id === state.masterEditProc) ? state.masterEditProc : (d.processes[0]?.id || null); renderMasterModal(); const i = document.querySelector('#masterDeps .list-item.active input'); if (i) { i.focus(); i.select(); } };
+    const inD = el.querySelector('input');
+    if (inD) {
+      inD.onclick = (e) => e.stopPropagation();
+      inD.onchange = (e) => { d.name = e.target.value; saveMaster(); };
+      const done = () => { if (state.masterRenameDept !== d.id) return; d.name = inD.value; state.masterRenameDept = null; saveMaster(); renderMasterModal(); };
+      inD.onblur = done; inD.onkeydown = (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); inD.blur(); } };
+    }
     el.querySelector('.del-x').onclick = (e) => {
       e.stopPropagation();
       if (!confirm(`"${d.name}" 학과 전체를 삭제할까요?\n(이 학과의 모든 과정·과목이 사라집니다)`)) return;
@@ -2084,11 +2143,19 @@ function renderMasterModal() {
     dept.processes.forEach(p => {
       const el = document.createElement('div');
       el.className = 'list-item' + (p.id === state.masterEditProc ? ' active' : '');
-      el.innerHTML = `
+      const renP = state.masterRenameProc === p.id;
+      el.innerHTML = renP ? `
         <div class="label-wrap">
           <input class="rename" value="${esc(p.name)}" placeholder="과정명">
           <input class="rename-meta" value="${esc(p.duration)}" placeholder="기간 (예: 6개월)">
         </div>
+        <button class="del-x" title="삭제">×</button>
+      ` : `
+        <div class="label-wrap">
+          <div class="nm-txt">${esc(p.name || '(이름 없음)')}</div>
+          <div class="item-meta">${esc(p.duration || '기간 없음')}</div>
+        </div>
+        <button class="ed-x" title="이름·기간 고치기">✎</button>
         <button class="del-x" title="삭제">×</button>
       `;
       el.onclick = (e) => {
@@ -2111,12 +2178,19 @@ function renderMasterModal() {
         masterDragCourseId = null;
         moveMasterCourse(cid, dept.id, p.id);
       };
+      /* 줄 어디를 눌러도 선택, 이름·기간은 ✎ 를 눌러 고침 */
+      const edP = el.querySelector('.ed-x');
+      if (edP) edP.onclick = (e) => { e.stopPropagation(); state.masterRenameProc = p.id; state.masterEditProc = p.id; renderMasterModal(); const i = document.querySelector('#masterProcs .list-item.active input'); if (i) { i.focus(); i.select(); } };
       const inputs = el.querySelectorAll('input');
-      inputs[0].onchange = (e) => { p.name = e.target.value; saveMaster(); };
-      inputs[1].onchange = (e) => { p.duration = e.target.value; saveMaster(); };
-      /* 선택 안 된 과정은 눌러도 글자 수정이 아니라 '선택'이 되게 (선택된 뒤에 눌러야 이름·기간 수정) */
-      if (p.id !== state.masterEditProc) inputs.forEach(i => { i.readOnly = true; i.tabIndex = -1; i.addEventListener('mousedown', ev => ev.preventDefault()); });
-      inputs.forEach(i => i.onclick = (e) => { e.stopPropagation(); if (p.id !== state.masterEditProc) { state.masterEditProc = p.id; renderMasterModal(); } });
+      if (inputs.length) {
+        inputs[0].onchange = (e) => { p.name = e.target.value; saveMaster(); };
+        inputs[1].onchange = (e) => { p.duration = e.target.value; saveMaster(); };
+        inputs.forEach(i => {
+          i.onclick = (e) => e.stopPropagation();
+          i.onkeydown = (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); i.blur(); } };
+          i.onblur = (e) => { if (e.relatedTarget && el.contains(e.relatedTarget)) return; if (state.masterRenameProc !== p.id) return; p.name = inputs[0].value; p.duration = inputs[1].value; state.masterRenameProc = null; saveMaster(); renderMasterModal(); };
+        });
+      }
       el.querySelector('.del-x').onclick = (e) => {
         e.stopPropagation();
         if (!confirm(`"${p.name}" 과정을 삭제할까요?\n(이 과정의 모든 과목이 사라집니다)`)) return;
@@ -2141,6 +2215,7 @@ function renderMasterModal() {
     procsEl.appendChild(addProc);
   }
 
+  renderPendingFees();
   // ----- COURSES COLUMN -----
   const coursesEl = document.getElementById('masterCourses');
   coursesEl.innerHTML = '';
@@ -2940,11 +3015,12 @@ async function initApp() {
     MASTER.departments.forEach(function(d){ (d.processes || []).forEach(function(p){ (p.courses || []).forEach(function(c){ out.push({ c: c, d: d, p: p }); }); }); });
     return out;
   }
-  function sendMaster(){ if (ready()) post({ aixQuote: 'master', courses: allCourses().map(function(x){ return { subject: x.c.subject, fee: x.c.fee || 0, dept: x.d.name }; }) }); }
+  function sendMaster(){ if (ready()) post({ aixQuote: 'master', courses: allCourses().map(function(x){ return { subject: x.c.subject, fee: x.c.fee || 0, dept: x.d.name, aliases: x.c.aliases || [] }; }) }); }
   function apply(m){
     if (!ready()) { setTimeout(function(){ apply(m); }, 300); return; }
     var idx = {};
     allCourses().forEach(function(x){ var k = norm(x.c.subject); if (!idx[k]) idx[k] = x; });
+    allCourses().forEach(function(x){ (x.c.aliases || []).forEach(function(a){ var k = norm(a); if (!idx[k] || (!Number(idx[k].c.fee) && Number(x.c.fee))) idx[k] = x; }); });
     if (m.planId !== lastPlan) {
       if (lastPlan !== null) {           /* 다른 상담 대상으로 바꾸면 새 견적으로 시작 */
         try { state.editingQuoteId = null; resetAllSilent(); updateEditingBanner(); } catch (e) {}
