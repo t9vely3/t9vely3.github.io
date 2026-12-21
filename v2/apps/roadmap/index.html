@@ -1676,6 +1676,13 @@ html{scroll-behavior:auto!important}
 .ocsub .ocs{font-size:11.5px;padding:4px 8px}
 .ocs .lvn{font-size:10px;color:#9aa0aa;font-weight:600;margin-left:-2px}
 .ocs.in .lvn{color:#9aa3b8}
+
+/* 위쪽 선택 과목 칩도 시간표로 끌어 넣기 */
+.rowc .chips{align-items:center}
+.rowc .ocs{font-size:13px;padding:6px 11px;border-color:color-mix(in srgb,var(--ac) 30%,#fff);background:color-mix(in srgb,var(--ac) 8%,#fff)}
+.rowc .ocs.in{background:#1e2434;border-color:#1e2434;color:#fff}
+.rowc .ocsub{width:auto;padding:0 0 0 10px}
+.rowc .ocsub::before{top:4px;bottom:4px}
 </style>
 </head>
 <body>
@@ -2953,7 +2960,7 @@ function sumHTML(p) {
   const ck = checkedOf(p);
   const rows = S.main.courses.map(c => {
     const on = allSubjects(c).filter(s => ck[s.id]);
-    return on.length ? `<div class="rowc" style="--ac:rgb(${courseRGB(c).join(",")})"><b>${esc(c.name)}</b><div class="chips">${on.map(s => `<span class="chip"${S.pub ? "" : ` draggable="true" data-sched-subject="${esc(schedName(s, p))}" title="시간표로 끌어서 배치"`}>${esc(selLabel(s, p))}</span>`).join("")}</div></div>` : "";
+    return on.length ? `<div class="rowc" style="--ac:rgb(${courseRGB(c).join(",")})"><b>${esc(c.name)}</b><div class="chips">${on.map(s => S.pub || !p ? `<span class="chip">${esc(selLabel(s, p))}</span>` : OC.chip(c, s, schedName(s, p), p, true)).join("")}</div></div>` : "";
   }).join("");
   let qline = "";
   if (!S.pub) {
@@ -3180,26 +3187,27 @@ const OC = (() => {
     for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++) { const x = L[a], y = L[b];
       if (x.i === y.i && x.wk === y.wk && gHit(x.g, y.g) && x.t[0] < y.t[1] && y.t[0] < x.t[1]) out.push([x, y]); }
     return out; }
-  function palette(p) {
-    const ck = checkedOf(p), mine = [];
-    S.main.courses.forEach(c => allSubjects(c).forEach(s => { if (ck[s.id] && !s.qskip) mine.push({ c, s }); }));
+  function chipHTML(c, s, val, p, top) {
     const has = new Set(Object.values(p.cells || {}).map(v => OPEN.base(v)).filter(Boolean));
     const placed = s => has.has(OPEN.base(s.name));
     const n = s => { if (!OPEN.list()) return ""; const busy = taken(p), k = Object.entries(cellsFor(p, namesOf(s))).filter(([key, L]) => L.some(e => !clash(busy, +key.split("|")[1], e))).length; return `<small>${k ? k + "곳" : "없음"}</small>`; };
     const cellNames = new Set(Object.values(p.cells || {}).map(v => String(v).replace(/\s/g, "")));
-    const chip = (c, s, val) => { const lvs = levelsOf(s, p), rgb = courseRGB(c).join(",");
+    { const lvs = levelsOf(s, p), rgb = courseRGB(c).join(",");
       const main = `<span class="ocs${placed(s) ? " in" : ""}${cur && cur.sid === s.id && !cur.lv ? " sel" : ""}" draggable="true" tabindex="0" role="button" data-sched-subject="${esc(val)}" data-oc="${esc(s.id)}" style="--ac:rgb(${rgb})"${lvs.length > 1 ? ` title="누르면 ${esc(s.name)}${lvs[0]}~${lvs[lvs.length - 1]}를 따로 고를 수 있고, 그대로 넣으면 ${lvs[0]}단계부터 다음 달로 이어서 넣습니다"` : ""}>${esc(val)}${n(s)}</span>`;
       if (lvs.length < 2) return main;
       const subs = lvs.map(k => { const nm = s.name.replace(/\s+$/, "") + k, inn = [...cellNames].some(v => OPEN.base(v) === OPEN.base(s.name) && v.endsWith(k));
         return `<span class="ocs${inn ? " in" : ""}${cur && cur.sid === s.id && cur.lv === k ? " sel" : ""}" draggable="true" tabindex="0" role="button" data-sched-subject="${esc(nm)}" data-oc="${esc(s.id)}" data-oclv="${esc(k)}" style="--ac:rgb(${rgb})">${esc(nm)}</span>`; }).join("");
-      return main + `<div class="ocsub${cur && cur.sid === s.id ? " on" : ""}" data-ocsub="${esc(s.id)}">${subs}</div>`; };
+      return main + `<div class="ocsub${cur && cur.sid === s.id ? " on" : ""}" data-ocsub="${esc(s.id)}">${subs}</div>`; }
+  }
+  function palette(p) {
+    const chip = (c, s, val) => chipHTML(c, s, val, p);
     const isShut = id => id === "mine" ? !!closed[id] : !closed["o:" + id];
     const grp = (id, title, list, rgb) => `<div class="ocg${isShut(id) ? " shut" : ""}" data-ocg="${esc(id)}"${rgb ? ` style="--ac:${rgb}"` : ""}><button type="button" class="och" data-octog="${esc(id)}"><i></i>${esc(title)}<em>${list.length}</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ocl">${list.join("")}</div></div>`;
-    const groups = [grp("mine", "이 학생이 고른 과목", mine.map(({ c, s }) => chip(c, s, schedName(s, p))), "rgb(30,36,52)")];
+    const groups = [];
     S.main.courses.forEach(c => { const L = allSubjects(c).filter(s => !s.qskip); if (L.length) groups.push(grp("c:" + c.id, c.name, L.map(s => chip(c, s, s.name)), `rgb(${courseRGB(c).join(",")})`)); });
     return `<aside class="opal noprint"><div class="oph"><b>과목</b><span>${OPEN.list() ? (OPEN.list().length ? `개설 시간표 ${esc(OPEN.at() || "저장본")} 기준` : "개설 시간표를 읽지 못했어요") : "개설 시간표 불러오는 중…"}</span></div>
       <div class="opf"><input id="ocq" placeholder="과목 찾기" autocomplete="off" value="${esc(q)}"></div>
-      <div class="opb">${groups.join("")}</div><p class="opn">과목을 시간표로 끌어다 놓거나 눌러 보세요. 그 과목이 열리는 칸이 초록으로 뜹니다.</p></aside>`;
+      <div class="opb">${groups.join("")}</div><p class="opn">이 학생이 고른 과목은 위쪽 '선택 과목'에서 바로 끌어 오거나 눌러도 됩니다. 다른 과목은 여기서 고르세요.</p></aside>`;
   }
   function filter() { const k = q.replace(/\s/g, "").toLowerCase();
     document.querySelectorAll(".opal .ocg").forEach(g => { let any = false; g.querySelectorAll(".ocs").forEach(c => { const hit = !k || c.textContent.replace(/\s/g, "").toLowerCase().includes(k); c.classList.toggle("hide", !hit); if (hit) any = true; }); g.classList.toggle("hide", !any); g.classList.toggle("force", !!k && any); }); }
@@ -3297,7 +3305,7 @@ const OC = (() => {
   /* 처음 한 번 시트를 읽어 오면 목록 숫자·초록 칸을 다시 그림 */
   let asked = false;
   function ensure() { if (asked) return; asked = true; OPEN.load().then(() => { if (curPlan() && !S.pub && !document.querySelector("#layer .mask")) keep(render); }); }
-  return { chainMsg, keep, palette: p => { ensure(); return palette(p); }, notes, apply: () => { apply(); filter(); const o = document.querySelector(".opal .opb"); if (o && opbTop) o.scrollTop = opbTop; }, show, hide, pick, place, active: () => !!cur, cur: () => cur };
+  return { chip: (c, s, val, p, top) => chipHTML(c, s, val, p, top), chainMsg, keep, palette: p => { ensure(); return palette(p); }, notes, apply: () => { apply(); filter(); const o = document.querySelector(".opal .opb"); if (o && opbTop) o.scrollTop = opbTop; }, show, hide, pick, place, active: () => !!cur, cur: () => cur };
 })();
 let scheduleDrag = null;
 function clearScheduleDrop(){document.querySelectorAll('.sched-drop,.sched-full').forEach(el=>el.classList.remove('sched-drop','sched-full'));}
