@@ -2236,7 +2236,7 @@ function ttSync() {
   const p = S.pub ? null : curPlan(), dock = $("#tdock"), fr = $("#tframe"); if (!dock || !fr) return;
   const show = !S.pub && S.view === "tt", id = p ? p.id : "";
   dock.classList.toggle("hide", !show);
-  if (!T.loaded) { if (!show) return; T.loaded = true; T.plan = id; fr.src = TT_URL + (id ? "&plan=" + encodeURIComponent(id) : ""); return; }
+  if (!T.loaded) { if (!show) return; T.loaded = true; T.plan = id; fr.src = TT_URL + (id ? "&plan=" + encodeURIComponent(id) : "") + "&v=" + Date.now(); return; }
   if (T.plan !== id) { T.plan = id; try { fr.contentWindow.postMessage({ aixRoadmap: "plan", planId: id }, location.origin); } catch (e) {} }
 }
 window.addEventListener("message", e => {
@@ -2901,7 +2901,7 @@ function qSync() {
   dock.classList.toggle("hide", S.pub || S.view !== "quote");
   if (S.pub || (!p && S.view !== "quote" && !Q.tried)) return;
   if (!Q.tried) {
-    Q.tried = true; fr.src = QUOTE_URL;
+    Q.tried = true; fr.src = QUOTE_URL + "&v=" + Date.now();   /* 매번 최신 견적서를 받아오도록 (예전 파일이 남아 있지 않게) */
     /* 견적서는 따로 로그인(견적서 계정)이 필요함: 로그인 화면이 떠 있으면 숨기지 않고 그대로 보여 줌 */
     const qLock = () => { try { const l = fr.contentDocument && fr.contentDocument.getElementById("lockScreen"); return !!l && getComputedStyle(l).display !== "none"; } catch (e) { return false; } };
     Q.timer = setTimeout(function chk() { if (Q.ready) { $("#qoff").classList.add("hide"); return; }
