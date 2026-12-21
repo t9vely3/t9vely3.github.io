@@ -297,6 +297,9 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
 .list-item input.rename { background: transparent; border: none; color: inherit; font-size: 13px; font-family: inherit; padding: 0; outline: none; width: 100%; }
 .list-item input.rename-meta { background: transparent; border: none; color: inherit; font-size: 10px; font-family: inherit; padding: 0; outline: none; width: 100%; margin-top: 2px; }
 .list-item.active input { color: #FAF8F4; }
+.list-item:not(.active), .list-item:not(.active) input[readonly] { cursor: pointer; }
+.list-item:not(.active) input[readonly] { user-select: none; -webkit-user-select: none; }
+.list-item.active input { cursor: text; }
 .list-add { padding: 10px 14px; font-size: 11px; color: #9C9890; cursor: pointer; border-top: 0.5px dashed #D8D3C8; }
 .list-add:hover { background: #FAF8F4; color: #1C1B19; }
 
@@ -2042,7 +2045,9 @@ function renderMasterModal() {
       moveMasterCourse(cid, d.id, null);
     };
     el.querySelector('input').onchange = (e) => { d.name = e.target.value; saveMaster(); };
-    el.querySelector('input').onclick = (e) => e.stopPropagation();
+    /* 선택 안 된 학과는 눌러도 글자 수정이 아니라 '선택'이 되게 (선택된 뒤에 눌러야 이름 수정) */
+    if (d.id !== state.masterEditDept) el.querySelectorAll('input').forEach(i => { i.readOnly = true; i.tabIndex = -1; i.addEventListener('mousedown', ev => ev.preventDefault()); });
+    el.querySelector('input').onclick = (e) => { e.stopPropagation(); if (d.id !== state.masterEditDept) { state.masterEditDept = d.id; state.masterEditProc = d.processes[0]?.id || null; renderMasterModal(); } };
     el.querySelector('.del-x').onclick = (e) => {
       e.stopPropagation();
       if (!confirm(`"${d.name}" 학과 전체를 삭제할까요?\n(이 학과의 모든 과정·과목이 사라집니다)`)) return;
@@ -2109,7 +2114,9 @@ function renderMasterModal() {
       const inputs = el.querySelectorAll('input');
       inputs[0].onchange = (e) => { p.name = e.target.value; saveMaster(); };
       inputs[1].onchange = (e) => { p.duration = e.target.value; saveMaster(); };
-      inputs.forEach(i => i.onclick = (e) => e.stopPropagation());
+      /* 선택 안 된 과정은 눌러도 글자 수정이 아니라 '선택'이 되게 (선택된 뒤에 눌러야 이름·기간 수정) */
+      if (p.id !== state.masterEditProc) inputs.forEach(i => { i.readOnly = true; i.tabIndex = -1; i.addEventListener('mousedown', ev => ev.preventDefault()); });
+      inputs.forEach(i => i.onclick = (e) => { e.stopPropagation(); if (p.id !== state.masterEditProc) { state.masterEditProc = p.id; renderMasterModal(); } });
       el.querySelector('.del-x').onclick = (e) => {
         e.stopPropagation();
         if (!confirm(`"${p.name}" 과정을 삭제할까요?\n(이 과정의 모든 과목이 사라집니다)`)) return;
@@ -2955,8 +2962,11 @@ async function initApp() {
       var hit = null;
       for (var i = 0; i < (g.alts || []).length && !hit; i++) hit = idx[norm(g.alts[i])] || null;
       if (!hit) { miss.push(g.label); return; }
-      if (have[hit.c.id]) return; have[hit.c.id] = 1;
-      add.push({ selId: nextSelId++, course: Object.assign({}, hit.c), free: !!prevFree[hit.c.id], deptId: hit.d.id, procId: hit.p.id, fromRoadmap: true });
+      /* 단계 과목(에펙1·에펙2 …)이 기본 과목(에펙) 하나의 금액을 쓸 때는 단계마다 한 줄씩, 이름은 단계 이름으로 */
+      var lv = g.base && norm(hit.c.subject) !== norm(g.label), hk = lv ? hit.c.id + '#' + norm(g.label) : hit.c.id;
+      if (have[hk]) return; have[hk] = 1;
+      var course = Object.assign({}, hit.c); if (lv) course.subject = g.label;
+      add.push({ selId: nextSelId++, course: course, free: !!prevFree[hit.c.id], deptId: hit.d.id, procId: hit.p.id, fromRoadmap: true });
     });
     state.selected = add.concat(keep);
     render();
