@@ -159,7 +159,7 @@ ul{list-style:none}
 }
 .yr-sep:first-child{margin-left:0;border-left:0;padding-left:2px}
 .top-months button{
-  flex:none;height:28px;padding:0 8px;border-radius:7px;
+  flex:none;height:28px;padding:0 6px;border-radius:7px;
   font-size:12.5px;font-weight:600;color:var(--mute);transition:all .12s;
 }
 .top-months button:hover{background:var(--sf2);color:var(--ink)}
@@ -178,6 +178,8 @@ ul{list-style:none}
 .seg button:hover:not(:disabled){color:var(--ink)}
 .seg button.on{background:var(--sf);color:var(--acc-ink);font-weight:700;box-shadow:var(--shadow-sm)}
 .seg button:disabled{opacity:.38;cursor:not-allowed}
+#wdSeg button{padding:0 8px}
+@media(max-width:1720px){body.v-wd #src{display:none}}
 
 .icon-btn{
   height:32px;padding:0 11px;border-radius:9px;
@@ -810,7 +812,11 @@ body.wide .side-pane{display:none}
 .rot-act button:disabled{opacity:.45;cursor:default}
 .rot-st{font-size:12px;color:var(--mute);margin-right:4px}
 .rot-st.on{color:#b45309;font-weight:700}
+.rot-bar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .rot-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.rot-seg{display:inline-flex;flex:none;padding:3px;border-radius:10px;background:var(--sf2);border:1px solid var(--hair)}
+.rot-seg button{height:26px;padding:0 12px;border-radius:7px;border:0;background:transparent;font-size:12.5px;font-weight:600;color:var(--mute);cursor:pointer;white-space:nowrap}
+.rot-seg button.on{background:var(--sf);color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.08)}
 .rot-tab{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:8px;border:1px solid var(--hair);background:var(--sf);font-size:12.5px;font-weight:600;color:var(--ink2);cursor:pointer}
 .rot-tab i{width:7px;height:7px;border-radius:50%}
 .rot-tab:hover{border-color:var(--hair2)}
@@ -942,6 +948,11 @@ body.dark .p2t3 td.p2o,[data-theme=dark] .p2t3 td.p2o{background:rgba(47,158,110
     <div class="seg" id="daySeg">
       <button data-day="평일" class="on">평일</button>
       <button data-day="주말">주말</button>
+    </div>
+    <div class="seg" id="wdSeg" title="요일별로 보기">
+      <button data-wd="all" class="on">전체</button>
+      <button data-wd="mw">월·수</button>
+      <button data-wd="tt">화·목</button>
     </div>
     <span class="src" id="src">저장본</span>
     <button class="icon-btn" id="reload">동기화</button>
@@ -1906,7 +1917,8 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     past:false,
     plan:[],
     edit:false,
-    wide:false
+    wide:false,
+    wd:(()=>{try{return localStorage.getItem('aix_wd')||'all'}catch(e){return 'all'}})()
   };
 
   let toastTimer=null;
@@ -2139,6 +2151,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
               <button data-per="pm" class="${st.period==='pm'?'on':''}">오후</button>
               <button data-per="ev" class="${st.period==='ev'?'on':''}">저녁</button>
             </div>
+            <div class="seg" title="요일별로 보기">${[['all','전체'],['mw','월·수'],['tt','화·목']].map(([k,n])=>`<button data-wd="${k}" class="${st.wd===k?'on':''}">${n}</button>`).join('')}</div>
             <div class="search-mini">
               <input id="mq" placeholder="과목 강조 (초성 가능)" value="${esc(st.mq)}">
             </div>
@@ -2210,7 +2223,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
   function deptColTable(l,yms,times,pItems,sec,day){
     const inR=l.filter(e=>yms.includes(e.ym));
     const has=x=>inR.some(e=>e.sub===x);
-    const subs=[...(has('월수')||has('화목')?['월수','화목']:[]),...(has('월격')||has('화격')?['월격','화격']:[])];
+    const subs=[...(has('월수')||has('화목')?['월수','화목']:[]),...(has('월격')||has('화격')?['월격','화격']:[])].filter(x=>st.wd==='all'||(st.wd==='mw'?/^월/.test(x):/^화/.test(x)));
     const S=subs.length?subs:[''],k=S.length;
     const lab={'월수':'월·수','화목':'화·목','월격':'월격 (월)','화격':'화격 (화)','':day==='주말'?'주말':'매일'};
     const n=yms.length*k,fit=n<=12,W=86+n*92;
@@ -2281,6 +2294,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
           subRows.push({label:'월격 (월)',sub:'월격',cls:'d-mw',match:e=>e.sub==='월격'});
           subRows.push({label:'화격 (화)',sub:'화격',cls:'d-tt',match:e=>e.sub==='화격'});
         }
+        if(st.wd!=='all')subRows=subRows.filter(r=>st.wd==='mw'?/^월/.test(r.sub):/^화/.test(r.sub));
         if(!subRows.length||(st.dayMode==='in')){
           subRows=[{label:day==='주말'?'주말':'매일',cls:day==='주말'?'d-wk':'',match:()=>true}];
         }
@@ -2441,7 +2455,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     const cat=catalogFor(M,c.key)[0]||null;
     const tls=toolsFor(M,c.key);
     const pItems=planItems();
-    const all=c.entries.filter(e=>st.past||e.ym>=CUR),list=all.slice(0,24),tbl=wide&&st.cview!=='list';
+    const all=c.entries.filter(e=>(st.past||e.ym>=CUR)&&wdOk(e)),list=all.slice(0,24),tbl=wide&&st.cview!=='list';
     return `
       <div class="det-head">
         <div class="det-title">${esc(c.name)}${st.edit?`<button class="t-ed2" data-ecourse="${esc(c.key)}">과목 정보 고치기</button>`:''}</div>
@@ -2492,7 +2506,11 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
       <div class="cdetail-box" id="cdetail">${renderDetailHTML(list.find(x=>x.key===st.key),true)}</div>
     </div>`;
   }
-  function updateCourse(){
+  /* 전체 / 월·수 / 화·목 보기: 모든 화면에 같이 적용 (매일·주말 수업은 늘 보임) */
+  const wdOk=e=>st.wd==='all'||e.day!=='평일'||!e.sub||e.sub==='격일'||(st.wd==='mw'?/^월/.test(e.sub):/^화/.test(e.sub));
+  function withWd(fn){if(!M||st.wd==='all')return fn();const all=M.entries;M.entries=all.filter(wdOk);try{return fn()}finally{M.entries=all}}
+  function updateCourse(){return withWd(updateCourse0)}
+  function updateCourse0(){
     const list=filterCourses();
     if(list.length&&!list.find(c=>c.key===st.key))st.key=list[0].key;
     if($('#clist'))$('#clist').innerHTML=listHTML(list);
@@ -2656,7 +2674,9 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
   let P2_LAST='';
   /* ===== 로테이션 관리 (과정별로 달마다 열리는 수업을 고치는 곳) ===== */
   const ROT_C=(()=>{try{return JSON.parse(localStorage.getItem('aixtt_rot')||'null')}catch(e){return null}})();
-  const ROT={model:rotNorm(ROT_C&&ROT_C.model?ROT_C.model:ROT_DEFAULT),info:ROT_C?{at:ROT_C.at||'',by:ROT_C.by||''}:{},draft:null,sec:0,unsub:null};
+  const ROT={model:rotNorm(ROT_C&&ROT_C.model?ROT_C.model:ROT_DEFAULT),info:ROT_C?{at:ROT_C.at||'',by:ROT_C.by||''}:{},draft:null,sec:0,unsub:null,day:(()=>{try{return localStorage.getItem('aixtt_rotday')||'all'}catch(e){return 'all'}})()};
+  const rotShow=c=>st.wd==='all'||(st.wd==='mw'?c%2===0:c%2===1);
+  const rotStep=()=>st.wd==='all'?1:2;
   const rotCopy=m=>JSON.parse(JSON.stringify(m));
   /* 로테이션 관리는 로드맵 관리자(팀장)로 로그인했을 때만 보이고 고칠 수 있음 */
   const rotCan=()=>{if(!RM.user||!RM.main)return false;const a=(RM.main.admins||[]).map(x=>String(x).toLowerCase());return a.length>0&&a.includes(rmMe())};
@@ -2690,15 +2710,16 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     const D=ROT.draft,secs=D.secs;if(ROT.sec>=secs.length)ROT.sec=0;
     const s=secs[ROT.sec],base=ROT.model.secs[ROT.sec];
     const tabs=secs.map((x,i)=>`<button type="button" class="rot-tab${i===ROT.sec?' on':''}" data-rotsec="${i}"><i style="background:var(--d-${rotDept(x.title)},var(--acc))"></i>${esc(rotShort(x.title))}</button>`).join('');
-    const mh=ROT_MONTHS.map((m,k)=>`<th colspan="2" class="${k===10?'yr':''}">${k===10?'<small>28년</small> ':k===0?'<small>27년</small> ':''}${m}월</th>`).join('');
-    const dh=ROT_MONTHS.map((m,k)=>`<th class="d${k===10?' yr':''}">월수</th><th class="d">화목</th>`).join('');
+    const one=st.wd!=='all';
+    const mh=ROT_MONTHS.map((m,k)=>`<th colspan="${one?1:2}" class="${k===10?'yr':''}">${k===10?'<small>28년</small> ':k===0?'<small>27년</small> ':''}${m}월</th>`).join('');
+    const dh=ROT_MONTHS.map((m,k)=>one?`<th class="d${k===10?' yr':''}">${st.wd==='mw'?'월수':'화목'}</th>`:`<th class="d${k===10?' yr':''}">월수</th><th class="d">화목</th>`).join('');
     let body='';
     ROT_SLOTS.forEach(t=>{
       const idx=s.lines.map((l,i)=>l.t===t?i:-1).filter(i=>i>=0);
       idx.forEach((li,n)=>{
         const l=s.lines[li],bl=base&&base.lines[li]&&base.lines[li].t===t?base.lines[li]:null;
-        const cells=l.cells.map((v,c)=>{const chg=!bl||bl.cells[c]!==v;
-          return `<td class="${c===20?'yr':''}${c%2===0?' mw':''}"><textarea class="rc${chg?' chg':''}" data-l="${li}" data-c="${c}" rows="2" spellcheck="false">${esc(v)}</textarea></td>`}).join('');
+        const cells=l.cells.map((v,c)=>{if(!rotShow(c))return '';const chg=!bl||bl.cells[c]!==v;
+          return `<td class="${(one?(c>>1)===10:c===20)?'yr':''}${c%2===0||one?' mw':''}"><textarea class="rc${chg?' chg':''}" data-l="${li}" data-c="${c}" rows="2" spellcheck="false">${esc(v)}</textarea></td>`}).join('');
         const tools=`<span class="rot-tools"><button type="button" data-rotadd="${t}" title="이 시간에 줄 추가">+ 줄</button>${idx.length>1?`<button type="button" data-rotdel="${li}" title="이 줄 지우기">지우기</button>`:''}</span>`;
         body+=`<tr class="${n===0?'first':''}">${n===0?`<th class="tm" rowspan="${idx.length}"><b>${t.replace('~','<br>~')}</b><input class="rlab" data-l="${li}" value="${esc((l.label||'').replace(t,'').replace(/^[\s(]+|[\s)]+$/g,''))}" placeholder="강사·메모"></th>`:''}<td class="ln">${idx.length>1?n+1:''}${tools}</td>${cells}</tr>`;
       });
@@ -2706,9 +2727,9 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     return `<div class="rotv">
       <div class="rot-head"><div><h2>로테이션 관리</h2><p>과정마다 달별로 열리는 수업을 적는 곳입니다. 저장하면 시간표 편성, 한눈에 짜기, 로드맵 상담에 같이 반영됩니다.</p></div>
         <div class="rot-act" id="rotAct">${rotStatus()}<button type="button" class="tg2" data-rotreset ${rotDirty()?'':'disabled'}>고친 것 취소</button><button type="button" class="btn" data-rotsave ${rotDirty()?'':'disabled'}>저장</button></div></div>
-      <div class="rot-tabs">${tabs}</div>
+      <div class="rot-bar"><div class="rot-tabs">${tabs}</div></div>
       <div class="rot-wrap" id="rotWrap"><table class="rot"><thead><tr><th class="tm" rowspan="2">시간</th><th class="ln" rowspan="2"></th>${mh}</tr><tr>${dh}</tr></thead><tbody>${body}</tbody></table></div>
-      <div class="rot-foot"><span>엑셀에서 여러 칸을 복사해 한 칸에 붙여 넣으면 오른쪽·아래로 이어서 채워집니다. 방향키와 Enter로 칸을 옮길 수 있습니다. 노란 칸은 저장 전에 고친 칸입니다.</span><button type="button" class="tg2" data-rotdefault>12월 21일 기본값으로 되돌리기</button></div>
+      <div class="rot-foot"><span>엑셀에서 여러 칸을 복사해 한 칸에 붙여 넣으면 오른쪽·아래로 이어서 채워집니다(월·수나 화·목만 볼 때는 보이는 칸에만 채워집니다). 방향키와 Enter로 칸을 옮길 수 있습니다. 노란 칸은 저장 전에 고친 칸입니다.</span><button type="button" class="tg2" data-rotdefault>12월 21일 기본값으로 되돌리기</button></div>
     </div>`;
   }
   function rotPaint(){
@@ -2720,7 +2741,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
   function rotSet(li,c,v){const l=ROT.draft.secs[ROT.sec].lines[li];if(!l)return;l.cells[c]=v}
   function rotInputs(){return [...document.querySelectorAll('#rotWrap textarea.rc')]}
   function rotMove(inp,dl,dc){
-    const tr=inp.closest('tr'),rows=[...tr.parentElement.children],ri=rows.indexOf(tr),c=+inp.dataset.c+dc;
+    const tr=inp.closest('tr'),rows=[...tr.parentElement.children],ri=rows.indexOf(tr),c=+inp.dataset.c+dc*rotStep();
     const tr2=rows[ri+dl];if(!tr2||c<0||c>23)return;const n=tr2.querySelector(`textarea.rc[data-c="${c}"]`);if(n){n.focus();n.select()}
   }
   async function rotSave(){
@@ -2733,8 +2754,9 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     catch(e){console.warn(e);showToast('저장하지 못했습니다: '+(e&&e.code==='permission-denied'?'저장 권한이 없습니다':(e.message||e)))}
   }
   document.addEventListener('click',ev=>{
-    if(st.view!=='rot')return;const b=ev.target.closest('[data-rotsec],[data-rotadd],[data-rotdel],[data-rotsave],[data-rotreset],[data-rotdefault]');if(!b)return;
+    if(st.view!=='rot')return;const b=ev.target.closest('[data-rotday],[data-rotsec],[data-rotadd],[data-rotdel],[data-rotsave],[data-rotreset],[data-rotdefault]');if(!b)return;
     const s=ROT.draft.secs[ROT.sec];
+    if(b.dataset.rotday){st.wd=b.dataset.rotday;try{localStorage.setItem('aixtt_rotday',st.wd)}catch(e){}rotPaint();return}
     if(b.dataset.rotsec!=null){ROT.sec=+b.dataset.rotsec;rotPaint();return}
     if(b.dataset.rotadd){const t=b.dataset.rotadd;let at=-1;s.lines.forEach((l,i)=>{if(l.t===t)at=i});s.lines.splice(at+1,0,{t,label:t,cells:Array(24).fill('')});rotPaint();return}
     if(b.dataset.rotdel!=null){s.lines.splice(+b.dataset.rotdel,1);rotPaint();return}
@@ -2764,7 +2786,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     const grid=txt.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(r=>r.split('\t'));
     const tr=t.closest('tr'),rows=[...tr.parentElement.children],ri=rows.indexOf(tr),c0=+t.dataset.c;
     grid.forEach((r,dy)=>{const tr2=rows[ri+dy];if(!tr2)return;
-      r.forEach((v,dx)=>{const c=c0+dx;if(c>23)return;const inp=tr2.querySelector(`textarea.rc[data-c="${c}"]`);if(inp)rotSet(+inp.dataset.l,c,v.trim())})});
+      r.forEach((v,dx)=>{const c=c0+dx*rotStep();if(c>23)return;const inp=tr2.querySelector(`textarea.rc[data-c="${c}"]`);if(inp)rotSet(+inp.dataset.l,c,v.trim())})});
     rotPaint();showToast('붙여 넣었습니다');
   });
   function render(){
@@ -2780,12 +2802,14 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     $('#daySeg').style.display=st.view==='month'?'inline-flex':'none';
     renderTopMonths();
     const main=$('#main');
-    if(st.view==='month')main.innerHTML=viewMonth();
-    else if(st.view==='dept')main.innerHTML=viewDept();
-    else if(st.view==='plan2')main.innerHTML=viewPlanner();
+    document.querySelectorAll('#wdSeg button').forEach(b=>b.classList.toggle('on',b.dataset.wd===st.wd));
+    $('#wdSeg').style.display=st.view==='month'?'none':'inline-flex';document.body.classList.toggle('v-wd',st.view!=='month');
+    if(st.view==='month')main.innerHTML=withWd(viewMonth);
+    else if(st.view==='dept')main.innerHTML=withWd(viewDept);
+    else if(st.view==='plan2')main.innerHTML=withWd(viewPlanner);
     else if(st.view==='rot'&&rotCan())main.innerHTML=viewRot();
     else if(st.view==='rot'){st.view='month';main.innerHTML=viewMonth()}
-    else main.innerHTML=viewCourse();
+    else main.innerHTML=withWd(viewCourse);
     renderSideStudio();
     document.body.classList.toggle('editing',st.edit);document.body.classList.toggle('wide',st.wide||st.view==='rot');editBar();
   }
@@ -3256,6 +3280,7 @@ function openCal(keep){const pl=planItems();if(!pl.length)return;const yms=pl.ma
     if(b.dataset.side){st.sideTab=b.dataset.side;renderSideStudio();return}
     if(b.dataset.ym){st.ym=Number(b.dataset.ym);render();return}
     if(b.dataset.day){st.day=b.dataset.day;render();return}
+    if(b.dataset.wd){st.wd=b.dataset.wd;try{localStorage.setItem('aix_wd',st.wd)}catch(e){}if(st.view==='rot')rotPaint();else render();document.querySelectorAll('#wdSeg button').forEach(x=>x.classList.toggle('on',x.dataset.wd===st.wd));return}
     if(b.dataset.per){st.period=b.dataset.per;render();return}
     if(b.dataset.closed){st.showClosed=!st.showClosed;render();return}
     if(b.dataset.free){st.onlyFree=!st.onlyFree;render();return}
