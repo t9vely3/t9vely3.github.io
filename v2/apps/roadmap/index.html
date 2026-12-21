@@ -2860,15 +2860,27 @@ function prepareQuoteOther(groups) {
         const all = () => MASTER.departments.flatMap(d=>(d.processes||[]).flatMap(p=>(p.courses||[]).map(c=>({c,d,p}))));
         const idx = new Map();all().forEach(x=>{if(!idx.has(norm(x.c.subject)))idx.set(norm(x.c.subject),x);});
         const added=[], pending=[];let d,p;
+        const removed=[];
         for(const g of groups){
-          let hit=(g.alts||[]).map(a=>idx.get(norm(a))).find(Boolean) || idx.get(norm(g.label));
+          const cands=(g.alts||[]).map(a=>idx.get(norm(a))).filter(Boolean); if(!cands.length&&idx.get(norm(g.label)))cands.push(idx.get(norm(g.label)));
+          let hit=cands.find(x=>Number(x.c.fee)>0)||cands[0];
+          /* 단계 과목은 단계마다 0원 과목을 만들지 않고, 기본 이름(예: 에펙) 하나만 등록 → 거기에 금액을 한 번만 넣으면 모든 단계에 적용 */
+          if(g.base&&(!hit||(hit.c.roadmapPendingFee&&!Number(hit.c.fee)&&norm(hit.c.subject)!==norm(g.base)))){
+            const bh=idx.get(norm(g.base));
+            if(bh)hit=bh;
+            else{ if(!d){d=MASTER.departments.find(x=>norm(x.name)===norm('기타'));if(!d){d={id:uid('d'),name:'기타',processes:[]};MASTER.departments.push(d);}d.processes=d.processes||[];p=d.processes.find(x=>norm(x.name)===norm('기본'))||d.processes[0];if(!p){p={id:uid(d.id+'p'),name:'기본',duration:'',courses:[]};d.processes.push(p);}}
+              const c={id:uid('c'),subject:g.base,desc:'로드맵 자동 등록 · 1개월(단계 하나) 수강료를 넣으면 모든 단계에 적용',fee:0,roadmapPendingFee:true};p.courses.push(c);hit={c,d,p};idx.set(norm(c.subject),hit);added.push(c.subject); }
+            /* 예전에 단계마다 0원으로 자동 등록된 과목(에펙1, 에펙2 …)은 정리 */
+            const nb=norm(g.base), isLv=t=>{const n=norm(t);if(!n.startsWith(nb))return false;const r=n.slice(nb.length);return r!==''&&[...r].every(ch=>ch>='0'&&ch<='9');};
+            MASTER.departments.forEach(dd=>(dd.processes||[]).forEach(pp=>{const before=(pp.courses||[]).length;pp.courses=(pp.courses||[]).filter(cc=>{const z=cc.roadmapPendingFee&&!Number(cc.fee)&&isLv(cc.subject);if(z){removed.push(cc.subject);idx.delete(norm(cc.subject));}return !z;});}));
+          }
           if(!hit && String(g.label||'').trim()){
             if(!d){d=MASTER.departments.find(x=>norm(x.name)===norm('기타'));if(!d){d={id:uid('d'),name:'기타',processes:[]};MASTER.departments.push(d);}d.processes=d.processes||[];p=d.processes.find(x=>norm(x.name)===norm('기본'))||d.processes[0];if(!p){p={id:uid(d.id+'p'),name:'기본',duration:'',courses:[]};d.processes.push(p);}p.courses=p.courses||[];}
             const c={id:uid('c'),subject:g.label,desc:'로드맵 자동 등록 · 수강료 미설정 (금액 확인 후 수정)',fee:0,roadmapPendingFee:true};p.courses.push(c);hit={c,d,p};idx.set(norm(c.subject),hit);added.push(c.subject);
           }
-          if(hit){if(!g.alts.includes(hit.c.subject))g.alts.unshift(hit.c.subject);if(hit.c.roadmapPendingFee && !Number(hit.c.fee))pending.push(hit.c.subject);}
+          if(hit){g.alts=(g.alts||[]).filter(a=>norm(a)!==norm(hit.c.subject));g.alts.unshift(hit.c.subject);if(hit.c.roadmapPendingFee && !Number(hit.c.fee)&&!pending.includes(hit.c.subject))pending.push(hit.c.subject);}
         }
-        if(added.length){saveMaster();if(typeof render==='function')render();}
+        if(added.length||removed.length){saveMaster();if(typeof render==='function')render();}
         return {added,pending,groups,courses:all().map(x=>({subject:x.c.subject,fee:x.c.fee||0,dept:x.d.name,roadmapPendingFee:!!x.c.roadmapPendingFee}))};
       };`;
       (frame.contentDocument.head || frame.contentDocument.documentElement).appendChild(script);script.remove();
@@ -4042,7 +4054,8 @@ function quoteGroups(s) {
   const bases = [...new Set([s.name, Q_ALIAS[nrm(s.name)]].filter(Boolean))];
   const m = String(s.level || "").match(/^(\d+)\s*[~\-]\s*(\d+)$/);
   if (m && +m[2] >= +m[1] && +m[2] - +m[1] < 30) {
-    const out = []; for (let k = +m[1]; k <= +m[2]; k++) out.push({ label: s.name + k, alts: bases.map(b => b + k) }); return out;
+    /* 단계 과목(에펙1·에펙2 …): 견적서에 단계별 이름이 없으면 기본 이름(에펙) 하나의 금액을 단계마다 씀 */
+    const out = []; for (let k = +m[1]; k <= +m[2]; k++) out.push({ label: s.name + k, base: s.name, alts: [...bases.map(b => b + k), ...bases] }); return out;
   }
   const alts = [];
   bases.forEach(b => { if (s.level) alts.push(b + s.level); if (s.note) alts.push(b + s.note); alts.push(b); });
@@ -4054,9 +4067,10 @@ function quoteItems(p) {
   const idx = {}; S.qmaster.forEach(x => { const k = nrm(x.subject); if (!idx[k]) idx[k] = x; });
   const ck = checkedOf(p), seen = new Set();
   S.main.courses.forEach(c => allSubjects(c).forEach(s => { if (!ck[s.id]) return; quoteGroupsSel(s, p).forEach(g => {
-    let hit = null; for (const a of [...g.alts,g.label]) { hit = idx[nrm(a)]; if (hit) break; }
+    const cands = [...g.alts, g.label].map(a => idx[nrm(a)]).filter(Boolean), hit = cands.find(x => Number(x.fee) > 0) || cands[0] || null;
     if (!hit) { out.miss.push(g.label); return; }
-    if (seen.has(hit.subject)) return; seen.add(hit.subject); out.found.push(hit); out.total += Number(hit.fee) || 0;
+    const sk = g.base && nrm(hit.subject) !== nrm(g.label) ? g.label : hit.subject;
+    if (seen.has(sk)) return; seen.add(sk); out.found.push(g.base ? Object.assign({}, hit, { subject: g.label }) : hit); out.total += Number(hit.fee) || 0;
   }); }));
   return out;
 }
