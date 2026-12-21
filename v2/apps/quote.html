@@ -319,7 +319,20 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
 .list-item.drop-target { background: #FFF8E1 !important; color: #0F0F0F !important; outline: 1.5px dashed #B8860B; outline-offset: -2px; }
 .list-item.drop-target input { color: #0F0F0F !important; }
 .master-row { display: grid; grid-template-columns: 20px 1.15fr 1.65fr 0.65fr 0.9fr auto; gap: 8px; margin-bottom: 6px; align-items: center; }
-.master-row .mdrag { color: #C4BFB4; font-size: 12px; cursor: grab; text-align: center; user-select: none; letter-spacing: -1px; }
+.master-row .mdrag { color: #B9B3A6; font-size: 14px; cursor: grab; text-align: center; user-select: none; letter-spacing: -1px; padding: 8px 2px; margin: -8px 0; display: block; }
+.master-row.drag-under { border-bottom: 2px solid #0F0F0F; padding-bottom: 4px; }
+.master-row .mcell { position: relative; display: flex; align-items: center; min-width: 0; }
+.master-row .mcell > input { width: 100%; min-width: 0; }
+.master-row .feecell > input { text-align: right; padding-right: 46px; font-variant-numeric: tabular-nums; }
+.master-row .feecell .unit { position: absolute; right: 26px; font-size: 11px; color: #8C8A82; pointer-events: none; }
+.master-row .feecell .spin { position: absolute; right: 3px; top: 3px; bottom: 3px; display: flex; flex-direction: column; width: 18px; }
+.master-row .feecell .spin button { flex: 1; border: 0; background: #EFEBE2; color: #6B6860; font-size: 7px; line-height: 1; cursor: pointer; padding: 0; }
+.master-row .feecell .spin button:first-child { border-bottom: 1px solid #FAF8F4; }
+.master-row .feecell .spin button:hover { background: #1C1B19; color: #fff; }
+.master-row .fill-h { position: absolute; right: -4px; bottom: -4px; width: 8px; height: 8px; background: #1C1B19; border: 1.5px solid #fff; cursor: crosshair; opacity: 0; z-index: 2; }
+.master-row .mcell:hover .fill-h, .master-row .mcell:focus-within .fill-h { opacity: 1; }
+.master-row .mcell.fill-sel > input { background: #E9F2EC; border-color: #2F7A55; border-style: dashed; }
+body.filling, body.filling * { cursor: crosshair !important; user-select: none !important; }
 .master-row .mdrag:hover { color: #0F0F0F; }
 .master-row.dragging { opacity: 0.4; }
 .master-row.drag-over { border-top: 2px solid #0F0F0F; padding-top: 4px; }
@@ -635,7 +648,7 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
     <div class="modal-body">
       <div id="tabCourses">
         <p style="font-size:12px; color:#4A4843; margin-bottom:10px; line-height:1.6;">
-          학과 → 과정 → 과목 3단계로 관리합니다. 항목을 클릭하면 이름·기간·시수·가격을 수정할 수 있고, 과목의 <b>⋮⋮</b> 핸들을 드래그해 순서를 바꾸거나 왼쪽 학과·과정으로 옮길 수 있습니다. 변경사항은 자동 저장됩니다.
+          학과 → 과정 → 과목 3단계로 관리합니다. 항목을 클릭하면 이름·기간·시수·가격을 수정할 수 있고, 과목의 <b>⋮⋮</b> 핸들을 드래그해 순서를 바꾸거나 왼쪽 학과·과정으로 옮길 수 있습니다. 설명·시수·가격 칸 오른쪽 아래 작은 네모를 아래로 끌면 같은 값이 한 번에 채워지고, 가격의 ▲▼(또는 키보드 ↑↓)는 5만 원씩 바뀝니다. 변경사항은 자동 저장됩니다.
         </p>
         <div class="minor-rate-bar">
           <span>미성년자 체크 시 시수가 입력된 과목은 <b>시수 × 시간당 단가</b>로 자동 계산됩니다.</span>
@@ -1852,7 +1865,8 @@ function closeMaster() {
     if (found) {
       return {
         ...sel,
-        course: {...found.course},
+        /* 단계 과목(디지털드로잉3 …)은 기본 과목의 금액·설명을 쓰되 이름은 단계 이름 그대로 */
+        course: sel.lvLabel ? {...found.course, subject: sel.lvLabel} : {...found.course},
         deptId: found.dept.id,
         procId: found.proc.id,
       };
@@ -2250,26 +2264,23 @@ function renderMasterModal() {
     const row = document.createElement('div');
     row.className = 'master-row';
     row.draggable = false;
+    row.dataset.cid = c.id;
     row.innerHTML = `
-      <span class="mdrag" title="드래그하여 순서 변경 또는 학과·과정으로 이동">⋮⋮</span>
+      <span class="mdrag" draggable="true" title="끌어서 순서 바꾸기 (왼쪽 학과·과정 위에 놓으면 그쪽으로 이동)">⋮⋮</span>
       <input type="text" value="${esc(c.subject)}" placeholder="과목명 (입력하면 자동 채움)">
-      <input type="text" value="${esc(c.desc)}" placeholder="설명">
-      <input type="number" min="0" value="${c.hours||0}" placeholder="시수">
-      <input type="number" min="0" value="${c.fee||0}" placeholder="가격">
+      <div class="mcell"><input type="text" value="${esc(c.desc)}" placeholder="설명"><i class="fill-h" data-fill="desc" title="아래로 끌면 같은 설명이 채워집니다"></i></div>
+      <div class="mcell"><input type="number" min="0" value="${c.hours||0}" placeholder="시수"><i class="fill-h" data-fill="hours" title="아래로 끌면 같은 시수가 채워집니다"></i></div>
+      <div class="mcell feecell"><input type="text" inputmode="numeric" class="fee-in" value="${fmt(c.fee||0)}" placeholder="0"><span class="unit">원</span><span class="spin"><button type="button" data-st="1" title="5만 원 올리기">▲</button><button type="button" data-st="-1" title="5만 원 내리기">▼</button></span><i class="fill-h" data-fill="fee" title="아래로 끌면 같은 금액이 채워집니다"></i></div>
       <button class="del-row" title="삭제">×</button>
     `;
     const dragHandle = row.querySelector('.mdrag');
-    dragHandle.onmousedown = () => { row.draggable = true; };
-    row.onmouseup = () => { row.draggable = false; };
-    row.ondragstart = (e) => {
-      if (!row.draggable) { e.preventDefault(); return; }
+    dragHandle.ondragstart = (e) => {
       masterDragCourseId = c.id;
       row.classList.add('dragging');
       e.dataTransfer.effectAllowed = 'move';
       try { e.dataTransfer.setData('text/plain', c.id); } catch(err) {}
     };
-    row.ondragend = () => {
-      row.draggable = false;
+    dragHandle.ondragend = () => {
       masterDragCourseId = null;
       row.classList.remove('dragging');
       document.querySelectorAll('#masterCourses .master-row.drag-over').forEach(r => r.classList.remove('drag-over'));
@@ -2279,18 +2290,20 @@ function renderMasterModal() {
       if (!masterDragCourseId || masterDragCourseId === c.id) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = 'move';
-      document.querySelectorAll('#masterCourses .master-row.drag-over').forEach(r => r.classList.remove('drag-over'));
-      row.classList.add('drag-over');
+      document.querySelectorAll('#masterCourses .master-row.drag-over,#masterCourses .master-row.drag-under').forEach(r => r.classList.remove('drag-over', 'drag-under'));
+      const rc = row.getBoundingClientRect(); row.classList.add(e.clientY > rc.top + rc.height / 2 ? 'drag-under' : 'drag-over');
     };
+    row.ondragleave = (e) => { if (!row.contains(e.relatedTarget)) row.classList.remove('drag-over', 'drag-under'); };
     row.ondrop = (e) => {
       e.preventDefault();
-      row.classList.remove('drag-over');
+      const below = row.classList.contains('drag-under');
+      row.classList.remove('drag-over', 'drag-under');
       if (!masterDragCourseId || masterDragCourseId === c.id) return;
       const srcIdx = proc.courses.findIndex(x => x.id === masterDragCourseId);
-      const tgtIdx = proc.courses.findIndex(x => x.id === c.id);
-      if (srcIdx < 0 || tgtIdx < 0) return;
+      if (srcIdx < 0) return;
       const [moved] = proc.courses.splice(srcIdx, 1);
-      proc.courses.splice(tgtIdx, 0, moved);
+      let tgtIdx = proc.courses.findIndex(x => x.id === c.id); if (tgtIdx < 0) { proc.courses.splice(srcIdx, 0, moved); return; }
+      proc.courses.splice(tgtIdx + (below ? 1 : 0), 0, moved);
       masterDragCourseId = null;
       saveMaster();
       renderMasterModal();
@@ -2303,13 +2316,20 @@ function renderMasterModal() {
       if (match && (!c.desc || !c.hours || !c.fee)) {
         if (!c.desc && match.desc) { c.desc = match.desc; inputs[1].value = match.desc; }
         if (!c.hours && match.hours) { c.hours = match.hours; inputs[2].value = match.hours; }
-        if (!c.fee && match.fee) { c.fee = match.fee; inputs[3].value = match.fee; }
+        if (!c.fee && match.fee) { c.fee = match.fee; inputs[3].value = fmt(match.fee); }
       }
       saveMaster();
     };
     inputs[1].onchange = e => { c.desc = e.target.value; saveMaster(); };
     inputs[2].onchange = e => { c.hours = Math.max(0, Number(e.target.value)||0); saveMaster(); };
-    inputs[3].onchange = e => { c.fee = Math.max(0, Number(e.target.value)||0); saveMaster(); };
+    /* 가격: 1,000 단위 쉼표 + 원, 위·아래 화살표(키보드·▲▼)는 5만 원씩 */
+    const feeIn = inputs[3], toNum = v => Math.max(0, Number(String(v).replace(/[^0-9]/g, '')) || 0);
+    const setFee = v => { c.fee = Math.max(0, v); feeIn.value = fmt(c.fee); saveMaster(); };
+    feeIn.onfocus = () => { feeIn.value = c.fee ? String(c.fee) : ''; feeIn.select(); };
+    feeIn.onblur = () => { feeIn.value = fmt(c.fee || 0); };
+    feeIn.onchange = () => setFee(toNum(feeIn.value));
+    feeIn.addEventListener('keydown', ev => { if (ev.key === 'ArrowUp' || ev.key === 'ArrowDown') { ev.preventDefault(); const v = toNum(feeIn.value) + (ev.key === 'ArrowUp' ? 50000 : -50000); c.fee = Math.max(0, v); feeIn.value = String(c.fee); saveMaster(); } });
+    row.querySelectorAll('.spin button').forEach(b => { b.onmousedown = ev => ev.preventDefault(); b.onclick = () => setFee((c.fee || 0) + Number(b.dataset.st) * 50000); });
     // Enter to commit and move to next input / ESC to blur
     inputs.forEach((inp, idx) => {
       inp.onkeydown = (ev) => {
@@ -2329,6 +2349,27 @@ function renderMasterModal() {
       saveMaster(); renderMasterModal();
     };
     coursesEl.appendChild(row);
+  });
+
+  /* 엑셀처럼 채우기: 칸 오른쪽 아래 작은 네모를 아래로 끌면 끈 곳까지 같은 값이 들어감 */
+  coursesEl.querySelectorAll('.fill-h').forEach(h => {
+    h.onmousedown = ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      const rows = [...coursesEl.querySelectorAll('.master-row[data-cid]')], srcRow = h.closest('.master-row'), si = rows.indexOf(srcRow), key = h.dataset.fill;
+      const src = proc.courses.find(x => x.id === srcRow.dataset.cid); if (!src) return;
+      const val = src[key]; let last = si;
+      const col = [...srcRow.children].indexOf(h.closest('.mcell'));
+      const mark = () => rows.forEach((r, i) => { const cell = r.children[col]; if (cell) cell.classList.toggle('fill-sel', i > si && i <= last); });
+      const move = e => { const el = document.elementFromPoint(e.clientX, e.clientY), r = el && el.closest && el.closest('.master-row[data-cid]'); let i = r ? rows.indexOf(r) : -1;
+        if (i < 0) { const lr = rows[rows.length - 1].getBoundingClientRect(); if (e.clientY > lr.bottom) i = rows.length - 1; }
+        if (i >= si) { last = i; mark(); }
+        const box = coursesEl.closest('.col-courses') || coursesEl, br = box.getBoundingClientRect(); if (e.clientY > br.bottom - 30) box.scrollTop += 12; else if (e.clientY < br.top + 40) box.scrollTop -= 12; };
+      const up = () => { document.removeEventListener('mousemove', move); document.removeEventListener('mouseup', up); document.body.classList.remove('filling');
+        if (last > si) { let n = 0; for (let i = si + 1; i <= last; i++) { const t = proc.courses.find(x => x.id === rows[i].dataset.cid); if (t) { t[key] = val; n++; } }
+          saveMaster(); renderMasterModal(); toast(`${n}개 과목에 같은 ${key === 'fee' ? '금액(' + fmt(val) + '원)' : key === 'hours' ? '시수' : '설명'}을 채웠습니다`); }
+        else mark(); };
+      document.body.classList.add('filling'); document.addEventListener('mousemove', move); document.addEventListener('mouseup', up);
+    };
   });
 
   const addRow = document.createElement('button');
@@ -3055,7 +3096,7 @@ async function initApp() {
       var lv = g.base && norm(hit.c.subject) !== norm(g.label), hk = lv ? hit.c.id + '#' + norm(g.label) : hit.c.id;
       if (have[hk]) return; have[hk] = 1;
       var course = Object.assign({}, hit.c); if (lv) course.subject = g.label;
-      add.push({ selId: nextSelId++, course: course, free: !!prevFree[hit.c.id], deptId: hit.d.id, procId: hit.p.id, fromRoadmap: true });
+      add.push({ selId: nextSelId++, course: course, lvLabel: lv ? g.label : undefined, free: !!prevFree[hit.c.id], deptId: hit.d.id, procId: hit.p.id, fromRoadmap: true });
     });
     state.selected = add.concat(keep);
     render();
