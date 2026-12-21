@@ -3867,7 +3867,7 @@ function buildModel(sheets,today){
   async function fromSnap() {
     const r = await fetch("/v2/apps/timetable.html", { cache: "no-store" }); if (!r.ok) throw new Error(r.status);
     const t = await r.text(), a = t.indexOf("const SNAP="), b = t.indexOf("// ===== 시트 해석", a); if (a < 0 || b < 0) throw new Error("snap");
-    const snap = new Function(t.slice(a, b) + "\nreturn SNAP;")(); return { at: snap.at || "", sheets: snap.sheets || {} };
+    const rx = new Function(t.slice(a, b) + "\nreturn { SNAP: SNAP, rotRows: typeof rotRows === \"function\" ? rotRows : null, def: typeof ROT_DEFAULT !== \"undefined\" ? ROT_DEFAULT : null };")(); ROTX = rx; const snap = rx.SNAP; return { at: snap.at || "", sheets: snap.sheets || {} };
   }
   async function fromLive() {
     const out = {};
@@ -3876,15 +3876,26 @@ function buildModel(sheets,today){
       if (!r.ok) throw new Error(r.status); const t = await r.text(); if (/^\s*</.test(t)) throw new Error("login"); out[n] = csv(t); }));
     return { at: new Date().toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" }), sheets: out };
   }
+  /* 로테이션 관리(개설 시간표의 '로테이션 관리' 메뉴)에서 저장한 표를 개편안으로 씀 */
+  let ROTX = null;
+  async function rotModel() {
+    try { if (window.firebase && firebase.apps && firebase.apps.length && firebase.auth().currentUser) { const d = await firebase.firestore().collection("roadmap").doc("tt_rotation").get(); if (d.exists) { const m = JSON.parse(d.data().json || "null"); if (m && m.secs) return m; } } } catch (e) { console.warn("로테이션", e); }
+    try { const c = JSON.parse(localStorage.getItem("aixtt_rot") || "null"); if (c && c.model && c.model.secs) return c.model; } catch (e) {}
+    return ROTX && ROTX.def;
+  }
+  async function withRot(c) {
+    try { if (!ROTX) await fromSnap(); const m = await rotModel(); if (ROTX && ROTX.rotRows && m) c = { at: c.at, sheets: Object.assign({}, c.sheets, { [PROJECT]: ROTX.rotRows(m) }) }; } catch (e) { console.warn("로테이션", e); }
+    return c;
+  }
   function use(c, tag) { E = build(c.sheets); AT = (c.at || "") + (tag ? " " + tag : ""); }
   function load(force) {
     if (E && !force) return Promise.resolve(E);
     if (busy) return busy;
     busy = (async () => {
       const tt = fromTT();
-      if (tt) use(tt, "시트");
-      else { try { use(await fromSnap(), "저장본"); } catch (e) { console.warn("개설 시간표 저장본", e); } }
-      if (!tt) { try { const lv = await fromLive(); use(lv, "시트"); } catch (e) {} }
+      if (tt) use(await withRot(tt), "시트");
+      else { try { use(await withRot(await fromSnap()), "저장본"); } catch (e) { console.warn("개설 시간표 저장본", e); } }
+      if (!tt) { try { const lv = await fromLive(); use(await withRot(lv), "시트"); } catch (e) {} }
       if (!E) E = [];
       busy = null; return E;
     })();
