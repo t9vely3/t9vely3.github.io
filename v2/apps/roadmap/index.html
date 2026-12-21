@@ -2121,12 +2121,17 @@ let R_LAST = "", USER_SCROLL = 0;
 ["wheel", "touchmove", "keydown", "mousedown"].forEach(t => addEventListener(t, () => { USER_SCROLL = performance.now(); }, { passive: true, capture: true }));
 function render() {
   const rk = S.view + "|" + (S.cur || "") + "|" + S.mode, same = rk === R_LAST; R_LAST = rk;
-  const ry = window.scrollY, ts0 = document.querySelector(".panel.sched .tscroll"), rl = ts0 ? ts0.scrollLeft : 0;
+  const ry = window.scrollY, ts0 = document.querySelector(".panel.sched .tscroll"), rl = ts0 ? ts0.scrollLeft : 0, ra = same ? viewAnchor() : null;
   renderBody();
   if (same) { const t0 = performance.now();
-    const back = () => { if (USER_SCROLL > t0) return; if (Math.abs(window.scrollY - ry) > 2) window.scrollTo({ left: window.scrollX, top: ry, behavior: "instant" }); const t2 = document.querySelector(".panel.sched .tscroll"); if (t2 && t2.scrollLeft !== rl) t2.scrollLeft = rl; };
+    const back = () => { if (USER_SCROLL > t0) return; holdAnchor(ra, ry); const t2 = document.querySelector(".panel.sched .tscroll"); if (t2 && t2.scrollLeft !== rl) t2.scrollLeft = rl; };
     back(); requestAnimationFrame(back); }
 }
+/* 화면 고정: 보고 있던 시간표가 화면의 같은 자리에 그대로 있도록 (위쪽 내용 길이가 바뀌어도) */
+function viewAnchor() { const a = document.querySelector(".panel.sched"); if (!a) return null; const r = a.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight ? r.top : null; }
+function holdAnchor(top0, y0) { const a = document.querySelector(".panel.sched");
+  if (top0 != null && a) { const d = a.getBoundingClientRect().top - top0; if (Math.abs(d) > 1) window.scrollTo({ left: window.scrollX, top: window.scrollY + d, behavior: "instant" }); }
+  else if (Math.abs(window.scrollY - y0) > 2) window.scrollTo({ left: window.scrollX, top: y0, behavior: "instant" }); }
 const gLab = t => esc(t).replace(/\s*[·・]\s*/g, "<br>");
 function setTopH() { const t = document.querySelector(".top"); if (t) document.documentElement.style.setProperty("--toph", t.offsetHeight + "px"); }
 addEventListener("resize", setTopH);
@@ -3269,8 +3274,8 @@ const OC = (() => {
   /* 다시 그려도 보던 자리 그대로 (화면 위치 · 과목 목록 스크롤) */
   let opbTop = 0;
   document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("opb")) opbTop = e.target.scrollTop; }, true);
-  function keep(fn) { const y = window.scrollY, x = window.scrollX, ts = document.querySelector(".panel.sched .tscroll"), tl = ts ? ts.scrollLeft : 0, t0 = performance.now(); fn();
-    const back = () => { if (USER_SCROLL > t0) return; if (Math.abs(window.scrollY - y) > 2) window.scrollTo({ left: x, top: y, behavior: "instant" }); const t2 = document.querySelector(".panel.sched .tscroll"); if (t2) t2.scrollLeft = tl; const o = document.querySelector(".opal .opb"); if (o) o.scrollTop = opbTop; };
+  function keep(fn) { const y = window.scrollY, x = window.scrollX, ts = document.querySelector(".panel.sched .tscroll"), tl = ts ? ts.scrollLeft : 0, t0 = performance.now(), an = viewAnchor(); R_LAST = ""; fn();
+    const back = () => { if (USER_SCROLL > t0) return; holdAnchor(an, y); const t2 = document.querySelector(".panel.sched .tscroll"); if (t2) t2.scrollLeft = tl; const o = document.querySelector(".opal .opb"); if (o) o.scrollTop = opbTop; };
     back(); requestAnimationFrame(back); }
   /* 이벤트 */
   document.addEventListener("click", e => {
@@ -3329,10 +3334,10 @@ document.addEventListener('drop',e=>{
   if(d.oc){const wasX=td.classList.contains('ocx');OC.place(p,key,base,ent);const cm=OC.chainMsg(p);if(cm)setTimeout(()=>toast('넣었어요: '+cm),50);else if(wasX)setTimeout(()=>toast('다른 수업과 시간이 겹치는 자리에 넣었어요. 빨간 칸을 확인해 주세요.'),50);else if(!ent&&OC.active())setTimeout(()=>toast('개설 시간표에 없는 칸이라 직접 넣었어요. 일정을 한 번 더 확인해 주세요.'),50);OC.hide();}
   savePlan(p,true);sugHide();OC.keep(render);if(!d.oc||OC.cur()===null)toast(d.src?'시간표 과목을 이동했어요':'시간표에 과목을 추가했어요');
 });
-(()=>{let vy=0,raf=0;const step=()=>{if(!vy){raf=0;return}window.scrollBy(0,vy);raf=requestAnimationFrame(step)};
+(()=>{let vy=0,raf=0;const step=()=>{if(!vy||!scheduleDrag){vy=0;raf=0;return}window.scrollBy(0,vy);raf=requestAnimationFrame(step)};
   document.addEventListener('dragover',e=>{if(!scheduleDrag){vy=0;return}const h=innerHeight,top=(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--toph'))||64)+40,y=e.clientY;
     vy=y<top?-Math.ceil((top-y)/8):y>h-60?Math.ceil((y-(h-60))/8):0;vy=Math.max(-8,Math.min(8,vy));if(vy&&!raf)raf=requestAnimationFrame(step)});
-  ['drop','dragend'].forEach(t=>document.addEventListener(t,()=>{vy=0}));})();
+  ['drop','dragend','mouseup','pointerup'].forEach(t=>document.addEventListener(t,()=>{vy=0},true));})();
 document.addEventListener('dragend',()=>{const d=scheduleDrag;scheduleDrag=null;clearScheduleDrop();if(d&&d.oc)setTimeout(()=>{if(OC.active()&&!document.querySelector('td.sched-drop'))OC.hide()},0);});
 function schedHTML(p) {
   const sc = S.main.sched, ed = S.mode === "edit", labels = monthLabels(p), cells = (p && p.cells) || {};
