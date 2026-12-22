@@ -1,0 +1,23 @@
+{
+  "name": "AIX 위젯",
+  "short_name": "AIX 위젯",
+  "description": "매출 등록과 상담·면담·메이드 일정을 바탕화면에서 바로 보는 창",
+  "lang": "ko",
+  "start_url": "./widget.html",
+  "scope": "./",
+  "id": "/v2/widget.html",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#11151C",
+  "theme_color": "#11151C",
+  "categories": ["productivity", "business"],
+  "icons": [
+    { "src": "./widget-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./widget-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./widget-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "가로형으로 열기", "url": "./widget.html?wide" }
+  ]
+}
