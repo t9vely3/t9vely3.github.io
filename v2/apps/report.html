@@ -337,13 +337,13 @@ pre.pv::-webkit-scrollbar{width:8px} pre.pv::-webkit-scrollbar-thumb{background:
 .ev .eb{flex:0 0 auto;width:17px;height:17px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;
   font-style:normal;font-size:10.5px;font-weight:800;color:#fff}
 .ev .et{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-.ev.t1 .eb{background:#2F6FD0}.ev.t2 .eb{background:#C27A1E}.ev.t3 .eb{background:#2E8B6E}.ev.t4 .eb{background:#6F7682}
+.ev.t1 .eb{background:#2F6FD0}.ev.t2 .eb{background:#C27A1E}.ev.t3 .eb{background:#2E8B6E}.ev.t4 .eb{background:#6F7682}.ev.t5 .eb{background:#3F8F4E}
 .cal .cnt{font-style:normal;font-size:10px;font-weight:800;padding:0 3px;border-radius:5px;color:#fff;line-height:17px;white-space:nowrap}
-.cal .cnt.t1{background:#2F6FD0}.cal .cnt.t2{background:#C27A1E}.cal .cnt.t3{background:#2E8B6E}.cal .cnt.t4{background:#6F7682}
+.cal .cnt.t1{background:#2F6FD0}.cal .cnt.t2{background:#C27A1E}.cal .cnt.t3{background:#2E8B6E}.cal .cnt.t4{background:#6F7682}.cal .cnt.t5{background:#3F8F4E}
 .ev:hover{filter:brightness(.965)}
 .ev:active{cursor:grabbing}
 .ev.dragging{opacity:.35}
-.lgb.t1{background:#2F6FD0}.lgb.t2{background:#C27A1E}.lgb.t3{background:#2E8B6E}.lgb.t4{background:#6F7682}
+.lgb.t1{background:#2F6FD0}.lgb.t2{background:#C27A1E}.lgb.t3{background:#2E8B6E}.lgb.t4{background:#6F7682}.lgb.t5{background:#3F8F4E}
 .lgb{flex:0 0 auto;display:inline-flex;width:18px;height:18px;border-radius:5px;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;margin-right:5px}
 .ev.onedit{box-shadow:inset 0 0 0 1.5px var(--ink-3)}
 .ev>b.num{flex:0 0 auto;opacity:.7;font-weight:600;font-size:11.5px}
@@ -363,6 +363,7 @@ pre.pv::-webkit-scrollbar{width:8px} pre.pv::-webkit-scrollbar-thumb{background:
 .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:0;padding:1px 6px;border-radius:4px;margin-right:5px}
 .tag.t1{background:#EEF2F7;color:#2E4560} .tag.t2{background:#F3EDE1;color:#7A5E2E}
 .tag.t3{background:#E9F0ED;color:#215449} .tag.t4{background:#F1F2F4;color:#565C66}
+.tag.t5{background:#E7F2EA;color:#1F5130}
 .legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .legend span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--tx-2);white-space:nowrap}
 .legend i{width:8px;height:8px;border-radius:2px;display:block}
@@ -996,6 +997,7 @@ table.mxt tfoot td.mx{font-variant-numeric:tabular-nums;font-size:12.5px}
               <span><b class="lgb t1">상</b>상담예정</span>
               <span><b class="lgb t2">면</b>면담</span>
               <span><b class="lgb t3">수</b>수업 · 특강</span>
+              <span><b class="lgb t5">메</b>메이드</span>
               <span><b class="lgb t4">기</b>기타</span>
               <span><i style="background:var(--teal);border-radius:50%"></i>보고 제출됨</span>
               <span><i style="background:repeating-linear-gradient(135deg,#F5F6F8,#F5F6F8 3px,#E4E7EB 3px,#E4E7EB 6px);border:1px solid #DADEE3"></i>영업일 아님</span>
@@ -1018,6 +1020,7 @@ table.mxt tfoot td.mx{font-variant-numeric:tabular-nums;font-size:12.5px}
               <div class="fld"><label for="evType">유형</label>
                 <select id="evType" class="f">
                   <option value="1">상담예정</option><option value="2">면담</option>
+                  <option value="5">메이드</option>
                   <option value="3">수업 · 특강</option><option value="4">기타</option>
                 </select></div>
               <div class="fld"><label for="evMentor">담당</label><select id="evMentor" class="f"></select></div>
@@ -1445,8 +1448,8 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const DOW=["일","월","화","수","목","금","토"];
 const dowOf=s=>DOW[parse(s).getDay()];
 const kdate=s=>{const d=parse(s);return `${d.getMonth()+1}월 ${d.getDate()}일 (${DOW[d.getDay()]})`;};
-const EVN={1:"상담예정",2:"면담",3:"수업·특강",4:"기타"};
-const EVB={1:"상",2:"면",3:"수",4:"기"};   /* 캘린더 뱃지 글자 */
+const EVN={1:"상담예정",2:"면담",3:"수업·특강",4:"기타",5:"메이드"};
+const EVB={1:"상",2:"면",3:"수",4:"기",5:"메"};   /* 캘린더 뱃지 글자 */
 
 let tT;
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>t.classList.remove("on"),2100);}
