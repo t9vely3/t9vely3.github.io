@@ -1,6 +1,6 @@
 /* AIX 위젯 — 설치형 앱으로 뜨게 하는 최소 서비스워커.
    자료는 항상 서버에서 새로 받아오고, 화면 파일만 잠깐 보관합니다. */
-var CACHE = "aix-widget-v1";
+var CACHE = "aix-widget-v2";
 var SHELL = ["./widget.html", "./widget-icon-192.png", "./widget-icon-512.png"];
 
 self.addEventListener("install", function (e) {
