@@ -30,6 +30,10 @@
     --s-bad:rgba(230,142,142,.16);  --c-bad:#E68E8E;
     --s-etc:rgba(154,156,164,.16);  --c-etc:#9A9CA4;
     --s-vio:rgba(183,163,230,.16);  --c-vio:#B7A3E6;
+    --s-dk:rgba(200,150,150,.14);   --c-dk:#C98F8F;
+    --w-ok:rgba(194,221,106,.07); --w-warn:rgba(227,168,107,.07);
+    --w-bad:rgba(230,142,142,.07); --w-info:rgba(147,173,232,.07);
+    --w-dk:rgba(200,150,150,.06);
     --track:#2A2C31; --wk:rgba(255,255,255,.02);
   }
   html[data-theme="light"]{
@@ -40,6 +44,8 @@
     --s-bad:#F8E4E4;  --c-bad:#A2302F;
     --s-etc:#EFEFEA;  --c-etc:#686A72;
     --s-vio:#EDE7F8;  --c-vio:#5B3FA8;
+    --s-dk:#EFE4E2;   --c-dk:#6B2F2E;
+    --w-ok:#F5F9EA; --w-warn:#FDF5ED; --w-bad:#FDF1F1; --w-info:#F2F5FC; --w-dk:#F8F3F2;
     --track:#E6E6DF; --wk:#FAFAF6;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -144,13 +150,13 @@
   .ftg.on{ border-color:var(--accent); color:var(--accent-text); background:var(--accent-soft); font-weight:700 }
   .ftg[data-fr="등록"]{ color:var(--c-ok) }
   .ftg[data-fr="COD"]{ color:var(--c-warn) }
-  .ftg[data-fr="미완료"]{ color:var(--c-bad) }
-  .ftg[data-fr="미등록"]{ color:var(--c-etc) }
+  .ftg[data-fr="미완료"]{ color:var(--c-dk) }
+  .ftg[data-fr="미등록"]{ color:var(--c-bad) }
   .ftg[data-fr="추등"]{ color:var(--c-info) }
   .ftg[data-fr="등록"].on{ border-color:var(--c-ok);   background:var(--s-ok) }
   .ftg[data-fr="COD"].on{ border-color:var(--c-warn);  background:var(--s-warn) }
-  .ftg[data-fr="미완료"].on{ border-color:var(--c-bad);background:var(--s-bad) }
-  .ftg[data-fr="미등록"].on{ border-color:var(--c-etc);background:var(--s-etc) }
+  .ftg[data-fr="미완료"].on{ border-color:var(--c-dk); background:var(--s-dk) }
+  .ftg[data-fr="미등록"].on{ border-color:var(--c-bad);background:var(--s-bad) }
   .ftg[data-fr="추등"].on{ border-color:var(--c-info); background:var(--s-info) }
   .q3{ display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:5px; margin-bottom:6px }
   .q2{ display:grid; grid-template-columns:1fr auto; gap:5px }
@@ -167,18 +173,25 @@
   .tbl td.bar{ padding:0; width:3px }
   .tbl td.bar i{ display:block; width:3px; height:34px; border-radius:2px; background:var(--c-etc) }
   .tbl tr.r1 td.bar i{ background:var(--c-ok) }
-  .tbl tr.r2 td.bar i{ background:var(--warn) }
-  .tbl tr.r3 td.bar i{ background:var(--bad) }
-  .tbl tr.r4 td.bar i{ background:var(--c-etc) }
-  .tbl tr.r5 td.bar i{ background:var(--info) }
+  .tbl tr.r2 td.bar i{ background:var(--c-warn) }
+  .tbl tr.r3 td.bar i{ background:var(--c-bad) }
+  .tbl tr.r4 td.bar i{ background:var(--c-dk) }
+  .tbl tr.r5 td.bar i{ background:var(--c-info) }
+  /* 결과에 따라 줄 바탕색도 옅게 깔아 준다 */
+  .tbl tr.r1 td{ background:var(--w-ok) }
+  .tbl tr.r2 td{ background:var(--w-warn) }
+  .tbl tr.r3 td{ background:var(--w-bad) }
+  .tbl tr.r4 td{ background:var(--w-dk) }
+  .tbl tr.r5 td{ background:var(--w-info) }
   .tbl tr[data-open]{ cursor:pointer }
-  .tbl tr:hover td{ background:var(--chip) }
+  .tbl tr:hover td{ filter:brightness(.975) }
+  html[data-theme="dark"] .tbl tr:hover td{ filter:brightness(1.35) }
   .pill{ display:inline-block; font-size:11px; font-weight:700; padding:3px 10px; border-radius:99px;
          border:1px solid transparent; white-space:nowrap }
   .pill.r1{ background:var(--s-ok);   color:var(--c-ok) }
   .pill.r2{ background:var(--s-warn); color:var(--c-warn); border-color:var(--c-warn) }
   .pill.r3{ background:var(--s-bad);  color:var(--c-bad) }
-  .pill.r4{ background:var(--s-etc);  color:var(--c-etc) }
+  .pill.r4{ background:var(--s-dk);   color:var(--c-dk) }
   .pill.r5{ background:var(--s-info); color:var(--c-info) }
   .del{ background:none;border:0;color:var(--dim);font:inherit;font-size:14px;cursor:pointer;padding:0 3px;line-height:1 }
   .del:hover{ color:var(--bad) }
@@ -221,8 +234,8 @@
   table.bc{ width:100%; border-collapse:collapse; table-layout:fixed }
   table.bc th{ font-size:11px; color:var(--sub); font-weight:500; padding:0 0 6px }
   table.bc th.sun{ color:var(--bad) } table.bc th.sat{ color:var(--info) }
-  table.bc td{ border:1px solid var(--line); vertical-align:top; padding:3px 5px 4px; height:70px;
-               border-radius:9px; background:var(--card) }
+  table.bc td{ border:1px solid var(--line); vertical-align:top; padding:3px 5px 4px; height:var(--ch,70px);
+               border-radius:9px; background:var(--card); overflow:hidden }
   table.bc td.off{ background:var(--wk) }
   table.bc td.out{ background:var(--wk); opacity:.55 }
   table.bc td.sel{ border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent) }
@@ -287,7 +300,7 @@
            font-family:var(--num); margin-top:2px }
   .pv{ background:var(--accent); color:var(--on-accent); border-radius:12px; padding:13px 14px;
        font-size:12.5px; line-height:1.8; white-space:pre-wrap; font-family:var(--num);
-       height:560px; overflow-y:auto }
+       height:560px; overflow-y:auto; box-sizing:border-box }
   html[data-theme="light"] .pv{ background:#4F6B10; color:#F3F7E6 }
   .pv::-webkit-scrollbar{ width:6px }
   .pv::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.25); border-radius:9px }
@@ -373,7 +386,7 @@
       <b id="meName">—</b>
       <span id="meSub"></span>
       <div>
-        <button type="button" id="reload">새로고침</button><span class="sp">·</span><button type="button" id="themeBtn">어둡게</button>
+        <button type="button" id="zoomBtn">크기 110%</button><span class="sp">·</span><button type="button" id="reload">새로고침</button><span class="sp">·</span><button type="button" id="themeBtn">어둡게</button>
       </div>
     </div>
   </div>
@@ -744,6 +757,57 @@
   var EVB  = {1:"상",2:"면",3:"수",4:"기",5:"메"};
   var GOAL_KEY="aix-widget-goal", SCOPE_KEY="aix-widget-scope", THEME_KEY="aix-widget-theme";
 
+  /* 화면 크기 — 기본 110%. 고른 값을 기억합니다. */
+  var ZOOM_KEY = "aix-widget-zoom", ZSTEPS = [1, 1.1, 1.25, 1.4];
+  var Z = 1.1;
+  try{ var zz = Number(localStorage.getItem(ZOOM_KEY)); if(ZSTEPS.indexOf(zz) >= 0) Z = zz; }catch(e){}
+  function setZoom(z){
+    Z = z;
+    document.documentElement.style.zoom = String(z);
+    $("#zoomBtn").textContent = "크기 " + Math.round(z*100) + "%";
+    try{ localStorage.setItem(ZOOM_KEY, z); }catch(e){}
+    setTimeout(fitAll, 30);
+  }
+  /* 창 높이에 맞춰 목록 칸 높이를 잡는다 — 어떤 크기·창에서도 넘치지 않게 */
+  function fitBox(sel, least){
+    var el = document.querySelector(sel);
+    if(!el || !el.offsetParent) return;
+    el.style.maxHeight = "0px";
+    var sec = el.closest(".sec");
+    var below = sec.getBoundingClientRect().bottom - el.getBoundingClientRect().bottom;
+    var avail = (window.innerHeight - el.getBoundingClientRect().top - below - 15) / Z;
+    el.style.maxHeight = Math.max(least || 110, Math.floor(avail)) + "px";
+  }
+  /* 달력 칸 높이도 창에 맞춰 늘였다 줄인다 */
+  function fitCal(){
+    var tb = document.querySelector("#bcBody");
+    if(!tb || !tb.offsetParent) return;
+    var rows = tb.children.length || 6, root = document.documentElement;
+    root.style.setProperty("--ch", "44px");
+    /* 창 높이와 문서 높이는 같은 자(확대된 눈금)로 재고, 칸 높이만 확대율로 되돌린다 */
+    var slack = window.innerHeight - root.scrollHeight;
+    var h = Math.max(50, Math.min(104, 44 + Math.floor(slack / rows / Z)));
+    root.style.setProperty("--ch", h + "px");
+  }
+  function fitAll(){
+    fitBox("#lstWrap", 140);
+    fitBox("#dayList", 96);
+    fitCal();
+    fitBox("#dayList", 96);
+    var pv = document.querySelector("#wPv");
+    if(pv && pv.offsetParent){
+      pv.style.height = "0px";
+      var sec = pv.closest(".sec");
+      var below = sec.getBoundingClientRect().bottom - pv.getBoundingClientRect().bottom;
+      pv.style.height = Math.max(200,
+        Math.floor((window.innerHeight - pv.getBoundingClientRect().top - below - 15) / Z)) + "px";
+    }
+  }
+  $("#zoomBtn").addEventListener("click", function(){
+    setZoom(ZSTEPS[(ZSTEPS.indexOf(Z) + 1) % ZSTEPS.length]);
+  });
+  window.addEventListener("resize", function(){ setTimeout(fitAll, 60); });
+
   /* 밝게 / 어둡게 */
   function setTheme(t){
     document.documentElement.setAttribute("data-theme", t);
@@ -845,6 +909,7 @@
     $$(".view").forEach(function(v){ v.classList.toggle("on", v.id === "v-" + S.tab); });
     if(S.tab === "cal") paintBigCal();
     if(S.tab === "rep") paintRep();
+    setTimeout(fitAll, 20);
   });
 
   /* ---------- 자료 읽기 ---------- */
@@ -913,7 +978,8 @@
   }
 
   /* ---------- 상담 목록 ---------- */
-  var RCLS = { "등록":"r1", "COD":"r2", "미완료":"r3", "미등록":"r4", "추등":"r5" };
+  /* 등록 초록 · COD 주황 · 미등록 빨강 · 미완료 진한 밤색 · 추등 파랑 */
+  var RCLS = { "등록":"r1", "COD":"r2", "미등록":"r3", "미완료":"r4", "추등":"r5" };
   function resultOf(r){
     if(r.displayResult) return String(r.displayResult);
     if(r.result === "추등") return "추등";
@@ -1404,7 +1470,7 @@
   /* 등록 칸을 열면 목록 높이를 줄여서 창 밖으로 넘치지 않게 한다 */
   function newBox(on){
     $("#newBox").classList.toggle("on", on);
-    $("#lstWrap").style.maxHeight = on ? "352px" : "448px";
+    setTimeout(fitAll, 10);
   }
   $("#newOpen").addEventListener("click", function(){ newBox(true); $("#sName").focus(); });
   $("#newClose").addEventListener("click", function(){ newBox(false); });
@@ -1864,6 +1930,7 @@
     $("#wMentor").value = S.me.name || "";
     $("#wDate").value = todayStr();
     drawMentors(); paintTop(); paintList(); paintBigCal(); paintDay(); loadRepForm();
+    setZoom(Z); setTimeout(fitAll, 120);
   }
   $("#reload").addEventListener("click", async function(){
     this.textContent = "…";
