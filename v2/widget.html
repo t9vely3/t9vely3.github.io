@@ -335,11 +335,20 @@
            font-family:var(--num); margin-top:2px }
   .pv{ background:var(--accent); color:var(--on-accent); border-radius:12px; padding:13px 14px;
        font-size:12.5px; line-height:1.8; white-space:pre-wrap; font-family:var(--num);
-       height:560px; overflow-y:auto; box-sizing:border-box }
+       height:560px; overflow-y:auto; box-sizing:border-box; word-break:break-all }
   html[data-theme="light"] .pv{ background:#4F6B10; color:#F3F7E6 }
   .pv::-webkit-scrollbar{ width:6px }
   .pv::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.25); border-radius:9px }
   textarea.inp{ resize:vertical; min-height:56px; line-height:1.6 }
+  .arhd, .arow{ display:grid; grid-template-columns:66px 1fr 1fr 70px 62px 54px 22px; gap:5px; align-items:center }
+  .arhd{ font-size:10.5px; color:var(--sub); margin-bottom:5px; padding:0 2px }
+  .arhd span{ text-align:left }
+  .arow{ margin-bottom:5px }
+  .arow .inp{ font-size:11.5px; padding:5px 7px }
+  .tup{ background:var(--chip); border:1px solid transparent; color:var(--sub); font:inherit;
+        font-size:11px; font-weight:700; padding:5px 0; border-radius:8px; cursor:pointer }
+  .tup.on{ border-color:var(--c-ok); color:var(--c-ok); background:var(--s-ok) }
+  #repForm{ max-height:none }
 
   /* 상담 하나 열어 보기 · 고치기 */
   .ovl{ position:fixed; inset:0; background:rgba(20,20,16,.45); display:none; z-index:80;
@@ -401,6 +410,10 @@
     <input class="inp" id="pw" type="password" placeholder="비밀번호" autocomplete="current-password" required>
     <div class="msg" id="lmsg"></div>
     <button class="btn" id="lbtn" type="submit">로그인</button>
+    <div style="font-size:11.5px;color:var(--sub);margin-top:3px;line-height:1.7">
+      비밀번호를 잊으셨나요?
+      <button class="lnk" type="button" id="findPw" style="font-size:11.5px">비밀번호 찾기</button>
+    </div>
   </form>
 </div>
 
@@ -649,7 +662,7 @@
           <option value="1">상담</option><option value="2">면담</option>
           <option value="5">메이드</option><option value="3">수업·특강</option><option value="4">기타</option>
         </select>
-        <input class="inp" id="evTime" placeholder="14:00">
+        <input class="inp" id="evTime" placeholder="1400 → 14:00">
         <input class="inp" id="evTitle" placeholder="내용 · 대상">
         <button class="btn" type="button" id="evAdd">추가</button>
       </div>
@@ -660,10 +673,11 @@
   <!-- ───────── 보고 ───────── -->
   <div class="view" id="v-rep">
    <div class="rrow">
-    <div class="sec">
-      <div class="sh"><h3>출퇴근보고 입력</h3><div class="gap"></div>
-        <button class="tgl" type="button" data-rm="am">오전보고</button>
-        <button class="tgl on" type="button" data-rm="pm">퇴근보고</button>
+    <div class="sec scrollY" id="repForm">
+      <div class="sh"><h3>보고 입력</h3><div class="gap"></div>
+        <button class="tgl on" type="button" data-rm="am">오전보고</button>
+        <button class="tgl" type="button" data-rm="pm">퇴근보고</button>
+        <button class="tgl" type="button" data-rm="blog">블로그</button>
         <span class="n" id="repState">신규</span></div>
 
       <div class="grp">
@@ -674,39 +688,61 @@
           <div class="fi"><label>직함</label>
             <select class="inp sm" id="wRole">
               <option>책임멘토</option><option>선임멘토</option><option>멘토</option>
-              <option>선임팀장</option><option>팀장</option>
+              <option>사원</option><option>선임팀장</option><option>팀장</option>
             </select></div>
         </div>
       </div>
 
-      <div class="grp" id="amGrp">
+      <div class="grp g-am">
         <h4>오전 보고</h4>
         <div class="g4">
-          <div class="fi"><label>예정상담</label><input class="inp sm num" id="wPlan" inputmode="numeric"></div>
-          <div class="fi"><label>확정</label><input class="inp sm num" id="wConfirm" inputmode="numeric"></div>
-          <div class="fi"><label>내방예정 매출</label><input class="inp sm num" id="wInRev" inputmode="numeric"></div>
-          <div class="fi"><label>예상 매출</label><input class="inp sm num" id="wExpRev" inputmode="numeric"></div>
+          <div class="fi"><label>예정상담 (건)</label><input class="inp sm" id="wPlan" inputmode="numeric"></div>
+          <div class="fi"><label>대리 (건)</label><input class="inp sm" id="wAmProxy" inputmode="numeric"></div>
+          <div class="fi"><label>확정 (건)</label><input class="inp sm" id="wConfirm" inputmode="numeric"></div>
+          <div class="fi"><label>통화(개인)</label><input class="inp sm tm" id="wCallT2" placeholder="00:00:00"></div>
         </div>
         <div class="g3" style="margin-top:6px">
-          <div class="fi"><label>익일 상담(오전)</label><input class="inp sm num" id="wAmD1" inputmode="numeric"></div>
-          <div class="fi"><label>모레 상담(오전)</label><input class="inp sm num" id="wAmD2" inputmode="numeric"></div>
-          <div class="fi"><label>오전 특이사항</label><input class="inp sm" id="wAmNote"></div>
+          <div class="fi"><label>들어온 매출 (만원)</label><input class="inp sm" id="wInRev" inputmode="numeric"></div>
+          <div class="fi"><label>예정 매출 (만원)</label><input class="inp sm" id="wExpRev" inputmode="numeric"></div>
+          <div class="fi"><label>총계 (만원)</label><input class="inp sm" id="wTotRev" readonly></div>
+        </div>
+        <div class="g2" style="margin-top:6px">
+          <div class="fi"><label>익일 상담 (건)</label><input class="inp sm" id="wAmD1" inputmode="numeric"></div>
+          <div class="fi"><label>모레 상담 (건)</label><input class="inp sm" id="wAmD2" inputmode="numeric"></div>
         </div>
       </div>
 
-      <div class="grp" id="pmGrp">
+      <div class="grp g-am">
+        <h4>상담 예정</h4>
+        <div class="arhd">
+          <span>시간</span><span>학생</span><span>과목</span><span>예정매출</span><span>확률</span><span>티업</span><span></span>
+        </div>
+        <div id="arBody"></div>
+        <button class="btn q sm" type="button" id="arAdd" style="margin-top:6px">＋ 줄 추가</button>
+      </div>
+
+      <div class="grp g-am g-blog">
+        <h4>블로그</h4>
+        <div class="g3">
+          <div class="fi"><label>건수</label><input class="inp sm" id="wBlog" inputmode="numeric"></div>
+          <div class="fi"><label>주제</label><input class="inp sm" id="wBlogT" placeholder="예: AI영상제작"></div>
+          <div class="fi"><label>블로그 URL</label><input class="inp sm" id="wBlogN" placeholder="https://blog.naver.com/…"></div>
+        </div>
+      </div>
+
+      <div class="grp g-pm">
         <h4>오늘 결과 · 상담 · 등록 · 매출</h4>
         <div class="g4">
-          <div class="fi"><label>방문상담</label><input class="inp sm num" id="wVisit" inputmode="numeric"></div>
-          <div class="fi"><label>대리 상담</label><input class="inp sm num" id="wProxy" inputmode="numeric"></div>
-          <div class="fi"><label>완납</label><input class="inp sm num" id="wReg" inputmode="numeric"></div>
-          <div class="fi"><label>COD</label><input class="inp sm num" id="wCod" inputmode="numeric"></div>
+          <div class="fi"><label>방문상담</label><input class="inp sm" id="wVisit" inputmode="numeric"></div>
+          <div class="fi"><label>대리 상담</label><input class="inp sm" id="wProxy" inputmode="numeric"></div>
+          <div class="fi"><label>완납</label><input class="inp sm" id="wReg" inputmode="numeric"></div>
+          <div class="fi"><label>COD</label><input class="inp sm" id="wCod" inputmode="numeric"></div>
         </div>
         <div class="g4" style="margin-top:6px">
-          <div class="fi"><label>금일매출</label><input class="inp sm num" id="wRev" inputmode="numeric"></div>
-          <div class="fi"><label>환불</label><input class="inp sm num" id="wRefund" inputmode="numeric"></div>
-          <div class="fi"><label>익일예정 매출</label><input class="inp sm num" id="wNext" inputmode="numeric"></div>
-          <div class="fi"><label>익일 목표</label><input class="inp sm num" id="wGoal" inputmode="numeric"></div>
+          <div class="fi"><label>금일매출 (원)</label><input class="inp sm" id="wRev" inputmode="numeric"></div>
+          <div class="fi"><label>환불 (원)</label><input class="inp sm" id="wRefund" inputmode="numeric"></div>
+          <div class="fi"><label>익일예정 매출 (원)</label><input class="inp sm" id="wNext" inputmode="numeric"></div>
+          <div class="fi"><label>익일 목표 (원)</label><input class="inp sm" id="wGoal" inputmode="numeric"></div>
         </div>
         <div class="calc">
           <div>상담률<b id="wRate1">0.0%</b></div>
@@ -717,28 +753,33 @@
         </div>
       </div>
 
-      <div class="grp">
+      <div class="grp g-pm">
         <h4>통화 · 내일 준비</h4>
         <div class="g4">
-          <div class="fi"><label>통화(개인)</label><input class="inp sm" id="wCallT" placeholder="00:00:00"></div>
-          <div class="fi"><label>개인 건수</label><input class="inp sm num" id="wCallC" inputmode="numeric"></div>
-          <div class="fi"><label>통화(내선)</label><input class="inp sm" id="wExtT" placeholder="00:00:00"></div>
-          <div class="fi"><label>내선 건수</label><input class="inp sm num" id="wExtC" inputmode="numeric"></div>
+          <div class="fi"><label>통화(개인)</label><input class="inp sm tm" id="wCallT" placeholder="00:00:00"></div>
+          <div class="fi"><label>개인 건수</label><input class="inp sm" id="wCallC" inputmode="numeric"></div>
+          <div class="fi"><label>통화(내선)</label><input class="inp sm tm" id="wExtT" placeholder="00:00:00"></div>
+          <div class="fi"><label>내선 건수</label><input class="inp sm" id="wExtC" inputmode="numeric"></div>
         </div>
-        <div class="g4" style="margin-top:6px">
-          <div class="fi"><label>익일 상담</label><input class="inp sm num" id="wD1" inputmode="numeric"></div>
-          <div class="fi"><label>모레 상담</label><input class="inp sm num" id="wD2" inputmode="numeric"></div>
-          <div class="fi"><label>블로그 건수</label><input class="inp sm num" id="wBlog" inputmode="numeric"></div>
-          <div class="fi"><label>블로그 메모</label><input class="inp sm" id="wBlogN"></div>
+        <div class="g2" style="margin-top:6px">
+          <div class="fi"><label>익일 상담 (건)</label><input class="inp sm" id="wD1" inputmode="numeric"></div>
+          <div class="fi"><label>모레 상담 (건)</label><input class="inp sm" id="wD2" inputmode="numeric"></div>
         </div>
       </div>
 
-      <div class="grp">
-        <h4>학사일지 · 특이사항</h4>
-        <div class="g2">
-          <div class="fi"><label>학사일지 (한 줄에 하나)</label><textarea class="inp sm" id="wJournal"></textarea></div>
-          <div class="fi"><label>특이사항</label><textarea class="inp sm" id="wNote"></textarea></div>
-        </div>
+      <div class="grp g-pm">
+        <h4>학사일지</h4>
+        <div class="fi"><label>한 줄에 하나씩</label><textarea class="inp sm" id="wJournal" style="min-height:62px"></textarea></div>
+      </div>
+
+      <div class="grp g-am">
+        <h4>오전 특이사항</h4>
+        <textarea class="inp sm" id="wAmNote" style="min-height:76px"></textarea>
+      </div>
+
+      <div class="grp g-pm">
+        <h4>퇴근 특이사항</h4>
+        <textarea class="inp sm" id="wNote" style="min-height:76px"></textarea>
       </div>
 
       <div style="display:flex;gap:6px;align-items:center">
@@ -751,7 +792,7 @@
     </div>
 
     <div class="sec">
-      <div class="sh"><h3>보고문 미리보기</h3><div class="gap"></div>
+      <div class="sh"><h3 id="pvTitle">오전 보고문</h3><div class="gap"></div>
         <button class="btn q sm" type="button" id="gapBtn">구분 여백 ON</button>
         <button class="btn sm" type="button" id="copyBtn">복사</button></div>
       <div class="pv" id="wPv"></div>
@@ -935,7 +976,7 @@
             team:{ mentors:[], roles:{}, accounts:{}, leaders:[], biz:{} },
             allC:[], periods:[], pi:null, fres:"전체", fsort:"new",
             cur:new Date(), sel:null, kind:"완납", scope:"all", dview:"day",
-            mentor:"", tab:"home", rmode:"pm", gap:true };
+            mentor:"", tab:"home", rmode:"am", gap:true };
   try{ var _sc = localStorage.getItem(SCOPE_KEY); if(_sc === "me" || _sc === "all") S.scope = _sc; }catch(e){}
 
   function ymd(d){ return AIX.iso(d); }
@@ -1009,6 +1050,38 @@
       say($("#lmsg"), LMSG[err && err.code] || ("로그인하지 못했습니다. " + ((err && (err.code||err.message)) || "")));
     }
     b.disabled = false; b.textContent = "로그인";
+  });
+
+  /* 비밀번호 재설정 메일 — 인트라넷은 서버가 여러 개라 쓰는 곳마다 따로 보내 줍니다. */
+  var PWMSG = {
+    "auth/user-not-found":"등록되지 않은 이메일입니다. 관리자에게 가입을 요청해 주세요.",
+    "auth/invalid-email":"이메일 형식이 올바르지 않습니다.",
+    "auth/too-many-requests":"시도가 너무 많습니다. 잠시 뒤 다시 해 주세요.",
+    "auth/network-request-failed":"인터넷 연결을 확인해 주세요."
+  };
+  $("#findPw").addEventListener("click", async function(){
+    var inp = $("#em"), em = inp.value.trim(), b = this, m = $("#lmsg");
+    if(!em){ say(m, "비밀번호를 받을 이메일을 위 칸에 먼저 적어 주세요."); inp.focus(); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ say(m, "이메일 형식이 올바르지 않습니다."); inp.focus(); return; }
+    b.disabled = true; b.textContent = "보내는 중…"; say(m, "");
+    var sent = 0, lastErr = null;
+    for(var i=0, keys=["notice","home","sales"]; i<keys.length; i++){
+      try{
+        var h = await AIX.helper(keys[i]);
+        await h.auth.sendPasswordResetEmail(em);
+        sent++;
+      }catch(e){ lastErr = e; }
+    }
+    if(sent > 0){
+      say(m, em + " 로 비밀번호 재설정 메일을 " + sent + "통 보냈습니다.\n" +
+             "인트라넷이 서버를 나눠 쓰고 있어서 여러 통이 갑니다.\n" +
+             "받은 메일을 모두 열어 " + "같은 새 비밀번호" + "로 바꿔 주세요.\n" +
+             "메일이 안 보이면 스팸함도 확인해 주세요.", true);
+    }else{
+      say(m, PWMSG[lastErr && lastErr.code] ||
+             ("메일을 보내지 못했습니다. " + errText(lastErr)));
+    }
+    b.disabled = false; b.textContent = "비밀번호 찾기";
   });
 
   /* ---------- 탭 ---------- */
@@ -1823,9 +1896,10 @@
     }catch(err){ say($("#emsg"), "지우지 못했습니다. " + errText(err)); }
   });
   $("#evAdd").addEventListener("click", async function(){
-    var ds = S.sel || todayStr(), title = $("#evTitle").value.trim(), time = $("#evTime").value.trim(), m = $("#emsg");
+    var ds = S.sel || todayStr(), title = $("#evTitle").value.trim(), m = $("#emsg");
+    var time = normTime($("#evTime").value);
+    $("#evTime").value = time;
     if(!title){ say(m, "내용을 적어 주세요."); $("#evTitle").focus(); return; }
-    if(time && !/^\d{1,2}:\d{2}$/.test(time)){ say(m, "시간은 14:00 처럼 적어 주세요."); $("#evTime").focus(); return; }
     var id = "e" + Date.now() + Math.random().toString(36).slice(2,6);
     var b = this; b.disabled = true; b.textContent = "저장 중";
     try{
@@ -1841,25 +1915,89 @@
   });
 
   /* ---------- 보고 ---------- */
+  /* 1100 이라고 쳐도 11:00 으로 고쳐 준다 */
+  function normTime(v){
+    var d = String(v||"").replace(/[^0-9]/g,"");
+    if(!d) return "";
+    if(d.length <= 2) return pad2(Math.min(23, Number(d))) + ":00";
+    if(d.length === 3) return pad2(Number(d.slice(0,1))) + ":" + pad2(Math.min(59, Number(d.slice(1))));
+    return pad2(Math.min(23, Number(d.slice(0,2)))) + ":" + pad2(Math.min(59, Number(d.slice(2,4))));
+  }
+  /* 00:17:56 꼴로 고쳐 준다 */
+  function normHms(v){
+    var t = String(v||"").trim();
+    if(!t) return "";
+    return hms(toSec(t));
+  }
+  $$(".inp.tm").forEach(function(el){
+    el.addEventListener("blur", function(){ if(this.value.trim()) this.value = normHms(this.value); paintRep(); });
+  });
+
+  /* ── 상담 예정 줄 ── */
+  var amRows = [];
+  function paintAr(){
+    $("#arBody").innerHTML = amRows.length ? amRows.map(function(r,i){
+      return '<div class="arow" data-i="' + i + '">' +
+        '<input class="inp sm artm" data-f="t" value="' + esc(r.t||"") + '" placeholder="1400">' +
+        '<input class="inp sm" data-f="n" value="' + esc(r.n||"") + '" placeholder="학생">' +
+        '<input class="inp sm" data-f="c" value="' + esc(r.c||"") + '" placeholder="과목">' +
+        '<input class="inp sm" data-f="a" value="' + esc(r.a||"") + '" placeholder="50" inputmode="numeric">' +
+        '<input class="inp sm" data-f="p" value="' + esc(r.p||"") + '" placeholder="50" inputmode="numeric">' +
+        '<button type="button" class="tup' + (r.u ? ' on' : '') + '" data-u="' + i + '">' +
+          (r.u ? "티업" : "X") + '</button>' +
+        '<button type="button" class="del" data-arm="' + i + '" title="줄 지우기">×</button>' +
+        '</div>';
+    }).join("") : '<div class="empty" style="padding:12px 0">예정된 상담이 없으면 비워 두셔도 됩니다.</div>';
+  }
+  $("#arBody").addEventListener("input", function(e){
+    var el = e.target.closest("[data-f]"); if(!el) return;
+    amRows[Number(el.closest(".arow").dataset.i)][el.dataset.f] = el.value;
+    paintRep();
+  });
+  $("#arBody").addEventListener("blur", function(e){
+    var el = e.target.closest(".artm"); if(!el) return;
+    if(el.value.trim()){
+      el.value = normTime(el.value);
+      amRows[Number(el.closest(".arow").dataset.i)].t = el.value;
+      paintRep();
+    }
+  }, true);
+  $("#arBody").addEventListener("click", function(e){
+    var u = e.target.closest("[data-u]"), d = e.target.closest("[data-arm]");
+    if(u){ var i = Number(u.dataset.u); amRows[i].u = !amRows[i].u; paintAr(); paintRep(); return; }
+    if(d){ amRows.splice(Number(d.dataset.arm), 1); paintAr(); paintRep(); }
+  });
+  $("#arAdd").addEventListener("click", function(){
+    amRows.push({ t:"", n:"", c:"", a:"", p:"", u:false });
+    paintAr(); paintRep();
+    var last = $("#arBody").querySelector(".arow:last-child input");
+    if(last) last.focus();
+  });
+
   function repData(){
     var j = $("#wJournal").value.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+    var callT = S.rmode === "am" ? $("#wCallT2").value : $("#wCallT").value;
     return {
       date:$("#wDate").value, mentor:$("#wMentor").value, role:$("#wRole").value,
-      plan:numOf("#wPlan"), inRev:numOf("#wInRev"), expRev:numOf("#wExpRev"),
+      plan:numOf("#wPlan"), amProxy:numOf("#wAmProxy"),
+      inRev:numOf("#wInRev") * 10000, expRev:numOf("#wExpRev") * 10000,
       confirm:numOf("#wConfirm"), amD1:numOf("#wAmD1"), amD2:numOf("#wAmD2"),
       amNote:$("#wAmNote").value.trim(),
+      amRows: amRows.filter(function(r){ return (r.t||r.n||r.c||r.a); })
+                    .map(function(r){ return { t:r.t||"", n:r.n||"", c:r.c||"", a:r.a||"", p:r.p||"", u:!!r.u }; }),
       visit:numOf("#wVisit"), proxy:numOf("#wProxy"),
-      callSec:toSec($("#wCallT").value), callCnt:numOf("#wCallC"),
+      callSec:toSec(callT), callCnt:numOf("#wCallC"),
       extSec:toSec($("#wExtT").value), extCnt:numOf("#wExtC"),
       prevText:"",
       reg:numOf("#wReg"), cod:numOf("#wCod"),
       rev:numOf("#wRev"), refund:numOf("#wRefund"), next:numOf("#wNext"), goal:numOf("#wGoal"),
-      d1:numOf("#wD1"), d2:numOf("#wD2"), blog:numOf("#wBlog"), blogNote:$("#wBlogN").value.trim(),
+      d1:numOf("#wD1"), d2:numOf("#wD2"),
+      blog:numOf("#wBlog"), blogTopic:$("#wBlogT").value.trim(), blogNote:$("#wBlogN").value.trim(),
       journal:j, note:$("#wNote").value.trim()
     };
   }
   function tot(r){ return (Number(r.reg)||0) + (Number(r.cod)||0); }
-  function amV(v){ return nf(Math.round((Number(v)||0)/10000)); }
+  function manOf(v){ return nf(Math.round((Number(v)||0)/10000)); }
   function gapSections(L){
     if(!S.gap) return L;
     var out = [];
@@ -1871,12 +2009,27 @@
   }
   function reportText(r){
     var L = [];
+    if(S.rmode === "blog"){
+      L.push(r.mentor + " " + (r.role || "멘토"));
+      L.push("블로그 " + nf(r.blog) + "건 작성 및 시트 기입 완료");
+      if(r.blogTopic) L.push(r.blogTopic);
+      if(r.blogNote) L.push(r.blogNote);
+      return L.join("\n");
+    }
     if(S.rmode === "am"){
-      L.push(r.mentor + " " + (r.role||"멘토") + " 오전 보고");
-      L.push(amV(r.inRev) + " / " + amV(r.expRev) + " / " + amV(r.inRev + r.expRev));
+      L.push(r.mentor + " - 상담 " + nf(r.plan) + "건 / 대리 " + nf(r.amProxy) +
+             "건 / 블로그 " + nf(r.blog) + "건 / 개인 " + hms(r.callSec));
+      L.push("");
+      L.push(r.mentor + " " + (r.role || "멘토") + " 오전 보고");
+      L.push(manOf(r.inRev) + " / " + manOf(r.expRev) + " / " + manOf(r.inRev + r.expRev));
       L.push(nf(r.plan) + " / " + nf(r.amD1) + " / " + nf(r.amD2));
       L.push("확정 : " + nf(r.confirm));
-      L.push("특이사항 : " + (r.amNote||""));
+      L.push("특이사항 : " + (r.amNote || ""));
+      (r.amRows || []).forEach(function(x){
+        L.push([ x.t || "", x.n || "", x.c || "", x.a || "",
+                 (x.p === "" || x.p == null) ? "" : (x.p + "%"),
+                 x.u ? "티업" : "X" ].join(" / "));
+      });
       return L.join("\n");
     }
     L.push(r.mentor + " " + (r.role||"멘토"));
@@ -1897,16 +2050,30 @@
     L.push("익일 : " + nf(r.d1));
     L.push("모레 : " + nf(r.d2));
     L.push("▶블로그");
-    L.push(r.blog > 0 ? "- " + nf(r.blog) + "건 작성완료" + (r.blogNote ? " · " + r.blogNote : "")
-                      : "- " + (r.blogNote || "해당없음"));
+    L.push(r.blog > 0 ? "- " + nf(r.blog) + "건 작성완료" + (r.blogTopic ? " · " + r.blogTopic : "")
+                      : "- " + (r.blogTopic || "해당없음"));
     L.push("▶학사일지 작성");
     if((r.journal||[]).length) r.journal.forEach(function(n,i){ L.push((i+1) + ". " + n); });
     else L.push("- 해당없음");
     if(r.note){ L.push("▶특이사항"); L.push(r.note); }
     return gapSections(L).join("\n");
   }
+  function applyMode(){
+    $$("#repForm .grp").forEach(function(g){
+      var am = g.classList.contains("g-am"), pm = g.classList.contains("g-pm"),
+          bl = g.classList.contains("g-blog");
+      var show = (!am && !pm && !bl) ||
+                 (S.rmode === "am" && am) || (S.rmode === "pm" && pm) || (S.rmode === "blog" && bl);
+      g.style.display = show ? "" : "none";
+    });
+    $("#pvTitle").textContent = S.rmode === "am" ? "오전 보고문"
+                              : (S.rmode === "blog" ? "블로그 보고문" : "퇴근 보고문");
+    $("#gapBtn").style.display = S.rmode === "pm" ? "" : "none";
+    setTimeout(fitAll, 20);
+  }
   function paintRep(){
     var r = repData();
+    $("#wTotRev").value = manOf(r.inRev + r.expRev);
     $("#wRate1").textContent = rt(r.visit, r.plan);
     $("#wRate2").textContent = rt(tot(r), r.visit);
     $("#wAch1").textContent = rt(r.visit, r.plan);
@@ -1917,18 +2084,25 @@
   function fillRep(r){
     r = r || {};
     $("#wRole").value = r.role || S.team.roles[$("#wMentor").value] || "책임멘토";
-    [["#wPlan","plan"],["#wInRev","inRev"],["#wExpRev","expRev"],["#wConfirm","confirm"],
+    [["#wPlan","plan"],["#wAmProxy","amProxy"],["#wConfirm","confirm"],
      ["#wAmD1","amD1"],["#wAmD2","amD2"],["#wVisit","visit"],["#wProxy","proxy"],
      ["#wCallC","callCnt"],["#wExtC","extCnt"],["#wReg","reg"],["#wCod","cod"],
      ["#wRev","rev"],["#wRefund","refund"],["#wNext","next"],["#wGoal","goal"],
      ["#wD1","d1"],["#wD2","d2"],["#wBlog","blog"]].forEach(function(p){ $(p[0]).value = r[p[1]] || 0; });
+    $("#wInRev").value = Math.round((Number(r.inRev)||0)/10000);
+    $("#wExpRev").value = Math.round((Number(r.expRev)||0)/10000);
     $("#wAmNote").value = r.amNote || "";
     $("#wCallT").value = hms(r.callSec || 0);
+    $("#wCallT2").value = hms(r.callSec || 0);
     $("#wExtT").value  = hms(r.extSec || 0);
+    $("#wBlogT").value = r.blogTopic || "";
     $("#wBlogN").value = r.blogNote || "";
     $("#wJournal").value = (r.journal || []).join("\n");
     $("#wNote").value = r.note || "";
-    paintRep();
+    amRows = (r.amRows || []).map(function(x){
+      return { t:x.t||"", n:x.n||"", c:x.c||"", a:x.a||"", p:x.p||"", u:!!x.u };
+    });
+    paintAr(); paintRep();
   }
   function findRep(d, m){
     for(var i=0;i<S.reports.length;i++){
@@ -1947,8 +2121,7 @@
     var b = e.target.closest("[data-rm]"); if(!b) return;
     S.rmode = b.dataset.rm;
     $$("#v-rep [data-rm]").forEach(function(x){ x.classList.toggle("on", x === b); });
-    $("#pmGrp").style.display = S.rmode === "am" ? "none" : "";
-    paintRep();
+    applyMode(); paintRep();
   });
   $("#gapBtn").addEventListener("click", function(){
     S.gap = !S.gap; this.textContent = "구분 여백 " + (S.gap ? "ON" : "OFF"); paintRep();
@@ -1966,9 +2139,8 @@
     $("#wDate").value = todayStr(); await loadReports(); loadRepForm();
   });
   $("#repAuto").addEventListener("click", function(){
-    /* 그날 상담 기록에서 방문·완납·COD·매출을 끌어온다 */
     var d = $("#wDate").value, nm = $("#wMentor").value;
-    var rows = S.consults.filter(function(r){ return r.date === d && String(r.mentor||"") === nm; });
+    var rows = (S.allC || []).filter(function(r){ return r.date === d && String(r.mentor||"") === nm; });
     var reg = 0, cod = 0, rev = 0;
     rows.forEach(function(r){
       var res = resultOf(r), paid = Number(r.paid||0);
@@ -1986,19 +2158,20 @@
     if(!r.date){ say(m, "날짜를 골라 주세요."); return; }
     if(!r.mentor){ say(m, "멘토 이름이 비어 있습니다. 출퇴근보고 화면에서 계정을 먼저 연결해 주세요."); return; }
     var ex = findRep(r.date, r.mentor);
-    r.amDone = (ex && ex.amDone) || S.rmode === "am" || (r.plan>0 || r.confirm>0 || r.inRev>0 || r.expRev>0);
+    r.amDone = (ex && ex.amDone) || S.rmode !== "pm" || (r.plan>0 || r.confirm>0 || r.inRev>0 || r.expRev>0);
     r.pmDone = (ex && ex.pmDone) || S.rmode === "pm";
+    var rowsOut = r.amRows.map(function(x){ return xo(S.home, x); });
+    var body = xo(S.home, r); body.amRows = rowsOut;
     var b = this; b.disabled = true; b.textContent = "저장 중";
     try{
       await base31().collection("reports").doc(r.date + "_" + r.mentor)
-        .set(xo(S.home, r), xo(S.home, { merge:true }));
+        .set(body, xo(S.home, { merge:true }));
       await loadReports();
       $("#repState").textContent = "저장 완료";
-      say(m, r.date + " " + (S.rmode === "am" ? "오전보고" : "퇴근보고") + " 저장했습니다.", true);
+      say(m, r.date + " " + (S.rmode === "am" ? "오전보고" : (S.rmode === "blog" ? "블로그" : "퇴근보고")) + " 저장했습니다.", true);
     }catch(err){ say(m, "저장하지 못했습니다. " + errText(err)); }
     b.disabled = false; b.textContent = "저장";
   });
-
   /* ---------- 대시보드 ---------- */
   function paintHome(){
     if(!document.getElementById("hRev")) return;
@@ -2006,14 +2179,14 @@
     var fin = 0, paid = 0, rest = 0, cnt = 0, over = 0, overN = 0, restN = 0;
     var dist = { "등록":0, "COD":0, "미등록":0, "미완료":0, "추등":0 }, by = {}, byN = {};
     rows.forEach(function(r){
-      var f = Number(r.finalPrice || r.price || 0), p = Number(r.paid || 0);
-      var left = Math.max(f - p, 0);
-      fin += f; paid += p; rest += left;
-      if(p > 0) cnt++;
+      var f = Number(r.finalPrice || r.price || 0), pd = Number(r.paid || 0);
+      var left = Math.max(f - pd, 0);
+      fin += f; paid += pd; rest += left;
+      if(pd > 0) cnt++;
       if(left > 0){ restN++; if(r.deadline && r.deadline < t0){ over += left; overN++; } }
       var k = resultOf(r); if(dist[k] !== undefined) dist[k]++;
-      var m = r.mentor || "미지정";
-      by[m] = (by[m]||0) + p; byN[m] = (byN[m]||0) + (p > 0 ? 1 : 0);
+      var mt = r.mentor || "미지정";
+      by[mt] = (by[mt]||0) + pd; byN[mt] = (byN[mt]||0) + (pd > 0 ? 1 : 0);
     });
 
     $("#hTitle").textContent = rg.label + " 팀 매출";
@@ -2130,7 +2303,8 @@
 
     $("#wMentor").value = S.me.name || "";
     $("#wDate").value = todayStr();
-    drawMentors(); paintTop(); paintList(); paintBigCal(); paintDay(); paintHome(); loadRepForm();
+    drawMentors(); paintTop(); paintList(); paintBigCal(); paintDay(); paintHome();
+    applyMode(); loadRepForm();
     setZoom(Z); setTimeout(fitAll, 120);
   }
   $("#reload").addEventListener("click", async function(){
