@@ -280,6 +280,20 @@
   .sfoot{ display:flex; align-items:center; gap:7px; margin-top:14px; padding-top:13px; border-top:1px solid var(--line) }
   .btn.warn{ background:var(--s-bad); color:var(--bad); border-color:transparent; font-weight:700 }
 
+  /* 설정 창 */
+  .prow{ display:grid; grid-template-columns:1fr 140px 140px 24px; gap:6px; align-items:center; margin-bottom:6px }
+  .prow .del{ font-size:15px }
+  .bgrid{ display:grid; grid-template-columns:repeat(7,1fr); gap:5px }
+  .bgrid .hd{ text-align:center; font-size:10.5px; color:var(--sub); padding-bottom:2px }
+  .bgrid .hd.sun{ color:var(--bad) } .bgrid .hd.sat{ color:var(--info) }
+  .bd{ height:38px; border-radius:9px; border:1px solid var(--line); background:var(--chip);
+       color:var(--dim); font:inherit; font-size:12px; font-family:var(--num); cursor:pointer;
+       display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px }
+  .bd em{ font-style:normal; font-size:8.5px; font-family:var(--font) }
+  .bd.on{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent-text); font-weight:700 }
+  .bd.pad{ visibility:hidden }
+  .hint{ font-size:11px; color:var(--sub); line-height:1.6; margin-bottom:11px }
+
   /* 새 버전 알림 */
   .upd{ position:fixed; right:16px; bottom:16px; z-index:60; display:none; align-items:center; gap:12px;
         background:var(--card); border:1px solid var(--accent); border-radius:14px;
@@ -372,6 +386,7 @@
           <h3 id="lstTitle">상담 목록</h3>
           <button class="nv" type="button" id="pNext" title="다음 기간">›</button>
           <span class="n" id="perTx"></span>
+          <button class="lnk" type="button" id="perSet">영업일 설정</button>
           <span class="n" id="lstCnt">0건</span>
           <div class="gap"></div>
           <button class="tgl" type="button" data-scope="me">내 등록</button>
@@ -432,6 +447,7 @@
         <span class="ym" id="calYm">—</span>
         <button class="nv" type="button" id="nextM">›</button>
         <button class="btn q sm" type="button" id="todayBtn">오늘</button>
+        <button class="btn q sm" type="button" id="bizSet">휴무 설정</button>
         <span class="n" style="font-size:11px;color:var(--sub);margin-left:4px" id="calSum"></span>
         <div class="gap" style="flex:1"></div>
         <span class="fk" style="width:auto">담당</span>
@@ -617,6 +633,52 @@
       <div class="gap" style="flex:1"></div>
       <span class="msg" id="emsg2" style="min-height:0"></span>
       <button class="btn warn sm" type="button" id="eDel">삭제</button>
+    </div>
+  </div>
+</div>
+
+<div class="ovl" id="povl">
+  <div class="sheet" id="psheet">
+    <div class="shd">
+      <h2>영업 기간 설정</h2>
+      <button class="x" type="button" id="pClose" title="닫기 (ESC)">×</button>
+    </div>
+    <div class="hint">매출을 묶는 기간입니다. 예를 들어 12월을 11월 26일부터 12월 25일까지로 잡습니다.<br>
+      여기서 고치면 <b>상담 매출 화면의 영업일 설정과 같은 자리</b>에 저장되어 양쪽이 같이 바뀝니다.</div>
+    <div id="pList"></div>
+    <div style="display:flex;gap:6px;margin-top:9px">
+      <button class="btn q sm" type="button" id="pAdd">＋ 기간 추가</button>
+      <button class="btn q sm" type="button" id="pFill">26일 ~ 25일로 한 해 만들기</button>
+    </div>
+    <div class="sfoot">
+      <button class="btn" type="button" id="pSave">저장</button>
+      <button class="btn q" type="button" id="pCancel">닫기</button>
+      <div class="gap" style="flex:1"></div>
+      <span class="msg" id="pmsg" style="min-height:0"></span>
+    </div>
+  </div>
+</div>
+
+<div class="ovl" id="bovl">
+  <div class="sheet" style="width:min(460px,100%)">
+    <div class="shd">
+      <h2 id="bTitle">휴무 설정</h2>
+      <button class="x" type="button" id="bClose" title="닫기 (ESC)">×</button>
+    </div>
+    <div class="hint">눌러서 영업일과 휴무일을 바꿉니다. 초록색이 영업일입니다.<br>
+      <b>출퇴근보고의 영업일 설정과 같은 자리</b>에 저장됩니다.</div>
+    <div class="bgrid" id="bHead"></div>
+    <div class="bgrid" id="bGrid" style="margin-top:4px"></div>
+    <div style="display:flex;gap:6px;margin-top:10px">
+      <button class="btn q sm" type="button" id="bWeek">월~금만 영업</button>
+      <button class="btn q sm" type="button" id="bSat">월~토 영업</button>
+      <button class="btn q sm" type="button" id="bAll">모두 영업</button>
+    </div>
+    <div class="sfoot">
+      <button class="btn" type="button" id="bSave">저장</button>
+      <button class="btn q" type="button" id="bCancel">닫기</button>
+      <div class="gap" style="flex:1"></div>
+      <span class="msg" id="bmsg" style="min-height:0"></span>
     </div>
   </div>
 </div>
@@ -874,6 +936,154 @@
     }catch(err){ alert("지우지 못했습니다. " + errText(err)); }
   });
 
+  /* ---------- 영업 기간 설정 ---------- */
+  var pdraft = [];
+  function shiftDay(ds, n){
+    var d = new Date(Number(ds.slice(0,4)), Number(ds.slice(5,7))-1, Number(ds.slice(8,10)) + n);
+    return ymd(d);
+  }
+  function paintPer(){
+    $("#pList").innerHTML = pdraft.length ? pdraft.map(function(x,i){
+      return '<div class="prow">' +
+        '<input class="inp sm" data-pi="' + i + '" data-pf="label" value="' + esc(x.label) + '" placeholder="예: 12월">' +
+        '<input class="inp sm" type="date" data-pi="' + i + '" data-pf="start" value="' + esc(x.start) + '">' +
+        '<input class="inp sm" type="date" data-pi="' + i + '" data-pf="end" value="' + esc(x.end) + '">' +
+        '<button class="del" type="button" data-prm="' + i + '" title="이 줄 지우기">×</button></div>';
+    }).join("") : '<div class="empty">아직 기간이 없습니다. 아래에서 추가하세요.</div>';
+  }
+  $("#pList").addEventListener("input", function(e){
+    var el = e.target.closest("[data-pi]"); if(!el) return;
+    pdraft[Number(el.dataset.pi)][el.dataset.pf] = el.value;
+  });
+  $("#pList").addEventListener("click", function(e){
+    var b = e.target.closest("[data-prm]"); if(!b) return;
+    pdraft.splice(Number(b.dataset.prm), 1); paintPer();
+  });
+  $("#pAdd").addEventListener("click", function(){
+    var st, en;
+    if(pdraft.length){
+      st = shiftDay(pdraft[pdraft.length-1].end, 1);
+    }else{
+      var n = new Date();
+      st = ymd(new Date(n.getFullYear(), n.getMonth()-1, 26));
+    }
+    var d = new Date(Number(st.slice(0,4)), Number(st.slice(5,7)), Number(st.slice(8,10)) - 1);
+    en = ymd(d);
+    pdraft.push({ label: Number(en.slice(5,7)) + "월", start: st, end: en });
+    paintPer();
+  });
+  $("#pFill").addEventListener("click", function(){
+    if(pdraft.length && !confirm("지금 적힌 기간을 지우고 한 해치를 새로 만들까요?")) return;
+    var y = new Date().getFullYear();
+    pdraft = [];
+    for(var m=1;m<=12;m++){
+      pdraft.push({
+        label: m + "월",
+        start: ymd(new Date(y, m-2, 26)),
+        end: ymd(new Date(y, m-1, 25))
+      });
+    }
+    paintPer();
+  });
+  function openPer(){
+    pdraft = S.periods.map(function(x){ return { label:x.label, start:x.start, end:x.end }; });
+    say($("#pmsg"), ""); paintPer(); $("#povl").classList.add("on");
+  }
+  function closePer(){ $("#povl").classList.remove("on"); }
+  $("#perSet").addEventListener("click", openPer);
+  $("#pClose").addEventListener("click", closePer);
+  $("#pCancel").addEventListener("click", closePer);
+  $("#povl").addEventListener("mousedown", function(e){ if(e.target === this) closePer(); });
+  $("#pSave").addEventListener("click", async function(){
+    var m = $("#pmsg");
+    for(var i=0;i<pdraft.length;i++){
+      var x = pdraft[i];
+      if(!x.start || !x.end){ say(m, (i+1) + "번째 줄의 날짜를 채워 주세요."); return; }
+      if(x.start > x.end){ say(m, (i+1) + "번째 줄은 끝나는 날이 시작하는 날보다 앞섭니다."); return; }
+      if(!String(x.label||"").trim()) x.label = Number(x.end.slice(5,7)) + "월";
+    }
+    if(!S.sales){ say(m, "상담 매출 서버에 연결되어 있지 않습니다."); return; }
+    var list = pdraft.slice().sort(function(a,b){ return a.start.localeCompare(b.start); })
+      .map(function(x, i){ return xo(S.sales, { id:"p" + (i+1), label:String(x.label).trim(), start:x.start, end:x.end }); });
+    var b = this; b.disabled = true; b.textContent = "저장 중";
+    try{
+      await S.sales.db.collection("appSettings").doc("salesPeriods")
+        .set(xo(S.sales, { periods:list, updatedAt:new Date().toISOString(),
+                           updatedBy:(S.me && S.me.email) || "" }), xo(S.sales, { merge:true }));
+      await loadPeriods(); applyRange(); paintList();
+      closePer();
+    }catch(err){ say(m, "저장하지 못했습니다. " + errText(err)); }
+    b.disabled = false; b.textContent = "저장";
+  });
+
+  /* ---------- 휴무 설정 ---------- */
+  var bdraft = [], bym = "";
+  function paintBizSet(){
+    var y = Number(bym.slice(0,4)), m = Number(bym.slice(5,7));
+    $("#bTitle").textContent = y + "년 " + m + "월 휴무 설정";
+    $("#bHead").innerHTML = ["일","월","화","수","목","금","토"].map(function(w,i){
+      return '<div class="hd' + (i===0?' sun':'') + (i===6?' sat':'') + '">' + w + '</div>';
+    }).join("");
+    var first = new Date(y, m-1, 1).getDay(), last = new Date(y, m, 0).getDate(), h = "";
+    for(var i=0;i<first;i++) h += '<div class="bd pad"></div>';
+    for(var d=1;d<=last;d++){
+      var ds = bym + "-" + pad2(d), on = bdraft.indexOf(ds) >= 0;
+      h += '<button type="button" class="bd' + (on?' on':'') + '" data-bd="' + ds + '">' +
+           d + '<em>' + (on ? "영업" : "휴무") + '</em></button>';
+    }
+    $("#bGrid").innerHTML = h;
+  }
+  $("#bGrid").addEventListener("click", function(e){
+    var b = e.target.closest("[data-bd]"); if(!b) return;
+    var ds = b.dataset.bd, i = bdraft.indexOf(ds);
+    if(i >= 0) bdraft.splice(i,1); else bdraft.push(ds);
+    paintBizSet();
+  });
+  function bizPreset(maxDow){
+    var y = Number(bym.slice(0,4)), m = Number(bym.slice(5,7)), last = new Date(y, m, 0).getDate();
+    bdraft = [];
+    for(var d=1;d<=last;d++){
+      var w = new Date(y, m-1, d).getDay();
+      if(maxDow === 7 || (w >= 1 && w <= maxDow)) bdraft.push(bym + "-" + pad2(d));
+    }
+    paintBizSet();
+  }
+  $("#bWeek").addEventListener("click", function(){ bizPreset(5); });
+  $("#bSat").addEventListener("click", function(){ bizPreset(6); });
+  $("#bAll").addEventListener("click", function(){ bizPreset(7); });
+  function openBiz(){
+    bym = monthKey(S.cur);
+    var cur = bizOf(bym);
+    if(cur) bdraft = cur.slice();
+    else{
+      bdraft = [];
+      var y = Number(bym.slice(0,4)), m = Number(bym.slice(5,7)), last = new Date(y, m, 0).getDate();
+      for(var d=1;d<=last;d++){
+        var w = new Date(y, m-1, d).getDay();
+        if(w >= 1 && w <= 5) bdraft.push(bym + "-" + pad2(d));
+      }
+    }
+    say($("#bmsg"), ""); paintBizSet(); $("#bovl").classList.add("on");
+  }
+  function closeBiz(){ $("#bovl").classList.remove("on"); }
+  $("#bizSet").addEventListener("click", openBiz);
+  $("#bClose").addEventListener("click", closeBiz);
+  $("#bCancel").addEventListener("click", closeBiz);
+  $("#bovl").addEventListener("mousedown", function(e){ if(e.target === this) closeBiz(); });
+  $("#bSave").addEventListener("click", async function(){
+    var m = $("#bmsg");
+    var biz = Object.assign({}, S.team.biz || {});
+    biz[bym] = bdraft.slice().sort();
+    var b = this; b.disabled = true; b.textContent = "저장 중";
+    try{
+      await base31().collection("config").doc("team")
+        .set(xo(S.home, { biz: xo(S.home, biz) }), xo(S.home, { merge:true }));
+      S.team.biz = biz;
+      paintBigCal(); closeBiz();
+    }catch(err){ say(m, "저장하지 못했습니다. " + errText(err)); }
+    b.disabled = false; b.textContent = "저장";
+  });
+
   /* ---------- 상담 하나 열어 보기 · 고치기 ---------- */
   var RESOPT = ["자동","등록","COD","미완료","미등록","추등"];
   var ed = { id:null, course:"", payer:"본인", purpose:"취업", res:"자동" };
@@ -953,7 +1163,10 @@
   $("#eCancel").addEventListener("click", closeEdit);
   $("#ovl").addEventListener("mousedown", function(e){ if(e.target === this) closeEdit(); });
   document.addEventListener("keydown", function(e){
-    if(e.key === "Escape" && $("#ovl").classList.contains("on")) closeEdit();
+    if(e.key !== "Escape") return;
+    if($("#ovl").classList.contains("on")) closeEdit();
+    else if($("#povl").classList.contains("on")) closePer();
+    else if($("#bovl").classList.contains("on")) closeBiz();
   });
   ["#ePrice","#ePaid"].forEach(function(sel){
     $(sel).addEventListener("input", function(){ this.value = comma(this.value); eSums(); });
