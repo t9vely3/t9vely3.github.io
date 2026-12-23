@@ -134,6 +134,7 @@
   .tbl tr.r3 td.bar i{ background:var(--bad) }
   .tbl tr.r4 td.bar i{ background:var(--c-etc) }
   .tbl tr.r5 td.bar i{ background:var(--info) }
+  .tbl tr[data-open]{ cursor:pointer }
   .tbl tr:hover td{ background:var(--chip) }
   .pill{ display:inline-block; font-size:10px; font-weight:700; padding:3px 9px; border-radius:99px;
          border:1px solid transparent; white-space:nowrap }
@@ -252,6 +253,30 @@
   .pv::-webkit-scrollbar{ width:6px }
   .pv::-webkit-scrollbar-thumb{ background:rgba(255,255,255,.25); border-radius:9px }
   textarea.inp{ resize:vertical; min-height:56px; line-height:1.6 }
+
+  /* 상담 하나 열어 보기 · 고치기 */
+  .ovl{ position:fixed; inset:0; background:rgba(20,20,16,.45); display:none; z-index:80;
+        align-items:center; justify-content:center; padding:22px }
+  .ovl.on{ display:flex }
+  .sheet{ background:var(--card); border:1px solid var(--line); border-radius:18px;
+          width:min(580px,100%); max-height:88vh; overflow-y:auto; padding:16px 18px 18px;
+          box-shadow:0 22px 54px rgba(20,20,16,.30) }
+  .sheet::-webkit-scrollbar{ width:6px }
+  .sheet::-webkit-scrollbar-thumb{ background:var(--rail); border-radius:9px }
+  .shd{ display:flex; align-items:center; gap:9px; margin-bottom:14px }
+  .shd h2{ font-size:18px; font-weight:800; letter-spacing:-.02em }
+  .shd .mt{ font-size:11.5px; color:var(--sub) }
+  .shd .x{ margin-left:auto; background:none; border:0; color:var(--dim); font:inherit;
+           font-size:19px; cursor:pointer; line-height:1; padding:0 2px }
+  .shd .x:hover{ color:var(--text) }
+  .sum{ display:flex; gap:0; background:var(--chip); border-radius:12px; padding:10px 0; margin-bottom:13px }
+  .sum div{ flex:1; text-align:center; border-left:1px solid var(--line) }
+  .sum div:first-child{ border-left:0 }
+  .sum span{ font-size:10.5px; color:var(--sub) }
+  .sum b{ display:block; font-size:15px; font-weight:800; font-family:var(--num); margin-top:3px }
+  .sum b.rest{ color:var(--bad) } .sum b.paid{ color:var(--accent-text) }
+  .sfoot{ display:flex; align-items:center; gap:7px; margin-top:14px; padding-top:13px; border-top:1px solid var(--line) }
+  .btn.warn{ background:var(--s-bad); color:var(--bad); border-color:transparent; font-weight:700 }
 
   /* 새 버전 알림 */
   .upd{ position:fixed; right:16px; bottom:16px; z-index:60; display:none; align-items:center; gap:12px;
@@ -548,6 +573,49 @@
  </div>
 </div>
 
+<div class="ovl" id="ovl">
+  <div class="sheet" id="sheet">
+    <div class="shd">
+      <h2 id="eName">—</h2>
+      <span class="pill" id="ePill">—</span>
+      <span class="mt" id="eMt"></span>
+      <button class="x" type="button" id="eClose" title="닫기 (ESC)">×</button>
+    </div>
+    <div class="sum">
+      <div><span>수강료</span><b id="eSum1">0</b></div>
+      <div><span>입금</span><b class="paid" id="eSum2">0</b></div>
+      <div><span>잔액</span><b class="rest" id="eSum3">0</b></div>
+    </div>
+    <div class="g2" style="margin-bottom:8px">
+      <div class="fi"><label>학생 이름</label><input class="inp sm" id="eStudent"></div>
+      <div class="fi"><label>멘토</label><input class="inp sm" id="eMentor"></div>
+    </div>
+    <div class="g2" style="margin-bottom:8px">
+      <div class="fi"><label>상담일</label><input class="inp sm" id="eDate" type="date"></div>
+      <div class="fi"><label>납부기한</label><input class="inp sm" id="eDue" type="date"></div>
+    </div>
+    <div class="g2" style="margin-bottom:8px">
+      <div class="fi"><label>수강료 (원)</label><input class="inp sm" id="ePrice" inputmode="numeric"></div>
+      <div class="fi"><label>입금 (원)</label><input class="inp sm" id="ePaid" inputmode="numeric"></div>
+    </div>
+    <div class="fl"><span class="fk">과정</span>
+      <div class="mini" id="eCourseWrap"></div>
+      <input class="inp mi" id="eCourseAdd" placeholder="직접 입력">
+    </div>
+    <div class="fl"><span class="fk">결제권자</span><div class="mini" id="ePayerWrap"></div></div>
+    <div class="fl"><span class="fk">목적</span><div class="mini" id="ePurposeWrap"></div></div>
+    <div class="fl"><span class="fk">결과</span><div class="mini" id="eResWrap"></div></div>
+    <div class="fi" style="margin-top:6px"><label>메모</label><textarea class="inp sm" id="eMemo"></textarea></div>
+    <div class="sfoot">
+      <button class="btn" type="button" id="eSave">저장</button>
+      <button class="btn q" type="button" id="eCancel">닫기</button>
+      <div class="gap" style="flex:1"></div>
+      <span class="msg" id="emsg2" style="min-height:0"></span>
+      <button class="btn warn sm" type="button" id="eDel">삭제</button>
+    </div>
+  </div>
+</div>
+
 <div class="upd" id="upd">
   <div class="tx"><b>새 버전이 올라왔습니다</b><span id="updSub">지금 받으면 바뀐 화면으로 열립니다.</span></div>
   <button class="btn sm" type="button" id="updBtn">지금 받기</button>
@@ -735,7 +803,7 @@
     $("#lstBody").innerHTML = rows.length ? rows.map(function(r){
       var fin = Number(r.finalPrice || r.price || 0), paid = Number(r.paid || 0);
       var rest = Math.max(fin - paid, 0), res = resultOf(r), cls = RCLS[res] || "r4";
-      return '<tr class="' + cls + '">' +
+      return '<tr class="' + cls + '" data-open="' + esc(r._id) + '" title="눌러서 내용 보기 · 고치기">' +
         '<td class="bar"><i></i></td>' +
         '<td class="d">' + esc(md(r.date)) + '</td>' +
         '<td class="d">' + esc(md(r.deadline)) + '</td>' +
@@ -745,7 +813,7 @@
         '<td class="r">' + nf(fin) + '</td>' +
         '<td class="r" style="color:' + (paid>0?'var(--accent-text)':'var(--dim)') + '">' + nf(paid) + '</td>' +
         '<td class="r" style="color:' + (rest>0?'var(--bad)':'var(--dim)') + '">' + nf(rest) + '</td>' +
-        '<td>' + (isMine(r) ? '<button class="del" type="button" data-cdel="' + esc(r._id) + '" title="지우기">×</button>' : '') + '</td>' +
+        '<td><button class="del" type="button" data-cdel="' + esc(r._id) + '" title="지우기">×</button></td>' +
         '</tr>';
     }).join("") : '<tr><td colspan="10"><div class="empty">' +
         (S.scope === "me" ? "내가 등록한 상담이 없습니다." : "이 달 상담 기록이 없습니다.") + '</div></td></tr>';
@@ -758,12 +826,138 @@
     paintList();
   });
   $("#lstBody").addEventListener("click", async function(e){
+    var open = e.target.closest("[data-open]");
+    if(open && !e.target.closest("[data-cdel]")){ openEdit(open.dataset.open); return; }
     var b = e.target.closest("[data-cdel]"); if(!b) return;
     if(!confirm("이 상담 기록을 지울까요?\n상담 매출 화면에서도 같이 사라집니다.")) return;
     try{
       await S.sales.db.collection("consults").doc(b.dataset.cdel).delete();
       await loadConsults(); paintList();
     }catch(err){ alert("지우지 못했습니다. " + errText(err)); }
+  });
+
+  /* ---------- 상담 하나 열어 보기 · 고치기 ---------- */
+  var RESOPT = ["자동","등록","COD","미완료","미등록","추등"];
+  var ed = { id:null, course:"", payer:"본인", purpose:"취업", res:"자동" };
+  function comma(v){
+    var d = String(v||"").replace(/[^0-9]/g,"").replace(/^0+(?=\d)/,"");
+    return d ? Number(d).toLocaleString("ko-KR") : "0";
+  }
+  function won(id){ return Number(String($(id).value).replace(/[^0-9]/g,"")) || 0; }
+  function eMini(){
+    var mk = function(wrap, list, key){
+      $(wrap).innerHTML = list.map(function(v){
+        return '<button type="button" data-v="' + esc(v) + '"' +
+               (ed[key] === v ? ' class="on"' : '') + '>' + esc(v) + '</button>';
+      }).join("");
+      $(wrap).onclick = function(e){
+        var b = e.target.closest("button[data-v]"); if(!b) return;
+        ed[key] = b.dataset.v; mk(wrap, list, key); eSums();
+      };
+    };
+    mk("#eCourseWrap", COURSES, "course");
+    mk("#ePayerWrap", PAYERS, "payer");
+    mk("#ePurposeWrap", PURPOSES, "purpose");
+    mk("#eResWrap", RESOPT, "res");
+  }
+  $("#eCourseAdd").addEventListener("keydown", function(e){
+    if(e.key !== "Enter") return;
+    e.preventDefault();
+    var v = this.value.trim(); if(!v) return;
+    if(COURSES.indexOf(v) < 0) COURSES.push(v);
+    ed.course = v; this.value = ""; eMini();
+  });
+  function autoRes(fin, paid, due){
+    if(ed.res === "추등") return "추등";
+    if(paid <= 0) return "미등록";
+    if(fin - paid <= 0) return "등록";
+    return (due && due < todayStr()) ? "미완료" : "COD";
+  }
+  function eSums(){
+    var fin = won("#ePrice"), paid = won("#ePaid"), rest = Math.max(fin - paid, 0);
+    $("#eSum1").textContent = nf(fin);
+    $("#eSum2").textContent = nf(paid);
+    $("#eSum3").textContent = nf(rest);
+    var res = ed.res === "자동" ? autoRes(fin, paid, $("#eDue").value) : ed.res;
+    $("#ePill").textContent = res;
+    $("#ePill").className = "pill " + (RCLS[res] || "r4");
+    $("#eName").textContent = $("#eStudent").value || "—";
+  }
+  function findC(id){
+    var a = (S.allC || []).concat(S.consults);
+    for(var i=0;i<a.length;i++) if(a[i]._id === id) return a[i];
+    return null;
+  }
+  function openEdit(id){
+    var c = findC(id); if(!c) return;
+    ed.id = id;
+    ed.course  = c.course || "";
+    ed.payer   = c.payer || "본인";
+    ed.purpose = c.purpose || "취업";
+    ed.res     = (c.result === "추등") ? "추등" : "자동";
+    if(COURSES.indexOf(ed.course) < 0 && ed.course) COURSES.push(ed.course);
+    $("#eStudent").value = c.student || "";
+    $("#eMentor").value  = c.mentor || "";
+    $("#eDate").value    = c.date || "";
+    $("#eDue").value     = c.deadline || "";
+    $("#ePrice").value   = nf(Number(c.finalPrice || c.price || 0));
+    $("#ePaid").value    = nf(Number(c.paid || 0));
+    $("#eMemo").value    = c.memo || "";
+    $("#eMt").textContent = (c.mentor || "") + (c.date ? " · " + String(c.date).replace(/-/g,".") + " 상담" : "");
+    say($("#emsg2"), "");
+    $("#eDel").style.display = "";
+    eMini(); eSums();
+    $("#ovl").classList.add("on");
+    setTimeout(function(){ $("#eStudent").focus(); }, 30);
+  }
+  function closeEdit(){ $("#ovl").classList.remove("on"); ed.id = null; }
+  $("#eClose").addEventListener("click", closeEdit);
+  $("#eCancel").addEventListener("click", closeEdit);
+  $("#ovl").addEventListener("mousedown", function(e){ if(e.target === this) closeEdit(); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && $("#ovl").classList.contains("on")) closeEdit();
+  });
+  ["#ePrice","#ePaid"].forEach(function(sel){
+    $(sel).addEventListener("input", function(){ this.value = comma(this.value); eSums(); });
+  });
+  ["#eStudent","#eDue","#eDate"].forEach(function(sel){ $(sel).addEventListener("input", eSums); });
+
+  $("#eSave").addEventListener("click", async function(){
+    if(!ed.id) return;
+    var m = $("#emsg2");
+    var name = $("#eStudent").value.trim();
+    if(!name){ say(m, "학생 이름을 적어 주세요."); return; }
+    var fin = won("#ePrice"), paid = won("#ePaid"), due = $("#eDue").value;
+    if(paid > fin){ say(m, "입금이 수강료보다 많습니다."); return; }
+    var res = ed.res === "자동" ? autoRes(fin, paid, due) : ed.res;
+    var patch = {
+      student: name, mentor: $("#eMentor").value.trim(),
+      date: $("#eDate").value, deadline: due,
+      course: ed.course, payer: ed.payer, purpose: ed.purpose,
+      price: fin, payableAmount: fin, finalPrice: fin, paid: paid,
+      result: ed.res === "추등" ? "추등" : "",
+      displayResult: res,
+      memo: $("#eMemo").value.trim(),
+      updatedAt: new Date().toISOString(),
+      updatedBy: (S.me && S.me.email) || ""
+    };
+    var b = this; b.disabled = true; b.textContent = "저장 중";
+    try{
+      await S.sales.db.collection("consults").doc(ed.id).set(xo(S.sales, patch), xo(S.sales, { merge:true }));
+      await loadConsults();
+      paintList(); paintBigCal(); paintDay(); paintTop();
+      closeEdit();
+    }catch(err){ say(m, "저장하지 못했습니다. " + errText(err)); }
+    b.disabled = false; b.textContent = "저장";
+  });
+  $("#eDel").addEventListener("click", async function(){
+    if(!ed.id) return;
+    if(!confirm("이 상담 기록을 지울까요?\n상담 매출 화면에서도 같이 사라집니다.")) return;
+    try{
+      await S.sales.db.collection("consults").doc(ed.id).delete();
+      await loadConsults(); paintList(); paintBigCal(); paintDay();
+      closeEdit();
+    }catch(err){ say($("#emsg2"), "지우지 못했습니다. " + errText(err)); }
   });
 
   /* ---------- 오른쪽 요약 ---------- */
