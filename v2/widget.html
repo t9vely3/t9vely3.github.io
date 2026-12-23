@@ -715,13 +715,14 @@
           <div class="fi"><label>예정 매출 (만원)</label><input class="inp sm" id="wExpRev" inputmode="numeric"></div>
           <div class="fi"><label>총계 (만원)</label><input class="inp sm" id="wTotRev" readonly></div>
         </div>
-        <div class="g3" style="margin-top:6px">
-          <div class="fi"><label>예정상담 (건)</label><input class="inp sm" id="wPlan" inputmode="numeric"></div>
+        <div class="g4" style="margin-top:6px">
+          <div class="fi"><label>예정상담 (금일·건)</label><input class="inp sm" id="wPlan" inputmode="numeric"></div>
+          <div class="fi"><label>방문상담 (건)</label><input class="inp sm" id="wVisitAm" inputmode="numeric"></div>
           <div class="fi"><label>익일 상담 (건)</label><input class="inp sm" id="wAmD1" inputmode="numeric"></div>
           <div class="fi"><label>모레 상담 (건)</label><input class="inp sm" id="wAmD2" inputmode="numeric"></div>
         </div>
         <div class="g3" style="margin-top:6px">
-          <div class="fi"><label>확정 (건)</label><input class="inp sm" id="wConfirm" inputmode="numeric"></div>
+          <div class="fi"><label>확정매출 (원)</label><input class="inp sm mny" id="wConfirmAmt" inputmode="numeric"></div>
         </div>
       </div>
 
@@ -751,16 +752,20 @@
       <div class="grp g-pm">
         <h4>오늘 결과 · 상담 · 등록 · 매출</h4>
         <div class="g4">
-          <div class="fi"><label>방문상담</label><input class="inp sm" id="wVisit" inputmode="numeric"></div>
-          <div class="fi"><label>대리 상담</label><input class="inp sm" id="wProxy" inputmode="numeric"></div>
-          <div class="fi"><label>완납</label><input class="inp sm" id="wReg" inputmode="numeric"></div>
-          <div class="fi"><label>COD</label><input class="inp sm" id="wCod" inputmode="numeric"></div>
+          <div class="fi"><label>예정상담 (건)</label><input class="inp sm" id="wPlanPm" inputmode="numeric"></div>
+          <div class="fi"><label>방문상담 (건)</label><input class="inp sm" id="wVisit" inputmode="numeric"></div>
+          <div class="fi"><label>대리 상담 (건)</label><input class="inp sm" id="wProxy" inputmode="numeric"></div>
+          <div class="fi"><label>확정 (건)</label><input class="inp sm" id="wConfirm" inputmode="numeric"></div>
         </div>
         <div class="g4" style="margin-top:6px">
-          <div class="fi"><label>금일매출 (원)</label><input class="inp sm" id="wRev" inputmode="numeric"></div>
-          <div class="fi"><label>환불 (원)</label><input class="inp sm" id="wRefund" inputmode="numeric"></div>
-          <div class="fi"><label>익일예정 매출 (원)</label><input class="inp sm" id="wNext" inputmode="numeric"></div>
-          <div class="fi"><label>익일 목표 (원)</label><input class="inp sm" id="wGoal" inputmode="numeric"></div>
+          <div class="fi"><label>완납 (건)</label><input class="inp sm" id="wReg" inputmode="numeric"></div>
+          <div class="fi"><label>COD (건)</label><input class="inp sm" id="wCod" inputmode="numeric"></div>
+          <div class="fi"><label>금일매출 (원)</label><input class="inp sm mny" id="wRev" inputmode="numeric"></div>
+          <div class="fi"><label>환불 (원)</label><input class="inp sm mny" id="wRefund" inputmode="numeric"></div>
+        </div>
+        <div class="g2" style="margin-top:6px">
+          <div class="fi"><label>익일예정 매출 (원)</label><input class="inp sm mny" id="wNext" inputmode="numeric"></div>
+          <div class="fi"><label>익일 목표 (원)</label><input class="inp sm mny" id="wGoal" inputmode="numeric"></div>
         </div>
         <div class="calc">
           <div>상담률<b id="wRate1">0.0%</b></div>
@@ -2025,7 +2030,7 @@
       date:$("#wDate").value, mentor:$("#wMentor").value, role:$("#wRole").value,
       prevCons:numOf("#wPrevCons"), prevProxy:numOf("#wPrevProxy"),
       prevBlog:numOf("#wPrevBlog"), prevCallSec:toSec($("#wPrevCallT").value),
-      plan:numOf("#wPlan"),
+      plan:numOf("#wPlan"), confirmAmt:numOf("#wConfirmAmt"),
       inRev:numOf("#wInRev") * 10000, expRev:numOf("#wExpRev") * 10000,
       confirm:numOf("#wConfirm"), amD1:numOf("#wAmD1"), amD2:numOf("#wAmD2"),
       amNote:$("#wAmNote").value.trim(),
@@ -2068,8 +2073,8 @@
       L.push("");
       L.push(r.mentor + " " + (r.role || "멘토") + " 오전 보고");
       L.push(manOf(r.inRev) + " / " + manOf(r.expRev) + " / " + manOf(r.inRev + r.expRev));
-      L.push(nf(r.plan) + " / " + nf(r.amD1) + " / " + nf(r.amD2));
-      L.push("확정 : " + nf(r.confirm));
+      L.push(nf(r.visit) + " / " + nf(r.amD1) + " / " + nf(r.amD2));
+      L.push("확정 : " + nf(r.confirmAmt));
       L.push("특이사항 : " + (r.amNote || ""));
       (r.amRows || []).forEach(function(x){
         L.push([ x.t || "", x.n || "", x.c || "", x.a || "",
@@ -2130,7 +2135,8 @@
   function fillRep(r){
     r = r || {};
     $("#wRole").value = r.role || S.team.roles[$("#wMentor").value] || "책임멘토";
-    [["#wPlan","plan"],["#wConfirm","confirm"],
+    [["#wPlan","plan"],["#wPlanPm","plan"],["#wConfirm","confirm"],["#wConfirmAmt","confirmAmt"],
+     ["#wVisitAm","visit"],
      ["#wPrevCons","prevCons"],["#wPrevProxy","prevProxy"],["#wPrevBlog","prevBlog"],
      ["#wAmD1","amD1"],["#wAmD2","amD2"],["#wVisit","visit"],["#wProxy","proxy"],
      ["#wCallC","callCnt"],["#wExtC","extCnt"],["#wReg","reg"],["#wCod","cod"],
@@ -2163,6 +2169,22 @@
     $("#repState").textContent = r ? (r.pmDone ? "퇴근보고 저장됨 · 수정 중"
                                     : (r.amDone ? "오전보고만 제출됨" : "저장됨 · 수정 중")) : "신규";
   }
+  /* 같은 값을 쓰는 칸은 서로 따라 바뀌게 한다 */
+  function syncPair(a, b){
+    $(a).addEventListener("input", function(){ $(b).value = this.value; });
+    $(b).addEventListener("input", function(){ $(a).value = this.value; });
+  }
+  syncPair("#wPlan", "#wPlanPm");
+  syncPair("#wVisitAm", "#wVisit");
+  $$("#repForm .inp.mny").forEach(function(el){
+    el.addEventListener("input", function(){ this.value = comma(this.value); });
+  });
+  /* 0 만 들어 있는 칸은 누르면 통째로 잡혀서 바로 덮어쓸 수 있게 */
+  $$("#repForm input").forEach(function(el){
+    el.addEventListener("focus", function(){
+      if(/^0$/.test(String(this.value).replace(/,/g,""))) this.select();
+    });
+  });
   $("#v-rep").addEventListener("input", function(e){ if(e.target.closest(".inp")) paintRep(); });
   $("#v-rep").addEventListener("click", function(e){
     var b = e.target.closest("[data-rm]"); if(!b) return;
