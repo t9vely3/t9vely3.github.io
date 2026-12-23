@@ -111,6 +111,41 @@
   .tgl:hover{ color:var(--text) }
   .tgl.on{ border-color:var(--accent); color:var(--accent-text); background:var(--accent-soft); font-weight:700 }
 
+  /* ───── 대시보드 ───── */
+  .kpis{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; margin-bottom:9px }
+  .kpi{ background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 15px;
+        box-shadow:var(--shadow) }
+  .kpi .lb{ font-size:11.5px; color:var(--sub); margin-bottom:6px }
+  .kpi .vl{ font-size:27px; font-weight:800; letter-spacing:-.025em; line-height:1; font-family:var(--num) }
+  .kpi .vl small{ font-size:13px; font-weight:700; color:var(--sub); margin-left:3px; letter-spacing:0 }
+  .kpi .sb{ font-size:11.5px; color:var(--sub); margin-top:7px }
+  .kpi .sb b{ color:var(--text); font-weight:700 }
+  .kpi.hi .vl{ color:var(--accent-text) }
+  .kpi.warn .vl{ color:var(--bad) }
+  .hrow{ display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:9px; margin-bottom:9px }
+  .hrow3{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px }
+  .goal{ display:flex; align-items:flex-end; gap:10px; margin-bottom:9px }
+  .goal b{ font-size:22px; font-weight:800; font-family:var(--num); line-height:1 }
+  .goal span{ font-size:11.5px; color:var(--sub) }
+  .goal .rt{ margin-left:auto; font-size:12px; color:var(--sub) }
+  .dist{ display:flex; gap:6px; flex-wrap:wrap }
+  .dcell{ flex:1; min-width:70px; border-radius:11px; padding:9px 10px; text-align:center }
+  .dcell em{ display:block; font-style:normal; font-size:11px; font-weight:700; margin-bottom:4px }
+  .dcell b{ font-size:19px; font-weight:800; font-family:var(--num) }
+  .dcell.d1{ background:var(--s-ok) }   .dcell.d1 em,.dcell.d1 b{ color:var(--c-ok) }
+  .dcell.d2{ background:var(--s-warn) } .dcell.d2 em,.dcell.d2 b{ color:var(--c-warn) }
+  .dcell.d3{ background:var(--s-bad) }  .dcell.d3 em,.dcell.d3 b{ color:var(--c-bad) }
+  .dcell.d4{ background:var(--s-dk) }   .dcell.d4 em,.dcell.d4 b{ color:var(--c-dk) }
+  .dcell.d5{ background:var(--s-info) } .dcell.d5 em,.dcell.d5 b{ color:var(--c-info) }
+  .dcell.plain{ background:var(--chip) } .dcell.plain em{ color:var(--sub) } .dcell.plain b{ color:var(--text) }
+  .srank{ display:flex; align-items:center; gap:8px; padding:6px 0; font-size:12.5px }
+  .srank .no{ width:14px; font-weight:800; color:var(--dim); font-family:var(--num) }
+  .srank .nm{ width:52px; flex-shrink:0 }
+  .srank .br{ flex:1; height:8px; border-radius:99px; background:var(--track); overflow:hidden }
+  .srank .br i{ display:block; height:100%; border-radius:99px; background:var(--accent) }
+  .srank .vl{ font-family:var(--num); font-weight:700; white-space:nowrap }
+  .srank .ct{ font-size:11px; color:var(--sub); width:28px; text-align:right }
+
   /* ───── 매출 탭 ───── */
   .srow{ display:grid; grid-template-columns:minmax(0,1fr) 262px; gap:10px; align-items:start }
   .scol{ display:flex; flex-direction:column; gap:10px }
@@ -378,7 +413,8 @@
       <div class="d-sub" id="dSub">불러오는 중…</div>
     </div>
     <div class="tabs" id="tabs">
-      <button type="button" data-tab="sales" class="on">매출</button>
+      <button type="button" data-tab="home" class="on">대시보드</button>
+      <button type="button" data-tab="sales">매출</button>
       <button type="button" data-tab="cal">일정</button>
       <button type="button" data-tab="rep">보고</button>
     </div>
@@ -391,8 +427,82 @@
     </div>
   </div>
 
+  <!-- ───────── 대시보드 ───────── -->
+  <div class="view on" id="v-home">
+    <div class="kpis">
+      <div class="kpi hi">
+        <div class="lb" id="hTitle">이번 기간 매출</div>
+        <div class="vl"><span id="hRev">0</span><small>만원</small></div>
+        <div class="sb" id="hRevSub">—</div>
+      </div>
+      <div class="kpi">
+        <div class="lb">등록</div>
+        <div class="vl"><span id="hCnt">0</span><small>건</small></div>
+        <div class="sb" id="hCntSub">—</div>
+      </div>
+      <div class="kpi warn">
+        <div class="lb">남은 잔액</div>
+        <div class="vl"><span id="hRest">0</span><small>만원</small></div>
+        <div class="sb" id="hRestSub">—</div>
+      </div>
+      <div class="kpi">
+        <div class="lb">오늘 일정</div>
+        <div class="vl"><span id="hEv">0</span><small>건</small></div>
+        <div class="sb" id="hEvSub">—</div>
+      </div>
+    </div>
+
+    <div class="hrow">
+      <div class="sec">
+        <div class="sh"><h3>목표 달성</h3><div class="gap"></div>
+          <button class="lnk" type="button" id="hGoalBtn">목표 고치기</button></div>
+        <div class="goal">
+          <b id="hGoalNow">0</b><span>/ <span id="hGoalMax">—</span> 만원</span>
+          <span class="rt" id="hGoalRt">—</span>
+        </div>
+        <div class="bar2"><i id="hGoalBar" style="width:0%"></i></div>
+        <div class="barx"><span id="hGoalLeft"></span><span id="hGoalDay"></span></div>
+        <div style="margin-top:13px">
+          <div style="font-size:11.5px;color:var(--sub);margin-bottom:7px">총합계</div>
+          <div class="dist">
+            <div class="dcell plain"><em>수강료 합계</em><b id="hSumFin">0</b></div>
+            <div class="dcell plain"><em>입금 합계</em><b id="hSumPaid">0</b></div>
+            <div class="dcell plain"><em>잔액 합계</em><b id="hSumRest">0</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sh"><h3>결과별</h3><div class="gap"></div><span class="n" id="hDistAll"></span></div>
+        <div class="dist" id="hDist"></div>
+        <div style="margin-top:12px">
+          <div style="font-size:11.5px;color:var(--sub);margin-bottom:5px">기한 지난 잔액</div>
+          <div style="display:flex;align-items:baseline;gap:8px">
+            <b style="font-size:21px;font-weight:800;font-family:var(--num);color:var(--bad)" id="hOver">0</b>
+            <span style="font-size:11.5px;color:var(--sub)">만원 · <span id="hOverCnt">0</span>건</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hrow3">
+      <div class="sec">
+        <div class="sh"><h3>멘토별 매출</h3><div class="gap"></div><span class="n" id="hMtN"></span></div>
+        <div class="scrollY" id="hMt" style="max-height:168px"></div>
+      </div>
+      <div class="sec">
+        <div class="sh"><h3>오늘 일정</h3><div class="gap"></div><span class="n" id="hTodayN">0건</span></div>
+        <div class="scrollY" id="hToday" style="max-height:168px"></div>
+      </div>
+      <div class="sec">
+        <div class="sh"><h3>곧 올 메이드</h3><div class="gap"></div><span class="n">7일 이내</span></div>
+        <div class="scrollY" id="hMade" style="max-height:168px"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- ───────── 매출 ───────── -->
-  <div class="view on" id="v-sales">
+  <div class="view" id="v-sales">
    <div class="srow">
     <div class="scol">
 
@@ -825,7 +935,7 @@
             team:{ mentors:[], roles:{}, accounts:{}, leaders:[], biz:{} },
             allC:[], periods:[], pi:null, fres:"전체", fsort:"new",
             cur:new Date(), sel:null, kind:"완납", scope:"all", dview:"day",
-            mentor:"", tab:"sales", rmode:"pm", gap:true };
+            mentor:"", tab:"home", rmode:"pm", gap:true };
   try{ var _sc = localStorage.getItem(SCOPE_KEY); if(_sc === "me" || _sc === "all") S.scope = _sc; }catch(e){}
 
   function ymd(d){ return AIX.iso(d); }
@@ -907,6 +1017,7 @@
     S.tab = b.dataset.tab;
     $$("#tabs button").forEach(function(x){ x.classList.toggle("on", x === b); });
     $$(".view").forEach(function(v){ v.classList.toggle("on", v.id === "v-" + S.tab); });
+    if(S.tab === "home") paintHome();
     if(S.tab === "cal") paintBigCal();
     if(S.tab === "rep") paintRep();
     setTimeout(fitAll, 20);
@@ -1336,7 +1447,7 @@
     try{
       await S.sales.db.collection("consults").doc(ed.id).set(xo(S.sales, patch), xo(S.sales, { merge:true }));
       await loadConsults();
-      paintList(); paintBigCal(); paintDay(); paintTop();
+      paintList(); paintBigCal(); paintDay(); paintTop(); paintHome();
       closeEdit();
     }catch(err){ say(m, "저장하지 못했습니다. " + errText(err)); }
     b.disabled = false; b.textContent = "저장";
@@ -1409,7 +1520,7 @@
     }else{
       S.cur = new Date(S.cur.getFullYear(), S.cur.getMonth() + step, 1);
     }
-    applyRange(); paintList();
+    applyRange(); paintList(); paintHome();
   }
   $("#pPrev").addEventListener("click", function(){ moveP(-1); });
   $("#pNext").addEventListener("click", function(){ moveP(1); });
@@ -1419,7 +1530,7 @@
     if(v === null) return;
     var n = Number(String(v).replace(/[^0-9]/g,""));
     try{ localStorage.setItem(GOAL_KEY, n || 0); }catch(e){}
-    paintSide();
+    paintSide(); paintHome();
   });
 
   /* ---------- 새 상담 등록 ---------- */
@@ -1531,7 +1642,7 @@
       }
       $("#sName").value = ""; $("#sAmt").value = ""; $("#sPaid").value = ""; $("#sMemo").value = "";
       say(m, name + " 등록했습니다." + madeMsg, true);
-      await loadConsults(); paintList(); paintTop(); paintBigCal(); paintDay();
+      await loadConsults(); paintList(); paintTop(); paintBigCal(); paintDay(); paintHome();
     }catch(err){
       say(m, "저장하지 못했습니다. " + errText(err));
     }
@@ -1888,6 +1999,96 @@
     b.disabled = false; b.textContent = "저장";
   });
 
+  /* ---------- 대시보드 ---------- */
+  function paintHome(){
+    if(!document.getElementById("hRev")) return;
+    var rows = S.consults.slice(), rg = range(), t0 = todayStr();
+    var fin = 0, paid = 0, rest = 0, cnt = 0, over = 0, overN = 0, restN = 0;
+    var dist = { "등록":0, "COD":0, "미등록":0, "미완료":0, "추등":0 }, by = {}, byN = {};
+    rows.forEach(function(r){
+      var f = Number(r.finalPrice || r.price || 0), p = Number(r.paid || 0);
+      var left = Math.max(f - p, 0);
+      fin += f; paid += p; rest += left;
+      if(p > 0) cnt++;
+      if(left > 0){ restN++; if(r.deadline && r.deadline < t0){ over += left; overN++; } }
+      var k = resultOf(r); if(dist[k] !== undefined) dist[k]++;
+      var m = r.mentor || "미지정";
+      by[m] = (by[m]||0) + p; byN[m] = (byN[m]||0) + (p > 0 ? 1 : 0);
+    });
+
+    $("#hTitle").textContent = rg.label + " 팀 매출";
+    $("#hRev").textContent = nf(man(paid));
+    $("#hRevSub").textContent = rangeText() + " · 상담 " + rows.length + "건";
+    $("#hCnt").textContent = cnt;
+    $("#hCntSub").innerHTML = "상담 <b>" + rows.length + "건</b> 중 · 등록률 " + rt(cnt, rows.length);
+    $("#hRest").textContent = nf(man(rest));
+    $("#hRestSub").innerHTML = "받을 건 <b>" + restN + "건</b>";
+    var ev = allEvents().filter(function(e){ return e.date === t0; });
+    var c = {1:0,2:0,5:0}; ev.forEach(function(e){ if(c[e.type] !== undefined) c[e.type]++; });
+    $("#hEv").textContent = ev.length;
+    $("#hEvSub").textContent = "상담 " + c[1] + " · 면담 " + c[2] + " · 메이드 " + c[5];
+
+    var g = goal(), mm = man(paid);
+    $("#hGoalNow").textContent = nf(mm);
+    $("#hGoalMax").textContent = g > 0 ? nf(g) : "미설정";
+    if(g > 0){
+      var pct = Math.round(mm/g*100);
+      $("#hGoalBar").style.width = Math.min(pct,100) + "%";
+      $("#hGoalRt").textContent = "달성 " + pct + "%";
+      $("#hGoalLeft").textContent = mm >= g ? "목표 달성" : "남은 " + nf(g-mm) + "만";
+    }else{
+      $("#hGoalBar").style.width = "0%"; $("#hGoalRt").textContent = "목표 미설정"; $("#hGoalLeft").textContent = "";
+    }
+    var sD = new Date(rg.s), eD = new Date(rg.e), nD = new Date(t0);
+    var allD = Math.round((eD - sD)/86400000) + 1, doneD = Math.round((nD - sD)/86400000) + 1;
+    doneD = Math.max(0, Math.min(allD, doneD));
+    $("#hGoalDay").textContent = allD > 0 ? ("기간 " + doneD + " / " + allD + "일") : "";
+
+    $("#hSumFin").textContent = nf(man(fin));
+    $("#hSumPaid").textContent = nf(man(paid));
+    $("#hSumRest").textContent = nf(man(rest));
+
+    var DK = { "등록":"d1", "COD":"d2", "미등록":"d3", "미완료":"d4", "추등":"d5" };
+    $("#hDistAll").textContent = "모두 " + rows.length + "건";
+    $("#hDist").innerHTML = Object.keys(DK).map(function(k){
+      return '<div class="dcell ' + DK[k] + '"><em>' + k + '</em><b>' + dist[k] + '</b></div>';
+    }).join("");
+    $("#hOver").textContent = nf(man(over));
+    $("#hOverCnt").textContent = overN;
+
+    var list = Object.keys(by).map(function(k){ return { n:k, v:by[k], c:byN[k] }; })
+      .filter(function(x){ return x.v > 0; }).sort(function(a,b){ return b.v - a.v; });
+    var top = list.length ? list[0].v : 1;
+    $("#hMtN").textContent = list.length ? list.length + "명" : "";
+    $("#hMt").innerHTML = list.length ? list.map(function(x,i){
+      return '<div class="srank"><span class="no">' + (i+1) + '</span>' +
+        '<span class="nm">' + esc(x.n) + '</span>' +
+        '<span class="br"><i style="width:' + Math.max(4, x.v/top*100).toFixed(1) + '%"></i></span>' +
+        '<span class="vl">' + nf(man(x.v)) + '</span>' +
+        '<span class="ct">' + x.c + '건</span></div>';
+    }).join("") : '<div class="empty" style="padding:16px 0">입금된 기록이 없습니다.</div>';
+
+    $("#hTodayN").textContent = ev.length + "건";
+    $("#hToday").innerHTML = ev.length ? ev.slice().sort(function(a,b){
+      return String(a.time||"99").localeCompare(String(b.time||"99")); }).map(function(e){
+      return '<div class="drow"><span class="tm">' + esc(e.time || "–") + '</span>' +
+        '<span class="nm">' + esc(e.title || "") + (e.mentor ? ' <em>' + esc(e.mentor) + '</em>' : '') + '</span>' +
+        '<span class="tg t' + esc(e.type) + '">' + esc(EVN[e.type] || "기타") + '</span></div>';
+    }).join("") : '<div class="empty" style="padding:16px 0">오늘 일정이 없습니다.</div>';
+
+    var end = ymd(new Date(new Date().getTime() + 7*86400000));
+    var md7 = allEvents().filter(function(e){
+      return String(e.type) === "5" && e.date >= t0 && e.date <= end;
+    }).sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
+    $("#hMade").innerHTML = md7.length ? md7.map(function(e){
+      var dp = String(e.date).split("-");
+      return '<div class="drow"><span class="tm">' + (Number(dp[1])+"/"+Number(dp[2])) + '</span>' +
+        '<span class="nm">' + (e.date === t0 ? '<em style="margin:0 5px 0 0;color:var(--accent-text);font-weight:700">오늘</em>' : '') +
+        esc(e.title || "") + (e.mentor ? ' <em>' + esc(e.mentor) + '</em>' : '') + '</span></div>';
+    }).join("") : '<div class="empty" style="padding:16px 0">7일 이내 메이드가 없습니다.</div>';
+  }
+  $("#hGoalBtn").addEventListener("click", function(){ $("#goalBtn").click(); });
+
   /* ---------- 머리말 ---------- */
   function paintTop(){
     var d = new Date(), wd = "일월화수목금토"[d.getDay()];
@@ -1929,19 +2130,19 @@
 
     $("#wMentor").value = S.me.name || "";
     $("#wDate").value = todayStr();
-    drawMentors(); paintTop(); paintList(); paintBigCal(); paintDay(); loadRepForm();
+    drawMentors(); paintTop(); paintList(); paintBigCal(); paintDay(); paintHome(); loadRepForm();
     setZoom(Z); setTimeout(fitAll, 120);
   }
   $("#reload").addEventListener("click", async function(){
     this.textContent = "…";
     try{ await loadEvents(); await loadPeriods(); await loadConsults(); await loadReports(); }catch(e){}
-    paintTop(); paintList(); paintBigCal(); paintDay();
+    paintTop(); paintList(); paintBigCal(); paintDay(); paintHome();
     this.textContent = "새로고침";
   });
   setInterval(function(){
     if(!$("#app").classList.contains("on")) return;
     loadEvents().then(function(){ paintTop(); paintBigCal(); paintDay(); }).catch(function(){});
-    loadConsults().then(function(){ paintList(); paintBigCal(); paintDay(); paintTop(); }).catch(function(){});
+    loadConsults().then(function(){ paintList(); paintBigCal(); paintDay(); paintTop(); paintHome(); }).catch(function(){});
   }, 600000);
 
   /* ---------- 새 버전 자동 확인 ---------- */
