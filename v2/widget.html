@@ -226,6 +226,9 @@
   .tg.t5{ background:var(--s-ok);   color:var(--c-ok) }
   .tg.t3{ background:var(--s-vio);  color:var(--c-vio) }
   .tg.t4{ background:var(--s-etc);  color:var(--c-etc) }
+  .auto{ font-size:9.5px; color:var(--dim); border:1px solid var(--line); border-radius:5px;
+         padding:1px 5px; white-space:nowrap }
+  .ev.v .ti{ opacity:.92 }
   .addev{ display:grid; grid-template-columns:auto 72px 1fr auto; gap:5px; margin-top:9px;
           padding-top:9px; border-top:1px solid var(--line) }
 
@@ -576,7 +579,7 @@
 
   var S = { me:null, home:null, sales:null, events:[], consults:[], reports:[],
             team:{ mentors:[], roles:{}, accounts:{}, leaders:[] },
-            cur:new Date(), sel:null, kind:"완납", scope:"all", dview:"day",
+            allC:[], cur:new Date(), sel:null, kind:"완납", scope:"all", dview:"day",
             mentor:"", tab:"sales", rmode:"pm", gap:true };
   try{ var _sc = localStorage.getItem(SCOPE_KEY); if(_sc === "me" || _sc === "all") S.scope = _sc; }catch(e){}
 
@@ -601,6 +604,29 @@
     return (Number(d.slice(0,-4))||0)*3600 + (Number(d.slice(-4,-2))||0)*60 + (Number(d.slice(-2))||0);
   }
   function numOf(id){ return Math.max(0, Number(String($(id).value).replace(/[^0-9.-]/g,""))||0); }
+  /* 파이어베이스는 숨은 창 안에서 돌아갑니다. 바깥에서 만든 자료를 그대로 넘기면
+     그 창이 '모르는 물건'으로 보고 invalid-argument 로 거절하므로,
+     그 창 쪽 모양으로 다시 싸서 보냅니다. */
+  function xo(h, src){
+    try{
+      var proto = (h && h.fb) ? Object.getPrototypeOf(h.fb) : null;
+      if(proto && proto !== Object.prototype){
+        var o = Object.create(proto);
+        Object.keys(src).forEach(function(k){
+          var v = src[k];
+          if(v === undefined) return;   /* 빈 값은 아예 보내지 않는다 */
+          o[k] = v;
+        });
+        return o;
+      }
+    }catch(e){}
+    return src;
+  }
+  function errText(err){
+    if(!err) return "";
+    var c = err.code ? ("[" + err.code + "] ") : "";
+    return c + String(err.message || "").slice(0, 220);
+  }
   function say(el, t, ok){ el.className = "msg" + (ok ? " ok" : ""); el.textContent = t || ""; }
 
   /* ---------- 로그인 ---------- */
@@ -662,15 +688,16 @@
     }catch(e){ S.reports = []; }
   }
   async function loadConsults(){
-    if(!S.sales){ S.consults = []; return; }
+    if(!S.sales){ S.consults = []; S.allC = []; return; }
     var mk = monthKey(S.cur);
     var snap = await S.sales.db.collection("consults").get();
-    var a = [];
+    var all = [], mon = [];
     snap.forEach(function(d){
-      var r = d.data() || {};
-      if(String(r.date||"").slice(0,7) === mk) a.push(Object.assign({ _id:d.id }, r));
+      var r = Object.assign({ _id:d.id }, d.data() || {});
+      all.push(r);
+      if(String(r.date||"").slice(0,7) === mk) mon.push(r);
     });
-    S.consults = a;
+    S.allC = all; S.consults = mon;
   }
 
   /* ---------- 상담 목록 ---------- */
@@ -736,7 +763,7 @@
     try{
       await S.sales.db.collection("consults").doc(b.dataset.cdel).delete();
       await loadConsults(); paintList();
-    }catch(err){ alert("지우지 못했습니다. " + ((err && (err.code||err.message)) || "")); }
+    }catch(err){ alert("지우지 못했습니다. " + errText(err)); }
   });
 
   /* ---------- 오른쪽 요약 ---------- */
@@ -881,35 +908,58 @@
 
     var b = this; b.disabled = true; b.textContent = "저장 중";
     try{
-      await S.sales.db.collection("consults").add(row);
+      await S.sales.db.collection("consults").add(xo(S.sales, row));
       var madeMsg = "";
       /* 납부기한에 잔액이 남아 있으면 그날 메이드 일정을 같이 넣는다 */
       if($("#sMade").checked && due && rest > 0){
         try{
           var id = "made_" + due.replace(/-/g,"") + "_" + Date.now().toString(36);
-          await base31().collection("events").doc(id).set({
-            date: due, type: "5",
-            time: $("#evTime").value && false ? "" : "",
+          await base31().collection("events").doc(id).set(xo(S.home, {
+            date: due, type: "5", time: "",
             title: name + " 잔액 " + nf(rest) + " 결제 예정",
             mentor: (S.me && S.me.name) || ""
-          });
+          }));
           madeMsg = " " + md(due) + " 메이드도 넣었습니다.";
           await loadEvents();
         }catch(e2){ madeMsg = " (메이드는 넣지 못했습니다)"; }
       }
       $("#sName").value = ""; $("#sAmt").value = ""; $("#sPaid").value = ""; $("#sMemo").value = "";
       say(m, name + " 등록했습니다." + madeMsg, true);
-      await loadConsults(); paintList(); paintTop(); if(S.tab === "cal") paintBigCal();
+      await loadConsults(); paintList(); paintTop(); paintBigCal(); paintDay();
     }catch(err){
-      say(m, "저장하지 못했습니다. " + ((err && (err.code||err.message)) || ""));
+      say(m, "저장하지 못했습니다. " + errText(err));
     }
     b.disabled = false; b.textContent = "등록";
   });
 
   /* ---------- 큰 달력 ---------- */
+  function restOf(r){
+    return Math.max(Number(r.finalPrice || r.price || 0) - Number(r.paid || 0), 0);
+  }
+  /* 납부기한이 있고 잔액이 남은 상담은 그날 메이드로 보여 준다.
+     같은 날 같은 학생 이름으로 적어 둔 메이드가 이미 있으면 겹쳐 넣지 않는다. */
+  function madeFromConsults(){
+    var real = S.events.filter(function(e){ return String(e.type) === "5"; });
+    var out = [];
+    (S.allC || []).forEach(function(c){
+      var due = String(c.deadline || ""), nm = String(c.student || "");
+      if(!due || !nm) return;
+      var rest = restOf(c); if(rest <= 0) return;
+      var dup = real.some(function(e){
+        return e.date === due && String(e.title||"").indexOf(nm) === 0;
+      });
+      if(dup) return;
+      out.push({ id:"v_" + c._id, date:due, type:"5", time:"",
+                 title: nm + " 잔액 " + nf(rest) + " 결제 예정",
+                 mentor: c.mentor || "", _v:true });
+    });
+    return out;
+  }
+  function allEvents(){ return S.events.concat(madeFromConsults()); }
   function evAll(){
-    if(!S.mentor) return S.events;
-    return S.events.filter(function(e){ return String(e.mentor||"") === S.mentor; });
+    var a = allEvents();
+    if(!S.mentor) return a;
+    return a.filter(function(e){ return String(e.mentor||"") === S.mentor; });
   }
   function evOf(dstr){
     return evAll().filter(function(e){ return e.date === dstr; })
@@ -944,7 +994,7 @@
         var bg = [1,2,5].filter(function(k){ return per[k] > 0; })
           .map(function(k){ return '<b class="bdg b'+k+'">'+EVB[k]+per[k]+'</b>'; }).join("");
         var show = evs.slice(0,3).map(function(e){
-          return '<div class="ev" data-eid="' + esc(e.id) + '">' +
+          return '<div class="ev' + (e._v ? ' v' : '') + '" data-eid="' + esc(e.id) + '">' +
             '<b class="t' + esc(e.type) + '">' + esc(EVB[e.type] || "기") + '</b>' +
             (e.time ? '<span class="hm">' + esc(e.time) + '</span>' : '') +
             '<span class="ti">' + esc(e.title || "") + '</span>' +
@@ -975,15 +1025,15 @@
   });
   $("#prevM").addEventListener("click", async function(){
     S.cur = new Date(S.cur.getFullYear(), S.cur.getMonth()-1, 1);
-    paintBigCal(); paintDay(); await loadConsults(); paintList();
+    await loadConsults(); paintBigCal(); paintDay(); paintList();
   });
   $("#nextM").addEventListener("click", async function(){
     S.cur = new Date(S.cur.getFullYear(), S.cur.getMonth()+1, 1);
-    paintBigCal(); paintDay(); await loadConsults(); paintList();
+    await loadConsults(); paintBigCal(); paintDay(); paintList();
   });
   $("#todayBtn").addEventListener("click", async function(){
     S.cur = new Date(); S.sel = todayStr();
-    paintBigCal(); paintDay(); await loadConsults(); paintList();
+    await loadConsults(); paintBigCal(); paintDay(); paintList();
   });
 
   /* ---------- 그날 / 이달 / 메이드 ---------- */
@@ -997,7 +1047,8 @@
         esc(e.title || "(내용 없음)") +
         (e.mentor ? ' <em>' + esc(e.mentor) + '</em>' : '') + '</span>' +
       '<span class="tg t' + esc(e.type) + '">' + esc(EVN[e.type] || "기타") + '</span>' +
-      '<button class="del" type="button" data-del="' + esc(e.id) + '" title="지우기">×</button>' +
+      (e._v ? '<span class="auto" title="상담의 납부기한에서 저절로 만들어진 줄입니다">자동</span>'
+            : '<button class="del" type="button" data-del="' + esc(e.id) + '" title="지우기">×</button>') +
       '</div>';
   }
   function paintDay(){
@@ -1032,11 +1083,15 @@
   });
   $("#dayList").addEventListener("click", async function(e){
     var b = e.target.closest("[data-del]"); if(!b) return;
+    if(String(b.dataset.del).indexOf("v_") === 0){
+      say($("#emsg"), "이 줄은 상담의 납부기한에서 저절로 만들어집니다. 매출 탭에서 잔액을 채우면 사라집니다.");
+      return;
+    }
     if(!confirm("이 일정을 지울까요?")) return;
     try{
       await base31().collection("events").doc(b.dataset.del).delete();
       await loadEvents(); paintBigCal(); paintDay(); paintTop();
-    }catch(err){ say($("#emsg"), "지우지 못했습니다. " + ((err && (err.code||err.message)) || "")); }
+    }catch(err){ say($("#emsg"), "지우지 못했습니다. " + errText(err)); }
   });
   $("#evAdd").addEventListener("click", async function(){
     var ds = S.sel || todayStr(), title = $("#evTitle").value.trim(), time = $("#evTime").value.trim(), m = $("#emsg");
@@ -1045,14 +1100,14 @@
     var id = "e" + Date.now() + Math.random().toString(36).slice(2,6);
     var b = this; b.disabled = true; b.textContent = "저장 중";
     try{
-      await base31().collection("events").doc(id).set({
+      await base31().collection("events").doc(id).set(xo(S.home, {
         date: ds, type: $("#evType").value, time: time, title: title,
         mentor: (S.me && S.me.name) || ""
-      });
+      }));
       $("#evTitle").value = ""; $("#evTime").value = "";
       say(m, "일정을 추가했습니다.", true);
       await loadEvents(); paintBigCal(); paintDay(); paintTop();
-    }catch(err){ say(m, "저장하지 못했습니다. " + ((err && (err.code||err.message)) || "")); }
+    }catch(err){ say(m, "저장하지 못했습니다. " + errText(err)); }
     b.disabled = false; b.textContent = "추가";
   });
 
@@ -1206,11 +1261,12 @@
     r.pmDone = (ex && ex.pmDone) || S.rmode === "pm";
     var b = this; b.disabled = true; b.textContent = "저장 중";
     try{
-      await base31().collection("reports").doc(r.date + "_" + r.mentor).set(r, { merge:true });
+      await base31().collection("reports").doc(r.date + "_" + r.mentor)
+        .set(xo(S.home, r), xo(S.home, { merge:true }));
       await loadReports();
       $("#repState").textContent = "저장 완료";
       say(m, r.date + " " + (S.rmode === "am" ? "오전보고" : "퇴근보고") + " 저장했습니다.", true);
-    }catch(err){ say(m, "저장하지 못했습니다. " + ((err && (err.code||err.message)) || "")); }
+    }catch(err){ say(m, "저장하지 못했습니다. " + errText(err)); }
     b.disabled = false; b.textContent = "저장";
   });
 
@@ -1218,7 +1274,7 @@
   function paintTop(){
     var d = new Date(), wd = "일월화수목금토"[d.getDay()];
     $("#dBig").textContent = (d.getMonth()+1) + "월 " + d.getDate() + "일";
-    var e = S.events.filter(function(x){ return x.date === todayStr(); });
+    var e = allEvents().filter(function(x){ return x.date === todayStr(); });
     var c = {1:0,2:0,5:0}; e.forEach(function(x){ if(c[x.type] !== undefined) c[x.type]++; });
     $("#dSub").textContent = wd + "요일 · 오늘 상담 " + c[1] + " · 면담 " + c[2] + " · 메이드 " + c[5];
     $("#meName").textContent = (S.me && S.me.name) || (S.me && S.me.email) || "";
@@ -1265,7 +1321,7 @@
   setInterval(function(){
     if(!$("#app").classList.contains("on")) return;
     loadEvents().then(function(){ paintTop(); paintBigCal(); paintDay(); }).catch(function(){});
-    loadConsults().then(paintList).catch(function(){});
+    loadConsults().then(function(){ paintList(); paintBigCal(); paintDay(); paintTop(); }).catch(function(){});
   }, 600000);
 
   /* ---------- 새 버전 자동 확인 ---------- */
@@ -1274,6 +1330,7 @@
   $("#reload").title = "위젯 버전 " + BUILD;
 
   async function readStamp(){
+    if(location.protocol !== "http:" && location.protocol !== "https:") return null;
     try{
       var r = await fetch("./widget.html?u=" + Date.now(), { method:"HEAD", cache:"no-store" });
       if(!r || !r.ok) return null;
