@@ -308,10 +308,16 @@
   .lg span{ display:inline-flex; align-items:center; gap:4px }
   .lg i{ width:6px; height:6px; border-radius:50%; display:block }
 
-  .drow{ display:flex; align-items:center; gap:9px; padding:8px 0; border-top:1px solid var(--line); font-size:13.5px }
+  .drow{ display:flex; align-items:center; gap:10px; padding:8px 2px; border-top:1px solid var(--line); font-size:13.5px }
   .drow:first-of-type{ border-top:0 }
-  .drow .tm{ font-size:11px; color:var(--sub); width:40px; flex-shrink:0; font-family:var(--num) }
-  .drow .nm{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .drow.now{ background:var(--accent-soft); border-radius:8px }
+  .drow .dd{ font-size:11.5px; color:var(--sub); width:40px; flex-shrink:0; font-family:var(--num) }
+  .drow .tm{ font-size:12.5px; color:var(--text); width:46px; flex-shrink:0; font-family:var(--num);
+             font-variant-numeric:tabular-nums }
+  .drow .tg{ width:52px; text-align:center; flex-shrink:0 }
+  .drow .nm{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500 }
+  .drow .who{ font-size:11.5px; color:var(--sub); width:54px; text-align:right; flex-shrink:0;
+              overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
   .drow .nm em{ font-style:normal; color:var(--sub); font-size:11.5px; margin-left:6px }
   .tg{ font-size:10px; font-weight:700; padding:3px 8px; border-radius:6px; white-space:nowrap }
   .tg.t1{ background:var(--s-info); color:var(--c-info) }
@@ -544,11 +550,19 @@
         </div>
         <div class="fl"><span class="fk">결제권자</span><div class="mini" id="payerWrap"></div></div>
         <div class="fl"><span class="fk">목적</span><div class="mini" id="purposeWrap"></div></div>
+        <div class="fl"><span class="fk">금액</span>
+          <div class="mini" style="flex:1;gap:6px;flex-wrap:nowrap">
+            <input class="inp mi mny" id="sDdazua" placeholder="따즈아 (원)" inputmode="numeric">
+            <input class="inp mi mny" id="sAcp" placeholder="ACP (원)" inputmode="numeric">
+            <input class="inp mi mny" id="sBonus" placeholder="보너스 (원)" inputmode="numeric">
+          </div>
+        </div>
         <div class="fl"><span class="fk">상담일</span>
           <input class="inp dt" id="sDate" type="date">
           <span class="fk" style="margin-left:4px;width:52px">납부기한</span>
           <input class="inp dt" id="sDue" type="date">
-          <label style="font-size:10.5px;color:var(--sub);display:flex;align-items:center;gap:4px;margin-left:6px">
+          <input class="inp dt" id="sMadeT" placeholder="메이드 시간 1400" style="width:122px">
+          <label style="font-size:11px;color:var(--sub);display:flex;align-items:center;gap:4px;margin-left:6px">
             <input type="checkbox" id="sMade" checked style="accent-color:var(--accent)">납부기한에 메이드 넣기</label>
         </div>
         <div class="q2">
@@ -634,6 +648,8 @@
         <button class="nv" type="button" id="nextM">›</button>
         <button class="btn q sm" type="button" id="todayBtn">오늘</button>
         <button class="btn q sm" type="button" id="bizSet">휴무 설정</button>
+        <button class="btn q sm" type="button" id="openMonth">이달 전체</button>
+        <button class="btn q sm" type="button" id="openMade">메이드</button>
         <span class="n" style="font-size:11px;color:var(--sub);margin-left:4px" id="calSum"></span>
         <div class="gap" style="flex:1"></div>
         <span class="fk" style="width:auto">담당</span>
@@ -654,25 +670,6 @@
       </div>
     </div>
 
-    <div class="sec" id="dayBox">
-      <div class="sh"><h3 id="dayTitle">오늘 일정</h3><span class="n" id="dayCnt">0건</span>
-        <div class="gap"></div>
-        <button class="tgl on" type="button" data-dv="day">하루</button>
-        <button class="tgl" type="button" data-dv="month">이달 전체</button>
-        <button class="tgl" type="button" data-dv="made" id="madeBtn">메이드</button>
-      </div>
-      <div class="scrollY" id="dayList" style="max-height:116px"></div>
-      <div class="addev">
-        <select class="inp" id="evType">
-          <option value="1">상담</option><option value="2">면담</option>
-          <option value="5">메이드</option><option value="3">수업·특강</option><option value="4">기타</option>
-        </select>
-        <input class="inp" id="evTime" placeholder="1400 → 14:00">
-        <input class="inp" id="evTitle" placeholder="내용 · 대상">
-        <button class="btn" type="button" id="evAdd">추가</button>
-      </div>
-      <div class="msg" id="emsg"></div>
-    </div>
   </div>
 
   <!-- ───────── 보고 ───────── -->
@@ -846,6 +843,12 @@
       <div class="fi"><label>수강료 (원)</label><input class="inp sm" id="ePrice" inputmode="numeric"></div>
       <div class="fi"><label>입금 (원)</label><input class="inp sm" id="ePaid" inputmode="numeric"></div>
     </div>
+    <div class="g4" style="margin-bottom:8px">
+      <div class="fi"><label>따즈아 (원)</label><input class="inp sm" id="eDdazua" inputmode="numeric"></div>
+      <div class="fi"><label>ACP (원)</label><input class="inp sm" id="eAcp" inputmode="numeric"></div>
+      <div class="fi"><label>보너스 (원)</label><input class="inp sm" id="eBonus" inputmode="numeric"></div>
+      <div class="fi"><label>메이드 시간</label><input class="inp sm" id="eMadeT" placeholder="1400"></div>
+    </div>
     <div class="fl"><span class="fk">과정</span>
       <div class="mini" id="eCourseWrap"></div>
       <input class="inp mi" id="eCourseAdd" placeholder="직접 입력">
@@ -861,6 +864,31 @@
       <span class="msg" id="emsg2" style="min-height:0"></span>
       <button class="btn warn sm" type="button" id="eDel">삭제</button>
     </div>
+  </div>
+</div>
+
+<div class="ovl" id="dovl">
+  <div class="sheet" id="dayBox" style="width:min(640px,100%)">
+    <div class="shd">
+      <h2 id="dayTitle">오늘 일정</h2>
+      <span class="n" id="dayCnt" style="font-size:11.5px;color:var(--sub)">0건</span>
+      <div class="gap" style="flex:1"></div>
+      <button class="tgl on" type="button" data-dv="day">하루</button>
+      <button class="tgl" type="button" data-dv="month">이달 전체</button>
+      <button class="tgl" type="button" data-dv="made" id="madeBtn">메이드</button>
+      <button class="x" type="button" id="dClose" title="닫기 (ESC)">×</button>
+    </div>
+    <div class="scrollY" id="dayList" style="max-height:46vh"></div>
+    <div class="addev">
+      <select class="inp" id="evType">
+        <option value="1">상담</option><option value="2">면담</option>
+        <option value="5">메이드</option><option value="3">수업·특강</option><option value="4">기타</option>
+      </select>
+      <input class="inp" id="evTime" placeholder="1400 → 14:00">
+      <input class="inp" id="evTitle" placeholder="내용 · 대상">
+      <button class="btn" type="button" id="evAdd">추가</button>
+    </div>
+    <div class="msg" id="emsg"></div>
   </div>
 </div>
 
@@ -953,17 +981,19 @@
     if(!tb || !tb.offsetParent) return;
     var rows = tb.children.length || 6, root = document.documentElement;
     root.style.setProperty("--ch", "46px");
-    /* 창 높이와 문서 높이는 같은 자(확대된 눈금)로 재고, 칸 높이만 확대율로 되돌린다 */
-    var slack = window.innerHeight - root.scrollHeight;
-    var h = Math.max(46, Math.min(116, 46 + Math.floor(slack / rows / Z)));
+    /* 남는 자리를 재서 칸 높이를 늘린다 (본문 맨 아래와 창 바닥 사이) */
+    var shell = document.querySelector(".shell");
+    var slack = window.innerHeight - shell.getBoundingClientRect().bottom - 14;
+    var h = Math.max(46, Math.min(190, 46 + Math.floor(slack / rows / Z)));
     root.style.setProperty("--ch", h + "px");
+    /* 칸 높이에 맞춰 몇 줄까지 보여 줄지 다시 정한다 */
+    var n = Math.max(1, Math.floor((h - 23) / 19));
+    if(n !== S.evMax){ S.evMax = n; paintBigCal(); }
   }
   function fitAll(){
     fitBox("#lstWrap", 140);
     fitBox("#repForm", 240);
-    fitBox("#dayList", 84);
     fitCal();
-    fitBox("#dayList", 84);
     var pv = document.querySelector("#wPv");
     if(pv && pv.offsetParent){
       pv.style.height = "0px";
@@ -995,7 +1025,7 @@
             team:{ mentors:[], roles:{}, accounts:{}, leaders:[], biz:{} },
             allC:[], periods:[], pi:null, fres:"전체", fsort:"new",
             cur:new Date(), sel:null, kind:"완납", scope:"all", dview:"day",
-            mentor:"", tab:"home", rmode:"am", gap:true };
+            mentor:"", tab:"home", rmode:"am", gap:true, evMax:3 };
   try{ var _sc = localStorage.getItem(SCOPE_KEY); if(_sc === "me" || _sc === "all") S.scope = _sc; }catch(e){}
 
   function ymd(d){ return AIX.iso(d); }
@@ -1524,6 +1554,10 @@
     $("#eDue").value     = c.deadline || "";
     $("#ePrice").value   = nf(Number(c.finalPrice || c.price || 0));
     $("#ePaid").value    = nf(Number(c.paid || 0));
+    $("#eDdazua").value  = nf(Number(c.ddazuaPrice || 0));
+    $("#eAcp").value     = nf(Number(c.acpPrice || 0));
+    $("#eBonus").value   = nf(Number(c.bonusTotal || 0));
+    $("#eMadeT").value   = c.madeTime || "";
     $("#eMemo").value    = c.memo || "";
     $("#eMt").textContent = (c.mentor || "") + (c.date ? " · " + String(c.date).replace(/-/g,".") + " 상담" : "");
     say($("#emsg2"), "");
@@ -1539,12 +1573,14 @@
   document.addEventListener("keydown", function(e){
     if(e.key !== "Escape") return;
     if($("#ovl").classList.contains("on")) closeEdit();
+    else if($("#dovl").classList.contains("on")) closeDay();
     else if($("#povl").classList.contains("on")) closePer();
     else if($("#bovl").classList.contains("on")) closeBiz();
   });
-  ["#ePrice","#ePaid"].forEach(function(sel){
+  ["#ePrice","#ePaid","#eDdazua","#eAcp","#eBonus"].forEach(function(sel){
     $(sel).addEventListener("input", function(){ this.value = comma(this.value); eSums(); });
   });
+  $("#eMadeT").addEventListener("blur", function(){ if(this.value.trim()) this.value = normTime(this.value); });
   ["#eStudent","#eDue","#eDate"].forEach(function(sel){ $(sel).addEventListener("input", eSums); });
 
   $("#eSave").addEventListener("click", async function(){
@@ -1560,6 +1596,8 @@
       date: $("#eDate").value, deadline: due,
       course: ed.course, payer: ed.payer, purpose: ed.purpose,
       price: fin, payableAmount: fin, finalPrice: fin, paid: paid,
+      ddazuaPrice: won("#eDdazua"), acpPrice: won("#eAcp"), bonusTotal: won("#eBonus"),
+      madeTime: normTime($("#eMadeT").value),
       result: ed.res === "추등" ? "추등" : "",
       displayResult: res,
       memo: $("#eMemo").value.trim(),
@@ -1692,9 +1730,10 @@
     else { p.disabled = false; p.placeholder = "입금 (원) · 비우면 전액"; }
   }
   /* 숫자를 치는 대로 1,000 단위로 끊어 준다 */
-  ["#sAmt","#sPaid"].forEach(function(sel){
+  ["#sAmt","#sPaid","#sDdazua","#sAcp","#sBonus"].forEach(function(sel){
     $(sel).addEventListener("input", function(){ this.value = comma(this.value); });
   });
+  $("#sMadeT").addEventListener("blur", function(){ if(this.value.trim()) this.value = normTime(this.value); });
   $("#kindChips").addEventListener("click", function(e){
     var c = e.target.closest(".chip"); if(!c) return;
     S.kind = c.dataset.kind;
@@ -1731,7 +1770,8 @@
     var row = {
       date: day, deadline: due,
       student: name, mentor: (S.me && S.me.name) || "", course: pick.course,
-      price: fin, ddazuaPrice: 0, acpPrice: 0, bonusTotal: 0,
+      price: fin, ddazuaPrice: toWon($("#sDdazua").value), acpPrice: toWon($("#sAcp").value),
+      bonusTotal: toWon($("#sBonus").value), madeTime: normTime($("#sMadeT").value),
       payableAmount: fin, payableManual: false, specialDiscount: 0,
       discountType: "none", discountRate: 0,
       supportPaidCount: 0, supportFreeCount: 0,
@@ -1755,7 +1795,7 @@
         try{
           var id = "made_" + due.replace(/-/g,"") + "_" + Date.now().toString(36);
           await base31().collection("events").doc(id).set(xo(S.home, {
-            date: due, type: "5", time: "",
+            date: due, type: "5", time: normTime($("#sMadeT").value),
             title: name + " 잔액 " + nf(man(rest)) + "만",
             mentor: (S.me && S.me.name) || ""
           }));
@@ -1763,7 +1803,7 @@
           await loadEvents();
         }catch(e2){ madeMsg = " (메이드는 넣지 못했습니다)"; }
       }
-      $("#sName").value = ""; $("#sAmt").value = ""; $("#sPaid").value = ""; $("#sMemo").value = "";
+      ["#sName","#sAmt","#sPaid","#sMemo","#sDdazua","#sAcp","#sBonus"].forEach(function(k){ $(k).value = ""; });
       say(m, name + " 등록했습니다." + madeMsg, true);
       await loadConsults(); paintList(); paintTop(); paintBigCal(); paintDay(); paintHome();
     }catch(err){
@@ -1789,7 +1829,7 @@
         return e.date === due && String(e.title||"").indexOf(nm) === 0;
       });
       if(dup) return;
-      out.push({ id:"v_" + c._id, date:due, type:"5", time:"",
+      out.push({ id:"v_" + c._id, date:due, type:"5", time:(c.madeTime || ""),
                  title: nm + " 잔액 " + nf(man(rest)) + "만",
                  mentor: c.mentor || "", _v:true });
     });
@@ -1844,14 +1884,14 @@
         var wk = !isBizDay(ds);
         var bg = [1,2,5].filter(function(k){ return per[k] > 0; })
           .map(function(k){ return '<b class="bdg b'+k+'">'+EVB[k]+per[k]+'</b>'; }).join("");
-        var show = evs.slice(0,3).map(function(e){
+        var show = evs.slice(0, S.evMax).map(function(e){
           return '<div class="ev' + (e._v ? ' v' : '') + '" data-eid="' + esc(e.id) + '">' +
             '<b class="t' + esc(e.type) + '">' + esc(EVB[e.type] || "기") + '</b>' +
             (e.time ? '<span class="hm">' + esc(e.time) + '</span>' : '') +
             '<span class="ti">' + esc(e.title || "") + '</span>' +
             (e.mentor ? '<span class="mt">' + esc(e.mentor) + '</span>' : '') + '</div>';
         }).join("");
-        var more = evs.length > 3 ? '<div class="more" data-d="'+ds+'">+' + (evs.length-3) + '</div>' : '';
+        var more = evs.length > S.evMax ? '<div class="more" data-d="'+ds+'">+' + (evs.length-S.evMax) + ' 더보기</div>' : '';
         html += '<td class="' + (wk?'off ':'') + (ds===S.sel?'sel':'') + '" data-d="' + ds + '">' +
           '<div class="cw"><div class="dh"><span class="n' + (c===0?' sun':'') + (c===6?' sat':'') +
             (ds===t?' today':'') + '">' + n + '</span><span class="bg">' +
@@ -1865,15 +1905,22 @@
     $("#bcBody").innerHTML = html;
     $("#calSum").textContent = "상담 " + cnt[1] + " · 면담 " + cnt[2] + " · 메이드 " + cnt[5];
   }
+  function openDay(view, ds){
+    if(ds) S.sel = ds;
+    S.dview = view || "day";
+    $$("#dayBox [data-dv]").forEach(function(x){ x.classList.toggle("on", x.dataset.dv === S.dview); });
+    paintBigCal(); paintDay();
+    say($("#emsg"), "");
+    $("#dovl").classList.add("on");
+  }
+  function closeDay(){ $("#dovl").classList.remove("on"); }
+  $("#dClose").addEventListener("click", closeDay);
+  $("#dovl").addEventListener("mousedown", function(e){ if(e.target === this) closeDay(); });
+  $("#openMonth").addEventListener("click", function(){ openDay("month"); });
+  $("#openMade").addEventListener("click", function(){ openDay("made"); });
   $("#bcBody").addEventListener("click", function(e){
     var td = e.target.closest("[data-d]"); if(!td) return;
-    S.sel = td.dataset.d;
-    if(S.dview !== "day"){
-      S.dview = "day";
-      $$("#dayBox [data-dv]").forEach(function(x){ x.classList.toggle("on", x.dataset.dv === "day"); });
-    }
-    paintBigCal(); paintDay();
-    $("#dayBox").scrollIntoView({ behavior:"smooth", block:"nearest" });
+    openDay("day", td.dataset.d);
   });
   $("#prevM").addEventListener("click", function(){
     S.cur = new Date(S.cur.getFullYear(), S.cur.getMonth()-1, 1);
@@ -1889,16 +1936,15 @@
   });
 
   /* ---------- 그날 / 이달 / 메이드 ---------- */
+  /* 시간 / 목적 / 학생명 / 담당멘토 순서로 보여 준다 */
   function evRow(e, withDate){
     var dp = String(e.date||"").split("-"), isT = e.date === todayStr();
-    return '<div class="drow">' +
-      '<span class="tm">' + esc(withDate ? ((Number(dp[1])||0)+"/"+(Number(dp[2])||0)) : (e.time || "–")) + '</span>' +
-      '<span class="nm">' +
-        (withDate && isT ? '<em style="margin:0 5px 0 0;color:var(--accent-text);font-weight:700">오늘</em>' : '') +
-        (withDate && e.time ? '<em style="margin:0 5px 0 0">' + esc(e.time) + '</em>' : '') +
-        esc(e.title || "(내용 없음)") +
-        (e.mentor ? ' <em>' + esc(e.mentor) + '</em>' : '') + '</span>' +
+    return '<div class="drow' + (withDate && isT ? ' now' : '') + '">' +
+      (withDate ? '<span class="dd">' + esc((Number(dp[1])||0) + "/" + (Number(dp[2])||0)) + '</span>' : '') +
+      '<span class="tm">' + esc(e.time || "–") + '</span>' +
       '<span class="tg t' + esc(e.type) + '">' + esc(EVN[e.type] || "기타") + '</span>' +
+      '<span class="nm">' + esc(e.title || "(내용 없음)") + '</span>' +
+      '<span class="who">' + esc(e.mentor || "") + '</span>' +
       (e._v ? '<span class="auto" title="상담의 납부기한에서 저절로 만들어진 줄입니다">자동</span>'
             : '<button class="del" type="button" data-del="' + esc(e.id) + '" title="지우기">×</button>') +
       '</div>';
@@ -1927,7 +1973,7 @@
     var n = evAll().filter(function(e){ return String(e.type)==="5" && e.date === todayStr(); }).length;
     $("#madeBtn").textContent = n ? ("메이드 " + n) : "메이드";
   }
-  $("#dayBox").querySelector(".sh").addEventListener("click", function(e){
+  $("#dayBox").querySelector(".shd").addEventListener("click", function(e){
     var b = e.target.closest("[data-dv]"); if(!b) return;
     S.dview = b.dataset.dv;
     $$("#dayBox [data-dv]").forEach(function(x){ x.classList.toggle("on", x === b); });
@@ -2312,8 +2358,9 @@
     $("#hToday").innerHTML = ev.length ? ev.slice().sort(function(a,b){
       return String(a.time||"99").localeCompare(String(b.time||"99")); }).map(function(e){
       return '<div class="drow"><span class="tm">' + esc(e.time || "–") + '</span>' +
-        '<span class="nm">' + esc(e.title || "") + (e.mentor ? ' <em>' + esc(e.mentor) + '</em>' : '') + '</span>' +
-        '<span class="tg t' + esc(e.type) + '">' + esc(EVN[e.type] || "기타") + '</span></div>';
+        '<span class="tg t' + esc(e.type) + '">' + esc(EVN[e.type] || "기타") + '</span>' +
+        '<span class="nm">' + esc(e.title || "") + '</span>' +
+        '<span class="who">' + esc(e.mentor || "") + '</span></div>';
     }).join("") : '<div class="empty" style="padding:16px 0">오늘 일정이 없습니다.</div>';
 
     var end = ymd(new Date(new Date().getTime() + 7*86400000));
@@ -2322,9 +2369,11 @@
     }).sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
     $("#hMade").innerHTML = md7.length ? md7.map(function(e){
       var dp = String(e.date).split("-");
-      return '<div class="drow"><span class="tm">' + (Number(dp[1])+"/"+Number(dp[2])) + '</span>' +
-        '<span class="nm">' + (e.date === t0 ? '<em style="margin:0 5px 0 0;color:var(--accent-text);font-weight:700">오늘</em>' : '') +
-        esc(e.title || "") + (e.mentor ? ' <em>' + esc(e.mentor) + '</em>' : '') + '</span></div>';
+      return '<div class="drow' + (e.date === t0 ? ' now' : '') + '">' +
+        '<span class="dd">' + (Number(dp[1])+"/"+Number(dp[2])) + '</span>' +
+        '<span class="tm">' + esc(e.time || "–") + '</span>' +
+        '<span class="nm">' + esc(e.title || "") + '</span>' +
+        '<span class="who">' + esc(e.mentor || "") + '</span></div>';
     }).join("") : '<div class="empty" style="padding:16px 0">7일 이내 메이드가 없습니다.</div>';
   }
   $("#hGoalBtn").addEventListener("click", function(){ $("#goalBtn").click(); });
