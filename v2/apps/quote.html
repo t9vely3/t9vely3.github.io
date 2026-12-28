@@ -274,6 +274,12 @@ body { font-family: 'Noto Sans KR', sans-serif; background: #E8E5DC; color: #0F0
 .addon-row input:focus { border-color: #0F0F0F; }
 .addon-row.dd { grid-template-columns: 1.3fr 1fr 1fr 32px; }
 .addon-head { display: grid; grid-template-columns: 1.3fr 1fr 1fr 32px; gap: 6px; font-size: 10.5px; color: #8C8A82; margin-bottom: 4px; }
+.q-row td.fee.free.paid { color: #9C6F00; font-size: inherit; }
+.pay-ed { display: inline-grid; place-items: center; width: 16px; height: 16px; margin: 0 -6px 0 4px; border-radius: 5px; font-size: 11px; color: #9C6F00; background: rgba(156,111,0,.1); cursor: pointer; vertical-align: 1px; }
+.pay-ed:hover { background: #9C6F00; color: #fff; }
+.payin-w { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: #6B5E4E; }
+.payin { width: 92px; height: 26px; border: 1.5px solid #9C6F00; border-radius: 6px; padding: 0 8px; font: inherit; font-size: 12.5px; font-weight: 700; text-align: right; outline: none; background: #fff; }
+@media print { .pay-ed { display: none !important; } }
 .q-row.clickable td.fee.promo { color: #9C6F00; font-weight: 700; white-space: nowrap; }
 .addon-row .del-row { background: none; border: 0.5px solid #D8D3C8; color: #8C8A82; cursor: pointer; font-size: 14px; }
 .addon-row .del-row:hover { color: #9C2626; border-color: #9C2626; }
@@ -958,7 +964,7 @@ function migrate(data) {
   if (!Array.isArray(data.addons.ddajua)) data.addons.ddajua = [];
   if (!Array.isArray(data.addons.acp)) data.addons.acp = [];
   // 따즈아는 '정가'(처음 보이는 금액)와 '프로모션가'(눌렀을 때 바뀌는 금액)를 함께 가진다
-  data.addons.ddajua.forEach(o => { if (o.list == null && /^따즈아\s*1년$/.test(String(o.label||'').trim())) o.list = 700000; });
+  data.addons.ddajua.forEach(o => { if (!(Number(o.list) > 0) && /1\s*년/.test(String(o.label||'')) && !/[2-9]\s*년|평생/.test(String(o.label||''))) o.list = 700000; });
   if (!data.policies) {
     data.policies = {
       guide: [
@@ -1356,9 +1362,10 @@ function removeCourse(selId) {
   state.selected = state.selected.filter(s => s.selId !== selId);
   render();
 }
+let payEditId = null;
 function toggleFree(selId) {
   const item = state.selected.find(s => s.selId === selId);
-  if (item) { item.free = !item.free; render(); }
+  if (item) { item.free = !item.free; if (!item.free) item.pay = 0; payEditId = null; render(); }
 }
 function bulkAddCurrentProcess() {
   const proc = getCurrentProc();
@@ -1479,7 +1486,8 @@ function calc() {
   let freeAmount = 0;
   let percentAmount = 0;
   if (state.discountMode === 'free') {
-    freeAmount = items.filter(i => i.free).reduce((s, i) => s + getCourseFee(i.course), 0);
+    // 누른 과목은 기본 무료, 금액을 넣었으면 그 금액만 받고 나머지를 할인으로 본다
+    freeAmount = items.filter(i => i.free).reduce((s, i) => { const f = getCourseFee(i.course); const p = Math.min(f, Math.max(0, Number(i.pay) || 0)); return s + (f - p); }, 0);
   } else {
     const pct = Math.min(100, Math.max(0, Number(state.percent) || 0));
     percentAmount = Math.round(courseSubtotal * pct / 100);
@@ -1542,8 +1550,11 @@ function renderPreview() {
       const hrs = Number(it.course && it.course.hours) || 0;
       const hoursCell = `<td class="hours">${hrs > 0 ? `${hrs}시간` : '—'}</td>`;
       // 무료 지원 과목은 원래 수강료에 취소선을 긋고 그 옆에 표기한다
+      const payV = Math.min(effFee, Math.max(0, Number(it.pay) || 0));
       const feeCell = isFree
-        ? `<td class="fee free">${effFee > 0 ? `<span class="was">${fmt(effFee)}</span>` : ''}무료지원</td>`
+        ? (payEditId === it.selId
+            ? `<td class="fee free"><span class="payin-w"><input class="payin" data-payin="${it.selId}" inputmode="numeric" value="${payV ? fmt(payV) : ''}" placeholder="0 = 무료">원</span></td>`
+            : `<td class="fee free${payV ? ' paid' : ''}">${effFee > 0 ? `<span class="was">${fmt(effFee)}</span>` : ''}${payV ? fmt(payV) : '무료지원'}<span class="pay-ed" data-payedit="${it.selId}" title="금액 바꾸기">✎</span></td>`)
         : `<td class="fee">${fmt(effFee)}</td>`;
       const lastClass = (i === r.items.length-1 && !r.ddObj) ? 'last' : '';
       const clickable = state.discountMode === 'free' ? 'clickable' : '';
@@ -1559,7 +1570,7 @@ function renderPreview() {
       const ddFeeCell = r.ddPromoOn
         ? `<td class="fee promo"><span class="was">${fmt(r.ddFull)}</span>${fmt(r.ddFee)}</td>`
         : `<td class="fee">${fmt(r.ddFee)}</td>`;
-      rowsHtml += `<tr class="q-row fixed last${r.ddCanPromo ? ' clickable' : ''}${r.ddPromoOn ? ' is-promo' : ''}" data-fixed="1"${r.ddCanPromo ? ' data-ddpromo="1" title="누르면 프로모션 금액으로 바뀝니다"' : ''} draggable="false"><td class="drag"></td><td class="no">${num}</td><td class="sub"><span class="nm">${esc(dd.name)}</span><span class="x-btn" data-remove-ddajua="1">×</span></td><td class="desc">${esc(ddDesc)}</td><td class="hours"></td>${ddFeeCell}</tr>`;
+      rowsHtml += `<tr class="q-row fixed last${r.ddCanPromo ? ' clickable' : ''}${r.ddPromoOn ? ' is-promo' : ''}" data-fixed="1"${r.ddCanPromo ? ' data-ddpromo="1" title="누르면 프로모션 금액으로 바뀝니다"' : ' data-ddnolist="1"'} draggable="false"><td class="drag"></td><td class="no">${num}</td><td class="sub"><span class="nm">${esc(dd.name)}</span><span class="x-btn" data-remove-ddajua="1">×</span></td><td class="desc">${esc(ddDesc)}</td><td class="hours"></td>${ddFeeCell}</tr>`;
     }
   }
 
@@ -1698,6 +1709,14 @@ function renderPreview() {
   fitSubjectNames();
   updateDiscountNotes(r);
 
+  // 무료 과목 금액 입력칸: Enter·칸 밖 클릭이면 저장, Esc면 취소
+  document.querySelectorAll('#qBody [data-payin]').forEach(ip => {
+    const id = Number(ip.dataset.payin);
+    const save = (keep) => { if (payEditId !== id) return; const it = state.selected.find(s => s.selId === id); if (it && keep) { const v = Number(String(ip.value).replace(/[^0-9]/g, '')) || 0; it.pay = v; } payEditId = null; renderPreview(); };
+    ip.oninput = () => { const d = String(ip.value).replace(/[^0-9]/g, ''); ip.value = d ? Number(d).toLocaleString('ko-KR') : ''; };
+    ip.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); save(true); } else if (ev.key === 'Escape') { save(false); } };
+    ip.onblur = () => save(true);
+  });
   // Wire up clicks + drag on quotation rows
   let dragSrc = null;
   document.querySelectorAll('#qBody .q-row').forEach(tr => {
@@ -1711,7 +1730,11 @@ function renderPreview() {
         removeCourse(Number(e.target.dataset.remove));
         return;
       }
+      if (e.target.closest('[data-payin]')) return;
+      const pe = e.target.closest('[data-payedit]');
+      if (pe) { payEditId = Number(pe.dataset.payedit); renderPreview(); const ip = document.querySelector('[data-payin="' + payEditId + '"]'); if (ip) { ip.focus(); ip.select(); } return; }
       if (tr.dataset.ddpromo) { state.ddPromo = !state.ddPromo; renderPreview(); return; }
+      if (tr.dataset.ddnolist) { toast('이 따즈아는 정가가 비어 있어 바뀌지 않습니다. 과정 편집 > 따즈아 옵션에서 정가를 넣어 주세요.'); return; }
       if (tr.dataset.fixed) return;
       if (state.discountMode !== 'free') return;
       const sid = Number(tr.dataset.sid);
@@ -1810,7 +1833,7 @@ document.querySelectorAll('.mode-tab').forEach(b => {
     document.querySelectorAll('.mode-tab').forEach(x => x.classList.toggle('active', x.dataset.mode === state.discountMode));
     updatePercentFieldUI();
     if (state.discountMode === 'percent') {
-      state.selected.forEach(s => s.free = false);
+      state.selected.forEach(s => { s.free = false; s.pay = 0; });
     }
     render();
   };
@@ -2563,6 +2586,7 @@ function buildQuoteSnapshot(asNew) {
       selected: state.selected.map(s => ({
         course: s.course,
         free: s.free,
+        pay: Number(s.pay) || 0,
         deptId: s.deptId,
         procId: s.procId,
       })),
@@ -2772,6 +2796,7 @@ function restoreQuote(h) {
     selId: nextSelId++,
     course: s.course,
     free: s.free,
+    pay: Number(s.pay) || 0,
     deptId: s.deptId,
     procId: s.procId,
   }));
