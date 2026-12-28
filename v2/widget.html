@@ -328,7 +328,7 @@
   .auto{ font-size:9.5px; color:var(--dim); border:1px solid var(--line); border-radius:5px;
          padding:1px 5px; white-space:nowrap }
   .ev.v .ti{ opacity:.92 }
-  .addev{ display:grid; grid-template-columns:auto 72px 1fr auto; gap:5px; margin-top:9px;
+  .addev{ display:grid; grid-template-columns:auto auto 78px 1fr auto; gap:5px; margin-top:9px;
           padding-top:9px; border-top:1px solid var(--line) }
 
   /* ───── 보고 탭 ───── */
@@ -550,6 +550,7 @@
         </div>
         <div class="fl"><span class="fk">결제권자</span><div class="mini" id="payerWrap"></div></div>
         <div class="fl"><span class="fk">목적</span><div class="mini" id="purposeWrap"></div></div>
+        <div class="fl"><span class="fk">담당</span><div class="mini" id="whoWrap"></div></div>
         <div class="fl"><span class="fk">금액</span>
           <div class="mini" style="flex:1;gap:6px;flex-wrap:nowrap">
             <input class="inp mi mny" id="sDdazua" placeholder="따즈아 (원)" inputmode="numeric">
@@ -833,7 +834,7 @@
     </div>
     <div class="g2" style="margin-bottom:8px">
       <div class="fi"><label>학생 이름</label><input class="inp sm" id="eStudent"></div>
-      <div class="fi"><label>멘토</label><input class="inp sm" id="eMentor"></div>
+      <div class="fi"><label>담당 멘토</label><select class="inp sm" id="eMentor"></select></div>
     </div>
     <div class="g2" style="margin-bottom:8px">
       <div class="fi"><label>상담일</label><input class="inp sm" id="eDate" type="date"></div>
@@ -884,6 +885,7 @@
         <option value="1">상담</option><option value="2">면담</option>
         <option value="5">메이드</option><option value="3">수업·특강</option><option value="4">기타</option>
       </select>
+      <select class="inp" id="evWho"></select>
       <input class="inp" id="evTime" placeholder="1400 → 14:00">
       <input class="inp" id="evTitle" placeholder="내용 · 대상">
       <button class="btn" type="button" id="evAdd">추가</button>
@@ -1549,7 +1551,7 @@
     ed.res     = (c.result === "추등") ? "추등" : "자동";
     if(COURSES.indexOf(ed.course) < 0 && ed.course) COURSES.push(ed.course);
     $("#eStudent").value = c.student || "";
-    $("#eMentor").value  = c.mentor || "";
+    fillSelect("#eMentor", c.mentor || "");
     $("#eDate").value    = c.date || "";
     $("#eDue").value     = c.deadline || "";
     $("#ePrice").value   = nf(Number(c.finalPrice || c.price || 0));
@@ -1592,7 +1594,7 @@
     if(paid > fin){ say(m, "입금이 수강료보다 많습니다."); return; }
     var res = ed.res === "자동" ? autoRes(fin, paid, due) : ed.res;
     var patch = {
-      student: name, mentor: $("#eMentor").value.trim(),
+      student: name, mentor: $("#eMentor").value,
       date: $("#eDate").value, deadline: due,
       course: ed.course, payer: ed.payer, purpose: ed.purpose,
       price: fin, payableAmount: fin, finalPrice: fin, paid: paid,
@@ -1769,7 +1771,7 @@
     var now = new Date().toISOString();
     var row = {
       date: day, deadline: due,
-      student: name, mentor: (S.me && S.me.name) || "", course: pick.course,
+      student: name, mentor: pickWho || (S.me && S.me.name) || "", course: pick.course,
       price: fin, ddazuaPrice: toWon($("#sDdazua").value), acpPrice: toWon($("#sAcp").value),
       bonusTotal: toWon($("#sBonus").value), madeTime: normTime($("#sMadeT").value),
       payableAmount: fin, payableManual: false, specialDiscount: 0,
@@ -1797,7 +1799,7 @@
           await base31().collection("events").doc(id).set(xo(S.home, {
             date: due, type: "5", time: normTime($("#sMadeT").value),
             title: name + " 잔액 " + nf(man(rest)) + "만",
-            mentor: (S.me && S.me.name) || ""
+            mentor: pickWho || (S.me && S.me.name) || ""
           }));
           madeMsg = " " + md(due) + " 메이드도 넣었습니다.";
           await loadEvents();
@@ -1844,6 +1846,33 @@
   function evOf(dstr){
     return evAll().filter(function(e){ return e.date === dstr; })
       .sort(function(a,b){ return String(a.time||"99").localeCompare(String(b.time||"99")); });
+  }
+  /* 담당 고르는 칸들을 멘토 목록으로 채운다 */
+  function mentorList(){
+    var a = (S.team.mentors && S.team.mentors.length) ? S.team.mentors.slice() : [];
+    var me = (S.me && S.me.name) || "";
+    if(me && a.indexOf(me) < 0) a.unshift(me);
+    return a;
+  }
+  var pickWho = "";
+  function drawWho(){
+    var list = mentorList();
+    if(!pickWho) pickWho = (S.me && S.me.name) || (list[0] || "");
+    $("#whoWrap").innerHTML = list.map(function(m){
+      return '<button type="button" data-w="' + esc(m) + '"' +
+             (pickWho === m ? ' class="on"' : '') + '>' + esc(m) + '</button>';
+    }).join("");
+  }
+  $("#whoWrap").addEventListener("click", function(e){
+    var b = e.target.closest("[data-w]"); if(!b) return;
+    pickWho = b.dataset.w; drawWho();
+  });
+  function fillSelect(sel, cur){
+    var list = mentorList(), v = cur || (S.me && S.me.name) || "";
+    if(v && list.indexOf(v) < 0) list.unshift(v);
+    $(sel).innerHTML = list.map(function(m){
+      return '<option value="' + esc(m) + '"' + (m === v ? ' selected' : '') + '>' + esc(m) + '</option>';
+    }).join("");
   }
   function drawMentors(){
     var list = (S.team.mentors && S.team.mentors.length) ? S.team.mentors : [];
@@ -2001,7 +2030,7 @@
     try{
       await base31().collection("events").doc(id).set(xo(S.home, {
         date: ds, type: $("#evType").value, time: time, title: title,
-        mentor: (S.me && S.me.name) || ""
+        mentor: $("#evWho").value || (S.me && S.me.name) || ""
       }));
       $("#evTitle").value = ""; $("#evTime").value = "";
       say(m, "일정을 추가했습니다.", true);
@@ -2419,7 +2448,8 @@
 
     $("#wMentor").value = S.me.name || "";
     $("#wDate").value = todayStr();
-    drawMentors(); paintTop(); paintList(); paintBigCal(); paintDay(); paintHome();
+    drawMentors(); drawWho(); fillSelect("#evWho");
+    paintTop(); paintList(); paintBigCal(); paintDay(); paintHome();
     applyMode(); loadRepForm();
     setZoom(Z); setTimeout(fitAll, 120);
   }
@@ -2436,28 +2466,31 @@
   }, 600000);
 
   /* ---------- 새 버전 자동 확인 ---------- */
-  var BUILD = "2026-12-23";
+  var BUILD = "2026-12-28";
   var stampNow = null, updShown = false, updMuted = false;
   $("#reload").title = "위젯 버전 " + BUILD;
 
+  /* 서버에 올라간 파일의 만든 날짜를 직접 읽어서 지금 쓰는 것과 견준다.
+     (예전처럼 서버 꼬리표를 견주면 내용이 그대로여도 달라 보여 자꾸 알림이 떴다) */
   async function readStamp(){
     if(location.protocol !== "http:" && location.protocol !== "https:") return null;
     try{
-      var r = await fetch("./widget.html?u=" + Date.now(), { method:"HEAD", cache:"no-store" });
+      var r = await fetch("./widget.html?u=" + Date.now(), { cache:"no-store" });
       if(!r || !r.ok) return null;
-      return r.headers.get("etag") || r.headers.get("last-modified") || null;
+      var t = await r.text();
+      var m = t.match(/var BUILD\s*=\s*"([^"]+)"/);
+      return m ? m[1] : null;
     }catch(e){ return null; }
   }
   async function checkUpdate(){
     if(updShown || updMuted) return;
-    var t = await readStamp();
-    if(!t) return;
-    if(stampNow === null){ stampNow = t; return; }
-    if(t !== stampNow){
-      updShown = true;
-      $("#updSub").textContent = "지금 받으면 바뀐 화면으로 열립니다. (" + BUILD + " 사용 중)";
-      $("#upd").classList.add("on");
-    }
+    var v = await readStamp();
+    if(!v) return;
+    stampNow = v;
+    if(v === BUILD) return;              /* 같은 판이면 아무 말 하지 않는다 */
+    updShown = true;
+    $("#updSub").textContent = "지금 쓰는 판 " + BUILD + " → 올라온 판 " + v;
+    $("#upd").classList.add("on");
   }
   $("#updX").addEventListener("click", function(){
     $("#upd").classList.remove("on"); updShown = false; updMuted = true;
@@ -2473,13 +2506,21 @@
       }
       if(navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
         var rs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(rs.map(function(r){ return r.update().catch(function(){}); }));
+        /* 옛 서비스워커를 완전히 내리고 다시 깔리게 한다 */
+        await Promise.all(rs.map(function(r){ return r.unregister().catch(function(){}); }));
       }
+    }catch(e){}
+    /* 주소 뒤에 표식을 붙여 브라우저 보관함을 건너뛴다 (?wide 같은 건 그대로 둔다) */
+    try{
+      var u = new URL(location.href);
+      u.searchParams.set("v", String(Date.now()));
+      location.replace(u.toString());
+      return;
     }catch(e){}
     location.reload();
   });
   /* 10분마다, 그리고 창을 다시 볼 때마다 확인 */
-  setInterval(checkUpdate, 600000);
+  setInterval(checkUpdate, 1800000);
   document.addEventListener("visibilitychange", function(){ if(!document.hidden) checkUpdate(); });
   window.addEventListener("focus", checkUpdate);
 
@@ -2499,7 +2540,7 @@
       }).catch(function(){});
     });
   }
-  checkUpdate();
+  setTimeout(checkUpdate, 4000);
   boot();
 })();
 </script>
