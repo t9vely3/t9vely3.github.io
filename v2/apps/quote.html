@@ -1365,7 +1365,7 @@ function removeCourse(selId) {
 let payEditId = null;
 function toggleFree(selId) {
   const item = state.selected.find(s => s.selId === selId);
-  if (item) { item.free = !item.free; if (!item.free) item.pay = 0; payEditId = null; render(); }
+  if (item) { item.free = !item.free; if (!item.free) item.pay = 0; else if (!item.pay && !state.isMinor && listOf(item.course) > 0) item.pay = Number(item.course.fee) || 0; payEditId = null; render(); }
 }
 function bulkAddCurrentProcess() {
   const proc = getCurrentProc();
@@ -1456,6 +1456,18 @@ function getMinorHourlyRate() {
   return (MASTER && Number(MASTER.minorHourlyRate) > 0) ? Number(MASTER.minorHourlyRate) : DEFAULT_MINOR_HOURLY_RATE;
 }
 
+// 따즈아처럼 따로 파는 과목: 세부 내용의 '960,000원(프로모션 적용시)' 같은 금액을 원래 금액으로 보고,
+// 견적서에는 원래 금액을 먼저 보여 준 뒤 누르면 설정 금액(과정 편집의 가격)으로 바뀌게 한다
+function listOf(course) {
+  if (!course) return 0;
+  const fee = Number(course.fee) || 0;
+  if (Number(course.list) > fee) return Number(course.list);
+  if (!/따즈아/.test(String(course.subject || ''))) return 0;
+  const m = String(course.desc || '').match(/([0-9][0-9,]{3,})\s*원/);
+  const v = m ? Number(m[1].replace(/,/g, '')) : 0;
+  return v > fee ? v : 0;
+}
+function getQuoteFee(course) { return Math.max(getCourseFee(course), state.isMinor ? 0 : listOf(course)); }
 function getCourseFee(course) {
   const baseFee = Number(course && course.fee) || 0;
   const hours = Number(course && course.hours) || 0;
@@ -1479,7 +1491,7 @@ function calc() {
   const ddCut = ddFull - ddFee;
 
   // 할인은 정규 과목에만 적용한다. 따즈아는 과목 목록에 함께 보이지만 할인 대상이 아니다.
-  const courseSubtotal = items.reduce((s, i) => s + getCourseFee(i.course), 0);
+  const courseSubtotal = items.reduce((s, i) => s + getQuoteFee(i.course), 0);
   const totalHours = items.reduce((s, i) => s + (Number(i.course && i.course.hours) || 0), 0);
   const subtotal = courseSubtotal + ddFull;
 
@@ -1487,7 +1499,7 @@ function calc() {
   let percentAmount = 0;
   if (state.discountMode === 'free') {
     // 누른 과목은 기본 무료, 금액을 넣었으면 그 금액만 받고 나머지를 할인으로 본다
-    freeAmount = items.filter(i => i.free).reduce((s, i) => { const f = getCourseFee(i.course); const p = Math.min(f, Math.max(0, Number(i.pay) || 0)); return s + (f - p); }, 0);
+    freeAmount = items.filter(i => i.free).reduce((s, i) => { const f = getQuoteFee(i.course); const p = Math.min(f, Math.max(0, Number(i.pay) || 0)); return s + (f - p); }, 0);
   } else {
     const pct = Math.min(100, Math.max(0, Number(state.percent) || 0));
     percentAmount = Math.round(courseSubtotal * pct / 100);
@@ -1546,7 +1558,7 @@ function renderPreview() {
     r.items.forEach((it, i) => {
       const num = String(i+1).padStart(2,'0');
       const isFree = state.discountMode === 'free' && it.free;
-      const effFee = getCourseFee(it.course);
+      const effFee = getQuoteFee(it.course);
       const hrs = Number(it.course && it.course.hours) || 0;
       const hoursCell = `<td class="hours">${hrs > 0 ? `${hrs}시간` : '—'}</td>`;
       // 무료 지원 과목은 원래 수강료에 취소선을 긋고 그 옆에 표기한다
