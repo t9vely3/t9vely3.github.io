@@ -3850,13 +3850,34 @@ function buildModel(sheets,today){
   let E = null, AT = "", busy = null;
   const grpOf = e => { if (e.day === "주말") return "WE"; const s = e.sub, off = +String(e.id).split("|")[5] || 0;
     if (s === "월수" || s === "월격") return "MW"; if (s === "화목" || s === "화격") return "TT"; if (s === "격일") return off === 0 ? "MW" : "TT"; return "ALL"; };
+  /* 27년 3월부터 평일은 3시간 격일 4개 시간대: 로테이션(개편안)이 없는 학과(마야 등)는 옛 시간을 가장 많이 겹치는 새 시간대로 옮겨 씀 */
+  const PROJ_MAP = [[/유튜브/, "유튜브"], [/모션/, "모션"], [/공간디자인|인테리어/, "인테리어"], [/인터랙티브|\(웹\)|마케팅/, "웹"], [/편집/, "편집"], [/아트웍|드로잉|웹툰/, "아트웍"], [/자격증|회계|세무/, "국가자격증"], [/AI|프롬프트/i, "AI"]];
+  const projDept = sec => { for (const [re, d] of PROJ_MAP) if (re.test(sec)) return d; return "AI"; };
+  function newSlot(t) {
+    if (NEW_ROWS.includes(t)) return t;
+    const m = String(t).match(/(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/); if (!m) return t;
+    const a = +m[1] * 60 + +m[2], b = +m[3] * 60 + +m[4]; let best = null, bv = -1;
+    NEW_ROWS.forEach(x => { const [s, e] = x.split("~").map(y => { const [h, mm] = y.split(":").map(Number); return h * 60 + mm; }); const v = Math.min(b, e) - Math.max(a, s); if (v >= bv && v > 0) { bv = v; best = x; } });
+    return best || t;
+  }
   function build(sheets) {
-    const now = new Date(), today = { y: now.getFullYear(), m: now.getMonth() + 1 }, out = [], seen = new Set();
-    TABS.forEach(d => { if (!sheets[d]) return; let r; try { r = parseSchedule(sheets[d], d, today); } catch (e) { console.warn("시간표 해석", d, e); return; }
-      r.entries.forEach(e => {
-        if (e.closed || e.exam) return;
+    const now = new Date(), today = { y: now.getFullYear(), m: now.getMonth() + 1 }, out = [], seen = new Set(), parsed = {}, rotDepts = new Set();
+    TABS.forEach(d => { if (!sheets[d]) return; try { parsed[d] = parseSchedule(sheets[d], d, today); } catch (e) { console.warn("시간표 해석", d, e); } });
+    if (parsed[PROJECT]) parsed[PROJECT].entries.forEach(e => { if (e.day === "평일" && e.ym >= CUT && !e.closed) rotDepts.add(projDept(e.sec)); });
+    TABS.forEach(d => { const r = parsed[d]; if (!r) return;
+      r.entries.forEach(e0 => {
+        if (e0.closed || e0.exam) return;
+        let e = e0;
         const proj = d === PROJECT;
-        if (e.day === "평일") { if (proj !== (e.ym >= CUT)) return; } else if (proj) return;
+        if (e.day === "평일") {
+          if (proj && e.ym < CUT) return;
+          if (!proj && e.ym >= CUT) {
+            if (rotDepts.has(d)) return;
+            const nt = newSlot(e.time), sub = e.sub === "월격" ? "월수" : e.sub === "화격" ? "화목" : e.sub;
+            if (!NEW_ROWS.includes(nt)) return;
+            e = { ...e, time: nt, start: nt.split("~")[0], sub };
+          }
+        } else if (proj) return;
         const g = grpOf(e), k = [e.ym, e.day, e.time, e.name, g].join("|"); if (seen.has(k)) return; seen.add(k);
         out.push({ id: e.id, dept: d, name: e.name, key: e.key, day: e.day, time: e.time, ym: e.ym, sub: e.sub, grp: g });
       }); });
@@ -3925,7 +3946,7 @@ function buildModel(sheets,today){
     const on = L.find(x => ck[x.s.id]); if (on) return on.s.id;
     const warm = L.find(x => allSubjects(x.c).some(y => ck[y.id])); return (warm || L[0]).s.id;
   }
-  return { load, list: () => E, at: () => AT, forSubject, CUT, base, subjectFor };
+  return { load, list: () => E, at: () => AT, forSubject, CUT, base, subjectFor, newSlot };
 })();
 
 /* 3월 개편안(격일 3시간 수업) 시간 줄을 '평일·격일' 묶음으로 추가 (한 번만) */
@@ -3951,10 +3972,15 @@ function fixOpenCells(p) {
   const meta = p.ttMeta || {}; let ch = false;
   Object.keys(p.cells).forEach(k => {
     const v = String(p.cells[k] || "").trim(); if (!v) return;
-    const [rid, si, sfx] = k.split("|"), i = +si, x = rows[rid], m = meta[k]; if (!x || /주말/.test(x.g.label) || !m || !m.time) return;
-    const t = String(m.time).replace(/\s/g, "");
-    if (String(x.r.label).replace(/\s/g, "") === t && rowLive(x.g, p, i)) return;
+    const [rid, si, sfx] = k.split("|"), i = +si, x = rows[rid], m = meta[k]; if (!x || /주말/.test(x.g.label)) return;
+    const live = rowLive(x.g, p, i);
+    if (!m || !m.time) { if (live) return; }
+    const t = String(m && m.time ? m.time : x.r.label).replace(/\s/g, "");
+    if (String(x.r.label).replace(/\s/g, "") === t && live) return;
     let to = null; for (const g of S.main.sched.groups) { if (/주말/.test(g.label) || !rowLive(g, p, i)) continue; const r = g.rows.find(y => String(y.label).replace(/\s/g, "") === t); if (r) { to = r; break; } }
+    /* 3월부터 옛 2시간 줄에 남은 수업: 가장 많이 겹치는 격일 3시간 줄로 */
+    if (!to && !live) { const nt = OPEN.newSlot(t); for (const g of S.main.sched.groups) { if (/주말/.test(g.label) || !rowLive(g, p, i)) continue; const r = g.rows.find(y => String(y.label).replace(/\s/g, "") === nt); if (r) { to = r; break; } }
+      if (to && m) { m.time = to.label; if (m.sub === "월격") m.sub = "월수"; else if (m.sub === "화격") m.sub = "화목"; } }
     if (!to || to.id === rid) return;
     const base = to.id + "|" + i, key = !String(p.cells[base] || "").trim() ? base : !String(p.cells[base + "|2"] || "").trim() ? base + "|2" : null; if (!key) return;
     p.cells[key] = p.cells[k]; delete p.cells[k];
