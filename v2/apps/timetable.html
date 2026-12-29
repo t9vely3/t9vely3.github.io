@@ -1863,6 +1863,28 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     M.depts=M.depts.filter(d=>d!=='프로젝트(공사중)'&&d!=='CG(염원)');
   }
 
+  /* 27년 3월부터 평일 수업은 3시간 격일(월수·화목) 4개 시간대로 바뀜:
+     - 로테이션(개편안)이 있는 학과는 3월부터 옛 2시간 수업을 빼고 로테이션만 씀
+     - 로테이션이 없는 학과(마야 등)는 옛 시간을 가장 많이 겹치는 새 시간대로 옮기고, 월격→월수 / 화격→화목 */
+  const NEW_SLOTS=['09:30~12:30','13:00~16:00','16:00~19:00','19:00~22:00'];
+  function toNewSlot(t){
+    if(NEW_SLOTS.includes(t))return t;
+    const m=String(t).match(/(\d{1,2}):(\d{2})\s*~\s*(\d{1,2}):(\d{2})/);if(!m)return t;
+    const a=+m[1]*60+ +m[2],b=+m[3]*60+ +m[4];let best=null,bv=-1;
+    NEW_SLOTS.forEach(x=>{const [s,e]=x.split('~').map(toMins);const v=Math.min(b,e)-Math.max(a,s);if(v>=bv&&v>0){bv=v;best=x}});
+    return best||t;
+  }
+  function cutover(M){
+    const rotDepts=M.draftWeekdayDepts||new Set();
+    M.entries=M.entries.filter(e=>!(e.day==='평일'&&e.ym>=DRAFT_START&&!e.draft&&rotDepts.has(e.dept)));
+    M.entries.forEach(e=>{
+      if(e.day!=='평일'||e.ym<DRAFT_START||e.draft)return;
+      const nt=toNewSlot(e.time);
+      if(nt!==e.time){const p=e.id.split('|');p[3]=nt;p[6]=(p[6]||'0')+'@'+e.start;e.id=p.join('|');e.time=nt;e.start=nt.split('~')[0];e.moved=true}
+      if(e.sub==='월격')e.sub='월수';else if(e.sub==='화격')e.sub='화목';
+    });
+  }
+
   /* Rotation prediction (supports 3-month A-B-A cycles cleanly) */
   const PRED_END=ymOf(2029,12);
   function predict(M){
@@ -2000,6 +2022,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     M.entries=M.entries.filter(e=>!e.exam);
     mergeDrafts(M);
     predict(M);
+    cutover(M);
     /* 마야: 모델링·룩뎁·언리얼·애니·컴포지팅·후디니는 같은 과목이 이어지는 구간마다 1 → 2 → 3 으로 번호를 매김 */
     {const RE=/^(모델링|룩뎁|언리얼엔진|언리얼|애니|컴포지팅|후디니)\d?$/;const rows=new Map();
       M.entries.forEach(e=>{if(e.dept!=='마야')return;const m=String(e.name).replace(/\s+/g,'').match(RE);if(!m)return;
