@@ -4665,6 +4665,8 @@ function selectMentor(name, btn) {
   renderMentorGrid();
   filterList();
 }
+/* 원서번호가 비어 있는 학생 */
+function noAppNum(s) { return !String((s && s.appNum) || '').trim() || String(s.appNum).trim() === '-'; }
 function filterList() {
   const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
   const fUn = document.getElementById('filterUnassigned').checked;
@@ -4731,6 +4733,9 @@ function renderStudentList(list) {
   //       2차 - 같은 그룹 내에서 원서번호 (사용자가 선택한 방향)
   const grp = s => s.isRefunded ? 3 : (s.isCompleted ? 2 : (s.isOnLeave ? 1 : 0));
   const sorted = [...list].sort((a, b) => {
+    // 원서번호가 아직 없는 학생(로드맵에서 넘어온 학생 등)은 맨 위로
+    const na = noAppNum(a), nb = noAppNum(b);
+    if (na !== nb) return na ? -1 : 1;
     const pa = grp(a);
     const pb = grp(b);
     if (pa !== pb) return pa - pb; // 그룹이 다르면 그룹 우선
@@ -7760,6 +7765,8 @@ function awGetStudents() {
     }
     return true;
   }).sort((a, b) => {
+    const na = noAppNum(a), nb = noAppNum(b);
+    if (na !== nb) return na ? -1 : 1;
     const g = (s => s.isRefunded ? 3 : (s.isCompleted ? 2 : (s.isOnLeave ? 1 : 0)));
     const d = g(a) - g(b);
     if (d !== 0) return d;
@@ -8028,6 +8035,9 @@ function renderSheet() {
   let rows = getSheetRows();
   const sgrp = s => s.isRefunded ? 3 : (s.isCompleted ? 2 : (s.isOnLeave ? 1 : 0));
   rows.sort((a, b) => {
+    // 원서번호가 아직 없는 학생은 맨 위로
+    const na = noAppNum(a), nb = noAppNum(b);
+    if (na !== nb) return na ? -1 : 1;
     // 상태 열로 정렬할 때가 아니면 휴학/종강/환불은 항상 아래로
     if (sheetSortKey !== 'status') {
       const g = sgrp(a) - sgrp(b);
