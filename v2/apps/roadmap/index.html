@@ -598,7 +598,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   .panel.board .sta .lv{margin-top:2px}
   .panel.board .trk{gap:6px}
   .panel.board .cct{display:none!important}
-  .panel.board .crs{content-visibility:auto;contain-intrinsic-size:auto 120px}
+  /* (화면 밖 로드맵 칸을 늦게 그리던 설정은 뺌: 다시 그릴 때 로드맵 높이가 잠깐 줄어 화면이 위로 튀었음) */
   /* 고른 과목: 둥근 칠 대신 크레파스로 칠한 느낌 */
   .panel.board .sta.on .nm{background:#fff!important;color:color-mix(in srgb,var(--ac) 78%,#111)!important;font-weight:800;padding:2px 8px}
   .panel.board .sta.on .nm::before{content:"";position:absolute;z-index:-1;inset:-4px -7px -3px;background:color-mix(in srgb,var(--ac) 42%,transparent);-webkit-mask:var(--cray) center/100% 100% no-repeat;mask:var(--cray) center/100% 100% no-repeat;pointer-events:none;transform:rotate(-1.5deg)}
@@ -1995,7 +1995,83 @@ function queue(key, fn, ms = 600) {
 }
 function flushAll() { Object.values(timers).forEach(x => { clearTimeout(x.t); x.run(); }); }
 window.addEventListener("pagehide", flushAll);
-const saveMain = (now) => queue("main", () => Store.set("main", S.main), now ? 0 : 600);
+/* 로드맵 구성(과정·과목·시간표 틀): 다른 창이나 다른 직원이 그 사이에 고친 것을 덮어쓰지 않도록
+   마지막으로 받은 내용(MAIN_BASE)과 비교해 이 화면에서 바꾼 것만 최신 저장본 위에 얹어 저장 */
+let MAIN_BASE = null;
+const sameJ = (x, y) => JSON.stringify(x === undefined ? null : x) === JSON.stringify(y === undefined ? null : y);
+function normMain(m) {
+  if (!m || !Array.isArray(m.courses)) return m;
+  if (!m.sched) m.sched = buildTemplate().sched;
+  addNewRows(m); splitG3(m); splitAISubjects(m);
+  if (!Array.isArray(m.sched.blocks)) { const t0 = buildTemplate().sched; m.sched.blocks = t0.blocks; m.sched.acadTitle = t0.acadTitle; }
+  if (m.brand === undefined) m.brand = buildTemplate().brand;
+  if (m.themeVer !== 4) { m.theme = "rose"; m.themeVer = 4; }
+  if (!Array.isArray(m.stages) || !m.stages.length) m.stages = clone(DEFAULT_STAGES);
+  fixCourseIcons(m); return m;
+}
+function mergeById(L, B, R) {
+  L = L || []; B = B || []; R = R || [];
+  const id = x => x && x.id, bm = new Map(B.map(x => [id(x), x])), rm = new Map(R.map(x => [id(x), x])), lm = new Map(L.map(x => [id(x), x]));
+  const pickOne = k => { const l = lm.get(k), b = bm.get(k), r = rm.get(k);
+    if (l && b && r) return sameJ(l, b) ? r : l;          /* 셋 다 있음: 여기서 안 고쳤으면 최신본 */
+    if (l && !b && !r) return l;                          /* 여기서 새로 만듦 */
+    if (!l && !b && r) return r;                          /* 다른 곳에서 새로 만듦 */
+    if (l && b && !r) return sameJ(l, b) ? null : l;      /* 다른 곳에서 지움 (여기서 고쳤으면 살림) */
+    return null; };                                       /* 여기서 지움 */
+  const localOrder = !sameJ(L.map(id), B.filter(x => lm.has(id(x))).map(id));
+  const order = localOrder ? [...L.map(id), ...R.map(id).filter(k => !lm.has(k))] : [...R.map(id), ...L.map(id).filter(k => !rm.has(k))];
+  const seen = new Set(), out = [];
+  order.forEach(k => { if (seen.has(k)) return; seen.add(k); const v = pickOne(k); if (v) out.push(v); });
+  return out;
+}
+function mergeMain(srv) {
+  const b = MAIN_BASE, L = S.main; if (!b || !L || !srv) return false;
+  const R = normMain(clone(srv)); if (sameJ(R, b)) return false;
+  new Set([...Object.keys(L), ...Object.keys(b), ...Object.keys(R)]).forEach(k => {
+    if (k === "courses") { L.courses = mergeById(L.courses, b.courses, R.courses); return; }
+    if (sameJ(L[k], b[k])) { if (R[k] === undefined) delete L[k]; else L[k] = clone(R[k]); }
+  });
+  MAIN_BASE = R; return true;
+}
+async function saveMainNow() {
+  if (Store.cloud) { try { const srv = await Store.get("main"); if (srv && mergeMain(srv)) normMain(S.main); } catch (e) { console.warn("최신 구성 확인", e); } }
+  S.main.savedAt = Date.now();
+  await Store.set("main", S.main);
+  MAIN_BASE = clone(S.main);
+}
+const saveMain = (now) => queue("main", saveMainNow, now ? 0 : 600);
+/* 다른 직원이 구성을 고치면 이 화면에도 바로 반영 (창을 열어 두었거나 입력 중이면 끝난 뒤에) */
+let MAIN_LIVE = null, MAIN_PEND = null;
+function applyMainLive() {
+  if (!MAIN_PEND) return;
+  const a = document.activeElement;
+  if (timers.main || document.querySelector("#layer .mask") || (a && a.matches && a.matches("input,textarea,select"))) return;
+  const srv = MAIN_PEND; MAIN_PEND = null;
+  if (mergeMain(srv)) { normMain(S.main); render(); }
+}
+function startMainLive() {
+  if (MAIN_LIVE || !Store.cloud || !Store.db || S.pub) return;
+  try { MAIN_LIVE = Store.ref("main").onSnapshot(sn => { if (!sn.exists || sn.metadata.hasPendingWrites) return; MAIN_PEND = sn.data(); applyMainLive(); }, e => console.warn("구성 실시간", e)); } catch (e) { console.warn(e); }
+  setInterval(applyMainLive, 2000);
+}
+/* 커리큘럼 이미지 목록(imgidx): 다른 직원이 올린 것도 바로 보이게 */
+let IDX_LIVE = null;
+function startIdxLive() {
+  if (IDX_LIVE || !Store.cloud || !Store.db) return;
+  try { IDX_LIVE = Store.ref("imgidx").onSnapshot(sn => {
+    if (!sn.exists || sn.metadata.hasPendingWrites) return; const d = sn.data() || {};
+    const ch = !sameJ(d.map || {}, S.imgidx) || !sameJ(d.posts || {}, S.posts) || !sameJ(d.links || {}, S.links);
+    if (!ch) return;
+    S.imgidx = d.map || {}; S.posts = d.posts || {}; S.links = d.links || {}; S.indexFailed = false;
+    if (viewer && viewer.box && viewer.box.isConnected) { try { drawViewer(); } catch (e) {} }
+    const a = document.activeElement; if (!document.querySelector("#layer .mask") && !(a && a.matches && a.matches("input,textarea,select"))) render();
+  }, e => console.warn("이미지 목록 실시간", e)); } catch (e) { console.warn(e); }
+}
+/* 저장 직전에 최신 목록을 다시 받아, 다른 직원이 그 사이에 올린 이미지가 사라지지 않게 합침 */
+async function freshIdx() {
+  if (!Store.cloud) return null;
+  try { const d = await Store.get("imgidx"); if (d) { S.imgidx = d.map || {}; S.posts = d.posts || {}; S.links = d.links || {}; S.indexFailed = false; } return d; } catch (e) { console.warn("이미지 목록 확인", e); return null; }
+}
 /* 상담 내용(plan_)은 로그인한 직원만 읽음. 학생에게는 링크 번호 + 휴대폰 뒷번호로만 찾을 수 있는 사본(view_)을 따로 둠 */
 const PUB_KEYS = ["id", "name", "checked", "cells", "rooms", "startMonth", "startYear", "updatedAt", "months", "ttMeta"];
 async function viewKey(id, p4) {
@@ -3384,7 +3460,8 @@ const OC = (() => {
   document.addEventListener("scroll", e => { if (e.target && e.target.classList && e.target.classList.contains("opb")) opbTop = e.target.scrollTop; }, true);
   function keep(fn) { const y = window.scrollY, x = window.scrollX, ts = document.querySelector(".panel.sched .tscroll"), tl = ts ? ts.scrollLeft : 0, t0 = performance.now(), an = viewAnchor(); R_LAST = ""; fn();
     const back = () => { if (USER_SCROLL > t0) return; holdAnchor(an, y); const t2 = document.querySelector(".panel.sched .tscroll"); if (t2) t2.scrollLeft = tl; const o = document.querySelector(".opal .opb"); if (o) o.scrollTop = opbTop; };
-    back(); requestAnimationFrame(back); }
+    /* 그리고 난 뒤 위쪽 내용이 늦게 채워져도(로드맵 칸 등) 시간표가 같은 자리에 있도록 잠깐 동안 계속 맞춤 */
+    back(); requestAnimationFrame(back); [60, 150, 300, 600, 1000].forEach(ms => setTimeout(back, ms)); }
   /* 이벤트 */
   document.addEventListener("click", e => {
     const tg = e.target.closest?.("[data-octog]"); if (tg) { const id = tg.dataset.octog, k = id === "mine" ? id : "o:" + id; if (closed[k]) delete closed[k]; else closed[k] = 1; saveClosed(); tg.parentElement.classList.toggle("shut", id === "mine" ? !!closed[k] : !closed[k]); return; }
@@ -4378,8 +4455,10 @@ async function sendToMgmt(p) {
       if (p.studentId) { const d = await db.collection("students").doc(p.studentId).get(); if (d.exists) found.push(d.data()); }
       if (name) { const q = await db.collection("students").where("name", "==", name).get(); q.docs.forEach(d => { const x = d.data(); x.id = x.id || d.id; if (!found.some(f => f.id === x.id)) found.push(x); }); }
     } catch (e) { console.error(e); wl.innerHTML = `<div class="empty" style="padding:6px 0">관리파일을 읽지 못했습니다. 로그인 계정을 확인해 주세요.</div>`; return; }
-    wl.innerHTML = found.map((x, i) => `<label><input type="radio" name="who" value="${esc(x.id)}"${i === 0 ? " checked" : ""}><span><b>${esc(x.name)}</b>${x.id === p.studentId ? " (연결된 수강생)" : ""}<small>${esc([x.contact, x.mentor && "멘토 " + x.mentor, x.course, x.regDate && "등록 " + x.regDate].filter(Boolean).join(" · ") || "추가 정보 없음")} · 배정 ${(x.assignedClasses || []).length}개</small></span></label>`).join("")
-      + `<label><input type="radio" name="who" value="__new"${found.length ? "" : " checked"}><span><b>새 수강생으로 등록</b><small>관리파일에 ‘${esc(name || p.name)}’ 수강생을 새로 만들고 수업을 넣습니다</small></span></label>`;
+    /* 이 학생과 연결된 수강생이 있을 때만 그 사람을 기본으로. 이름만 같은 수강생은 직접 골라야 함 */
+    const linked = found.some(x => x.id === p.studentId);
+    wl.innerHTML = found.map((x, i) => `<label><input type="radio" name="who" value="${esc(x.id)}"${linked && x.id === p.studentId ? " checked" : ""}><span><b>${esc(x.name)}</b>${x.id === p.studentId ? " (연결된 수강생)" : ""}<small>${esc([x.contact, x.mentor && "멘토 " + x.mentor, x.course, x.regDate && "등록 " + x.regDate].filter(Boolean).join(" · ") || "추가 정보 없음")} · 배정 ${(x.assignedClasses || []).length}개</small></span></label>`).join("")
+      + `<label><input type="radio" name="who" value="__new"${linked ? "" : " checked"}><span><b>새 수강생으로 등록</b><small>관리파일에 ‘${esc(name || p.name)}’ 수강생을 새로 만들고 수업을 넣습니다</small></span></label>`;
     const sync = () => $("#w-new", box).classList.toggle("hide", !box.querySelector("input[name=who][value=__new]")?.checked);
     wl.querySelectorAll("input[name=who]").forEach(r => r.addEventListener("change", sync)); sync();
   };
@@ -4527,6 +4606,9 @@ const subjectPosts = (key, s, c) => s.curriculumCourseId && s.curriculumCourseId
 const subjCount = (key, s, c) => (S.imgidx[key] || []).length || subjectPosts(key, s, c).length;
 const mainIdsOf = (key, s, c) => (S.imgidx[key] || []).length ? S.imgidx[key] : subjectPosts(key, s, c).map(p => p.imgs[0]).filter(Boolean);
 async function savePosts(key, list) {
+  { const before = (S.posts[key] || []).slice(), gone = new Set(before.filter(x => !list.some(y => y.id === x.id)).map(x => x.id));
+    const d = await freshIdx(), srvL = (d && d.posts && d.posts[key]) || [];
+    srvL.forEach(x => { if (!list.some(y => y.id === x.id) && !gone.has(x.id)) list = [...list, x]; }); }
   S.posts[key] = list;
   if (viewer && viewer.bkey === key && viewer.box) drawTabs();
   await Store.set("imgidx", { rmType: "imgidx", posts: { [key]: list } }, true);
@@ -4557,6 +4639,9 @@ const normUrl = u => {
 const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, "") || u; } catch (e) { return u; } };
 const LINK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 006.4 0l3-3a4.5 4.5 0 00-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 00-6.4 0l-3 3a4.5 4.5 0 006.4 6.4l1.2-1.2"/></svg>';
 async function saveLinks(key, list) {
+  { const before = (S.links[key] || []).slice(), gone = new Set(before.filter(x => !list.some(y => y.id === x.id)).map(x => x.id));
+    const d = await freshIdx(), srvL = (d && d.links && d.links[key]) || [];
+    srvL.forEach(x => { if (!list.some(y => y.id === x.id) && !gone.has(x.id)) list = [...list, x]; }); }
   const prev = S.links[key], legacy = legacyLinkKeys(key).filter(k => (S.links[k] || []).length), prevL = legacy.map(k => S.links[k]);
   const payload = { [key]: list }; legacy.forEach(k => { payload[k] = []; });   /* 예전 과정별 링크는 한 곳으로 옮기고 비움 */
   S.links[key] = list; legacy.forEach(k => { S.links[k] = []; });
@@ -4857,7 +4942,12 @@ async function drawViewer() {
   if (ids.length >= 2) el.querySelectorAll('[data-act="imgMove"]').forEach(x => { x.setAttribute("aria-label", x.dataset.d === "-1" ? "앞 단계로" : "뒤 단계로"); x.title = x.getAttribute("aria-label"); x.textContent = x.dataset.d === "-1" ? "‹ 앞으로" : "뒤로 ›"; });
   showTab(viewer.tab); drawTabs();
 }
-async function saveIdx(key, ids) {
+async function saveIdx(key, ids, removed) {
+  const before = (S.imgidx[key] || []).slice();
+  /* 지운 것 = 이 화면 목록에 있었는데 새 목록에 없는 것 */
+  const gone = new Set(removed || before.filter(x => !ids.includes(x)));
+  const d = await freshIdx(), srvL = (d && d.map && d.map[key]) || [];
+  ids = ids.filter(x => !gone.has(x)); srvL.forEach(x => { if (!ids.includes(x) && !gone.has(x)) ids.push(x); });
   const prev = S.imgidx[key];
   S.imgidx[key] = ids;
   try { await Store.set("imgidx", { rmType: "imgidx", map: { [key]: ids } }, true); }
@@ -4970,7 +5060,7 @@ async function uploadImgs(files) {
   }
   if (!added.length) { toast("이미지를 올리지 못했습니다"); return; }
   const ids = [...(S.imgidx[key] || []), ...added];
-  try { await saveIdx(key, ids); } catch (err) { console.error(err); toast("저장하지 못했어요. 인터넷·로그인을 확인해 주세요"); return; }
+  try { await saveIdx(key, ids, []); } catch (err) { console.error(err); toast("저장하지 못했어요. 인터넷·로그인을 확인해 주세요"); return; }
   if (viewer === v && v.key === key && !isBoard(v)) v.tab = ids.length - 1;
   toast(ok === files.length ? `${ok}장을 올렸어요` : `${ok}장 올림, ${files.length - ok}장은 실패했어요`);
   render();
@@ -5259,6 +5349,7 @@ async function loadAll() {
   if (!main.pfRenamed) { main.courses.forEach(c => allSubjects(c).forEach(x => { if (x.name === "수강생포폴") { x.name = "포트폴리오"; x.qskip = true; if (x.icon === "folder") x.icon = ""; } })); main.pfRenamed = true; if (!S.warn && Store.cloud) { try { await Store.set("main", main); } catch (e) { console.error(e); } } }
   if (!Array.isArray(main.stages) || !main.stages.length) main.stages = clone(DEFAULT_STAGES);
   splitAISubjects(main); fixCourseIcons(main); S.main = main; S.imgidx = (idx && idx.map) || {}; S.posts = (idx && idx.posts) || {}; S.links = (idx && idx.links) || {};
+  MAIN_BASE = clone(main); if (!S.warn) { startMainLive(); startIdxLive(); }
   if (Store.cloud && Store.db) {
     try { const a = await Store.db.collection("config").doc("timetable").get(); if (a.exists && a.data().data) S.tt = a.data().data; } catch (e) { console.warn("강의장 시간표", e); }
     try { const b = await Store.db.collection("config").doc("timetable_map").get(); if (b.exists && b.data().data) S.ttmap = b.data().data; } catch (e) {}
