@@ -1849,6 +1849,57 @@ button.btn[data-sact="undo"]:disabled{opacity:.4;cursor:default}
 .q3im{flex:none;font-size:11px;color:#8d9099;border:1px solid #e5e6ea;border-radius:99px;padding:3px 8px}
 .q3v.sp{cursor:default;align-items:flex-start}.q3v.sp i{margin-top:7px}.q3v.sp .q3b{align-items:flex-start}.q3v.sp .q3br{justify-content:flex-start}.q3v.sp .q3c{font-size:13px;padding:5px 11px}
 }
+/* 시안 3 + 과정 색 띠 (과정마다 색으로 확실히 구분) */
+.q3gb{background:transparent!important;border:0!important;overflow:visible!important;display:flex;flex-direction:column;gap:12px}
+.panel.board .rm.q3 .q3row{display:block!important;padding:0!important;background:#fff!important;border:1px solid #eceef1!important;border-radius:16px!important;overflow:hidden}
+.q3bh{display:flex;align-items:center;gap:10px;background:var(--ac);color:#fff;padding:10px 18px}
+.q3bh .q3cb b{color:#fff;font-size:15px}.q3bh .q3cb:hover b{color:#fff;text-decoration:underline}
+.q3bh small{font-size:12px;opacity:.85;color:#fff}
+.q3bh .callbtn{background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.5)!important;color:#fff!important}
+.q3bn{margin-left:auto;font-size:12px;font-weight:800;background:rgba(255,255,255,.22);border-radius:99px;padding:3px 11px;font-variant-numeric:tabular-nums}
+.q3row .q3w{padding:16px 18px 6px}
+.q3t.sp{grid-column:auto;cursor:default}.q3t.sp b{color:var(--ac);font-weight:800}
+.q3lanes{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--ac) 5%,#fff);border:1px dashed color-mix(in srgb,var(--ac) 30%,#fff);display:flex;flex-direction:column;gap:7px}
+.q3ln{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:start}
+.q3ln em{font-style:normal;font-size:12px;font-weight:800;color:var(--ac);padding-top:5px;word-break:keep-all}
+.q3lc{display:flex;flex-wrap:wrap;gap:5px}
+.q3lc .q3c{font-size:12px;padding:4px 10px}
+@media (max-width:640px){
+.q3gb{gap:10px}
+.q3m:before{display:none}
+.panel.board .rm.q3 .q3m{border:0!important}
+.q3mh{background:var(--ac);padding:12px 14px!important}
+.q3ic{background:rgba(255,255,255,.2)!important;color:#fff!important}
+.q3mn{color:#fff!important}.q3ms{color:rgba(255,255,255,.85)!important}.q3ms u{color:#fff!important}
+.q3pb{background:rgba(255,255,255,.28)!important}.q3pb i{background:#fff!important}
+.q3mt .chev{background:rgba(255,255,255,.22)!important}.q3mt .chev:after{border-color:#fff!important}
+.q3m.open .q3mt .chev{background:rgba(255,255,255,.3)!important}
+.q3m.open .q3mh{border-bottom:0!important}
+.panel.board .rm.q3 .q3m{border:1px solid #eceef1!important;padding:0!important}
+.q3lanes.m{margin:6px 0 2px;padding:8px 10px}
+.q3lanes.m .q3ln{grid-template-columns:1fr;gap:4px}
+.q3lanes.m .q3ln em{padding:0}
+.q3lanes.m .q3c{font-size:13px;padding:5px 11px}
+}
+.q3lanes{gap:2px!important;padding:12px 14px 4px!important}
+.q3ln{grid-template-columns:92px 1fr!important;align-items:start}
+.q3ln em{padding-top:0!important;line-height:16px}
+.q3lr .q3r{margin-bottom:8px}
+@media (max-width:640px){
+.q3lanes.m{padding:8px 10px 4px!important;gap:6px!important}
+.q3lanes.m .q3ln{grid-template-columns:1fr!important}
+.q3lanes.m .q3ln em{font-size:12.5px;margin-bottom:2px}
+.q3sub .q3v{min-height:38px;padding:4px 0}
+.q3sub .q3v i{width:15px;height:15px}
+.q3sub .q3v:before,.q3sub .q3v:after{left:6.5px}
+.q3sub .q3v.on i:after{left:3.3px;top:.8px}
+.q3sub .q3x b{font-size:14.5px}
+.q3v.sp:before,.q3v.sp:after{display:none}
+.q3sub .q3v:not(.on) i{background:#fff!important;display:block}
+.q3sub .q3v:not(.on) i:after{display:none!important}
+.q3sub .q3v:not(.on) .q3x b{font-weight:500!important;color:#2c2e33!important}
+.q3sub .q3v.on .q3x b{font-weight:800;color:#111}
+}
 .q6 .q6h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .q6 .q6h .chbtn{border:0;background:none;padding:0;cursor:pointer}
 .q6 .q6h .cic{width:34px!important;height:34px!important;border-radius:10px!important;background:color-mix(in srgb,var(--ac) 12%,#fff)!important;color:var(--ac)!important;border:0!important;box-shadow:none!important;display:grid;place-items:center}
@@ -3062,16 +3113,21 @@ function boardHTML(p) {
         const chips = x => `<div class="q3b">${x.branches.map(b => `<div class="q3br"><em>${esc(b.label || "갈래")}</em>${b.subjects.map(s => `<button class="q3c${ck[s.id] ? " on" : ""}" data-act="subj" data-c="${esc(c.id)}" data-s="${esc(s.id)}">${esc(s.name)}${s.level ? ` <small>${esc(s.level)}</small>` : ""}</button>`).join("")}</div>`).join("")}</div>`;
         const cntLine = `${total}과목${cnt ? ` · <u>${cnt}개 선택</u>` : ""}`;
         if (VP) {
-          const per = Math.max(6, Math.min(14, Math.floor((Math.min(vw(), 1760) - 56 - 52 - 230) / 112)));
+          /* PC: 과정 색 띠 머리 + 얇은 가로 노선 · 갈래는 노선 아래에 갈래별 한 줄씩 */
+          const per = Math.max(6, Math.min(14, Math.floor((Math.min(vw(), 1760) - 56 - 52 - 40) / 112)));
           const st = (x, k, r) => { const on = isOn(x), lk = on && k > 0 && isOn(r[k - 1]);
-            if (isSplit(x)) return `<div class="q3t sp${on ? " on" : ""}${lk ? " q3lk" : ""}"><i></i><b>${esc(x.branches.map(b => b.label || "갈래").join(" · "))}</b>${chips(x)}</div>`;
+            if (isSplit(x)) { const n = x.branches.reduce((a, b2) => a + b2.subjects.length, 0); return `<div class="q3t sp${on ? " on" : ""}${lk ? " q3lk" : ""}"><i></i><b>갈래 선택</b><small>${x.branches.length}개 갈래 · ${n}과목 ↓</small></div>`; }
             const ic = subjCount(subjKey(x, c), x, c);
             return `<button class="q3t${on ? " on" : ""}${lk ? " q3lk" : ""}" data-act="subj" data-c="${esc(c.id)}" data-s="${esc(x.id)}" title="${esc(subjLabel(x) + (ic ? " · 커리큘럼 이미지 " + ic + "장" : ""))}"><i></i><b>${x.icon ? `<span class="si">${svg(x.icon)}</span>` : ""}${esc(x.name)}</b>${sub(x) ? `<small>${esc(sub(x))}</small>` : ""}</button>`; };
-          const R = []; for (let k = 0; k < items.length; k += per) { const r = items.slice(k, k + per); R.push(`<div class="q3r" style="--n:${per};--m:${r.length}">${r.map((x, j) => st(x, j, r)).join("")}</div>`); }
-          return `<div data-cid="${esc(c.id)}" class="crs q3row${cnt ? " has" : ""}" style="${ac}"><div class="q3nm"><button class="q3cb" data-act="course" data-c="${esc(c.id)}" title="${esc(c.name)} 과정 커리큘럼 보기"><span class="q3d"></span><b>${esc(c.name)}</b></button><small>${cntLine}</small>${courseAllBtn(c, p)}</div><div class="q3w">${R.join("") || `<span class="q3e">과목이 없습니다</span>`}</div></div>`;
+          /* 갈래: 갈래마다 다른 과정과 같은 얇은 가로 노선 한 줄 (이름 칸 + 동그라미 노선) */
+          const per2 = Math.max(4, per - 1);
+          const lanes = x => `<div class="q3lanes">${x.branches.map(b2 => { const L = b2.subjects, rows = []; for (let k = 0; k < L.length; k += per2) { const r = L.slice(k, k + per2); rows.push(`<div class="q3r" style="--n:${per2};--m:${r.length}">${r.map((y, j) => st(y, j, r)).join("")}</div>`); }
+            return `<div class="q3ln"><em>${esc(b2.label || "갈래")}</em><div class="q3lr">${rows.join("") || `<span class="q3e">과목 없음</span>`}</div></div>`; }).join("")}</div>`;
+          const R = []; for (let k = 0; k < items.length; k += per) { const r = items.slice(k, k + per); R.push(`<div class="q3r" style="--n:${per};--m:${r.length}">${r.map((x, j) => st(x, j, r)).join("")}</div>` + r.filter(isSplit).map(lanes).join("")); }
+          return `<div data-cid="${esc(c.id)}" class="crs q3row${cnt ? " has" : ""}" style="${ac}"><div class="q3bh"><button class="q3cb" data-act="course" data-c="${esc(c.id)}" title="${esc(c.name)} 과정 커리큘럼 보기"><b>${esc(c.name)}</b></button><small>${total}과목</small>${courseAllBtn(c, p)}<span class="q3bn">${cnt} / ${total}</span></div><div class="q3w">${R.join("") || `<span class="q3e">과목이 없습니다</span>`}</div></div>`;
         }
         const mst = (x, k) => { const on = isOn(x), lk = on && k > 0 && isOn(items[k - 1]), nk = on && k + 1 < items.length && isOn(items[k + 1]) ? " q3nk" : "";
-          if (isSplit(x)) return `<div class="q3v sp${on ? " on" : ""}${lk ? " q3lk" : ""}${nk}"><i></i><span class="q3x"><b>${esc(x.branches.map(b => b.label || "갈래").join(" · "))}</b>${chips(x)}</span></div>`;
+          if (isSplit(x)) return `<div class="q3v sp${on ? " on" : ""}${lk ? " q3lk" : ""}${nk}"><i></i><span class="q3x"><b>갈래 ${x.branches.length}개</b><div class="q3lanes m">${x.branches.map(b2 => { const L = b2.subjects; return `<div class="q3ln"><em>${esc(b2.label || "갈래")}</em><div class="q3sub">${L.map((y, j) => { const o = !!ck[y.id], l2 = o && j > 0 && ck[L[j - 1].id], n2 = o && j + 1 < L.length && ck[L[j + 1].id]; return `<button class="q3v${o ? " on" : ""}${l2 ? " q3lk" : ""}${n2 ? " q3nk" : ""}" data-act="subj" data-c="${esc(c.id)}" data-s="${esc(y.id)}"><i></i><span class="q3x"><b>${esc(y.name)}</b>${sub(y) ? `<small>${esc(sub(y))}</small>` : ""}</span></button>`; }).join("")}</div></div>`; }).join("")}</div></span></div>`;
           const ic = subjCount(subjKey(x, c), x, c);
           return `<button class="q3v${on ? " on" : ""}${lk ? " q3lk" : ""}${nk}" data-act="subj" data-c="${esc(c.id)}" data-s="${esc(x.id)}"><i></i><span class="q3x"><b>${esc(x.name)}</b>${sub(x) ? `<small>${esc(sub(x))}</small>` : ""}</span>${ic ? `<span class="q3im" title="커리큘럼 이미지">커리큘럼</span>` : ""}</button>`; };
         const pct = total ? Math.round(cnt / total * 100) : 0;
@@ -3187,8 +3243,8 @@ function boardHTML(p) {
   const GRP = V && BST === "grp";
   if (GRP && rowArr.length) {
     /* 과정을 대분류로 묶음: 이름으로 나누고, 어디에도 안 맞으면 디자인으로 */
-    const gOf = c => /자격|사무|설계|기계|캐드|CAD|OA|컴활|회계|세무/i.test(c.name) ? 2 : /영상|모션|CG|3D|아트|애니|유튜브|게임|VFX|웹툰|일러스트레이션/i.test(c.name) ? 1 : 0;
-    const GN = ["디자인", "영상 · 모션 · 3D", "자격증 · 설계"], G = [[], [], []];
+    const gOf = c => /프로젝트|모듈|올인원/.test(c.name) ? 3 : /자격|사무|설계|기계|캐드|CAD|OA|컴활|회계|세무/i.test(c.name) ? 2 : /영상|모션|CG|3D|아트|애니|유튜브|게임|VFX|웹툰|일러스트레이션/i.test(c.name) ? 1 : 0;
+    const GN = ["디자인", "영상 · 모션 · 3D", "자격증 · 설계", "프로젝트 · 모듈"], G = [[], [], [], []];
     vis.forEach((c, i) => G[gOf(c)].push(rowArr[i]));
     rows = G.map((L, gi) => L.length ? `<div class="q3g"><div class="q3gh"><b>${GN[gi]}</b><span></span><small>${L.length}개 과정</small></div><div class="q3gb">${L.join("")}</div></div>` : "").join("");
   }
