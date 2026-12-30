@@ -1900,6 +1900,116 @@ button.btn[data-sact="undo"]:disabled{opacity:.4;cursor:default}
 .q3sub .q3v:not(.on) .q3x b{font-weight:500!important;color:#2c2e33!important}
 .q3sub .q3v.on .q3x b{font-weight:800;color:#111}
 }
+@media (max-width:640px){.q3g.mine .q3gh{flex-wrap:wrap;row-gap:2px}.q3g.mine .q3gh span{display:none}.q3g.mine .q3gh small{flex-basis:100%}}
+/* 갈래 접기 */
+.q3lanes{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:8px!important;padding:12px!important}
+.q3ln{display:block!important;flex:0 0 auto}
+.q3ln.open{flex:1 1 100%;background:#fff;border:1px solid color-mix(in srgb,var(--ac) 25%,#fff);border-radius:12px;padding:8px 10px 2px}
+.q3bt{display:inline-flex;align-items:center;gap:8px;font:inherit;background:#fff;border:1px solid color-mix(in srgb,var(--ac) 30%,#fff);border-radius:999px;padding:6px 12px;cursor:pointer;color:#333}
+.q3bt em{font-style:normal;font-weight:800;font-size:13px;color:var(--ac);padding:0!important}
+.q3bt span{font-size:11.5px;color:#999}.q3bt span u{text-decoration:none;color:var(--ac);font-weight:800}
+.q3ln.has .q3bt{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 8%,#fff)}
+.q3chev{width:7px;height:7px;border:solid #999;border-width:0 1.8px 1.8px 0;transform:rotate(45deg) translateY(-2px);display:inline-block}
+.q3ln.open .q3bt{border:0;background:none;padding:2px 2px 8px}
+.q3ln.open .q3chev{transform:rotate(-135deg) translateY(-1px);border-color:var(--ac)}
+.q3ln.open .q3lr{padding:6px 0 0}
+.q3bt:hover{border-color:var(--ac)}
+.q3bt i.q3chev{flex:none!important;width:7px!important;height:7px!important;border-radius:0!important;background:none!important;border:solid #999!important;border-width:0 1.8px 1.8px 0!important;transform:rotate(45deg) translateY(-2px)!important;position:static!important;margin:0 2px!important;box-sizing:content-box!important}
+.q3bt i.q3chev:after{display:none!important}
+.q3ln.open .q3bt i.q3chev{transform:rotate(-135deg) translateY(-1px)!important;border-color:var(--ac)!important}
+@media (max-width:640px){
+.q3lanes.m{gap:6px!important;padding:8px!important}
+.q3lanes.m .q3ln{flex:1 1 100%}
+.q3lanes.m .q3bt{width:100%;justify-content:flex-start;border-radius:10px;padding:9px 12px}
+.q3lanes.m .q3bt .q3chev{margin-left:auto}
+.q3lanes.m .q3bt em{font-size:14px}
+.q3lanes.m .q3ln.open{padding:4px 8px 4px}
+.q3lanes.m .q3ln.open .q3bt{padding:6px 4px}
+}
+/* 선택한 과정만 보기: 하나로 엮은 노선 */
+.q4{background:#fff;border:1px solid #eceef1;border-radius:18px;overflow:hidden}
+.q4h{display:flex;align-items:baseline;gap:12px;padding:16px 22px 6px}.q4h b{font-size:17px;font-weight:800;letter-spacing:-.3px}.q4h span{font-size:13px;color:#8d9099}
+.q4l{display:flex;flex-wrap:wrap;gap:6px;padding:4px 22px 12px;border-bottom:1px solid #f1f2f4}
+.q4lg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#444;border:1px solid color-mix(in srgb,var(--ac) 30%,#fff);background:color-mix(in srgb,var(--ac) 6%,#fff);border-radius:99px;padding:4px 10px}
+.q4lg i{width:9px;height:9px;border-radius:50%;background:var(--ac)}.q4lg b{color:var(--ac);font-weight:800}
+.q4b{padding:26px 22px 8px}
+.q4r{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-bottom:22px;position:relative}
+.q4s{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;background:none;border:0;font:inherit;cursor:pointer;padding:0 4px;min-width:0}
+.q4s i{width:18px;height:18px;border-radius:50%;background:var(--ac);border:3px solid #fff;box-shadow:0 0 0 2px var(--ac);position:relative;z-index:1;margin-bottom:8px}
+.q4r .q4s:not(:first-child):before{content:"";position:absolute;right:50%;width:100%;top:8px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--pc),var(--ac))}
+.q4s b{font-size:13px;font-weight:800;color:#1d1e22;word-break:keep-all;line-height:1.3}
+.q4s small{font-size:10.5px;color:#9b9ea6;margin-top:2px;word-break:keep-all}
+.q4s em{position:absolute;top:-22px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:11px;font-weight:800;color:#fff;background:var(--ac);border-radius:99px;padding:2px 9px}
+.q4s:hover i{transform:scale(1.12)}
+.q4s .tx{display:flex;flex-direction:column;align-items:center;min-width:0}
+.q4b.m{padding:10px 16px 14px}
+.q4v{display:flex;flex-direction:column}
+.q4v .q4s{display:grid;grid-template-columns:18px 1fr;column-gap:14px;align-items:center;text-align:left;padding:7px 0;min-height:44px}
+.q4v .q4s i{margin:0;grid-column:1}
+.q4v .q4s .tx{grid-column:2;align-items:flex-start}
+.q4v .q4s em{position:static;transform:none;grid-column:2;justify-self:start;margin:8px 0 6px}
+.q4v .q4s.first i{grid-row:2}.q4v .q4s.first .tx{grid-row:2}
+.q4v .q4s:before,.q4v .q4s:after{content:"";position:absolute;left:7px;width:4px}
+.q4v .q4s:before{top:0;height:calc(50% + 1px);background:linear-gradient(180deg,var(--pc),var(--ac))}
+.q4v .q4s:after{top:50%;bottom:0;background:var(--ac)}
+.q4v .q4s.first:before{height:calc(50% + 13px)}.q4v .q4s.first:after{top:calc(50% + 13px)}
+.q4v .q4s:first-child:before,.q4v .q4s:last-child:after{display:none}
+.q4v .q4s.first i,.q4v .q4s.first .tx{align-self:center}
+.q4v .q4s{z-index:0}
+.q4v .q4s b{font-size:15.5px}
+.q4v .q4s small{font-size:12px;margin-top:1px}
+/* ===== 과정 이름 왼쪽 시안 ===== */
+/* 공통: 왼쪽 이름 칸 + 오른쪽 노선 */
+@media (min-width:641px){
+.panel.board .rm.q3[class*=" side"] .q3row{display:grid!important;grid-template-columns:200px 1fr;align-items:stretch}
+.panel.board .rm.q3[class*=" side"] .q3bh{flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;padding:16px 18px}
+.panel.board .rm.q3[class*=" side"] .q3bn{margin-left:0}
+.panel.board .rm.q3[class*=" side"] .q3row .q3w{padding:18px 18px 6px;align-self:center}
+/* 시안 1: 왼쪽 통째로 과정 색 */
+.panel.board .rm.q3.side1 .q3bh .q3cb b{font-size:17px}
+/* 시안 2: 흰 바탕 + 왼쪽 굵은 색 줄, 이름은 과정 색 글씨 */
+.panel.board .rm.q3.side2 .q3row{border-left:6px solid var(--ac)!important}
+.panel.board .rm.q3.side2 .q3bh{background:#fff;color:#222;border-right:1px solid #f1f2f4}
+.panel.board .rm.q3.side2 .q3bh .q3cb b{color:var(--ac);font-size:17px}
+.panel.board .rm.q3.side2 .q3bh small{color:#999;opacity:1}
+.panel.board .rm.q3.side2 .q3bn{background:color-mix(in srgb,var(--ac) 10%,#fff);color:var(--ac)}
+.panel.board .rm.q3.side2 .q3bh .callbtn{background:#fff!important;color:var(--ac)!important;border-color:color-mix(in srgb,var(--ac) 40%,#fff)!important}
+/* 시안 3: 카드 없이 한 판에 줄줄이, 이름은 색 알약 + 연한 색 바탕 칸 */
+.panel.board .rm.q3.side3 .q3gb{background:#fff!important;border:1px solid #eceef1!important;border-radius:16px;gap:0!important;overflow:hidden!important}
+.panel.board .rm.q3.side3 .q3row{border:0!important;border-radius:0!important;border-top:1px solid #f1f2f4!important}
+.panel.board .rm.q3.side3 .q3row:first-child{border-top:0!important}
+.panel.board .rm.q3.side3 .q3bh{background:color-mix(in srgb,var(--ac) 7%,#fff);color:#333}
+.panel.board .rm.q3.side3 .q3bh .q3cb{background:var(--ac);border-radius:999px;padding:6px 14px}
+.panel.board .rm.q3.side3 .q3bh .q3cb b{color:#fff;font-size:14.5px}
+.panel.board .rm.q3.side3 .q3bh small{color:#888;opacity:1;padding-left:4px}
+.panel.board .rm.q3.side3 .q3bn{background:none;color:var(--ac);padding:0 4px}
+.panel.board .rm.q3.side3 .q3bh .callbtn{background:#fff!important;color:var(--ac)!important;border-color:color-mix(in srgb,var(--ac) 40%,#fff)!important}
+}
+/* 휴대폰 */
+@media (max-width:640px){
+.panel.board .rm.q3.side1 .q3mh{background:#fff!important;padding:0 14px 0 0!important;align-items:stretch!important;min-height:72px}
+.panel.board .rm.q3.side1 .q3ic{width:64px!important;height:auto!important;border-radius:0!important;background:var(--ac)!important;color:#fff!important;align-self:stretch}
+.panel.board .rm.q3.side1 .q3mt{padding:12px 0}
+.panel.board .rm.q3.side1 .q3mn{color:#1d1e22!important}.rm.q3.side1 .q3ms{color:#888!important}.rm.q3.side1 .q3ms u{color:var(--ac)!important}
+.panel.board .rm.q3.side1 .q3pb{background:color-mix(in srgb,var(--ac) 14%,#fff)!important}.rm.q3.side1 .q3pb i{background:var(--ac)!important}
+.panel.board .rm.q3.side1 .q3mt .chev{background:#f3f4f6!important}.rm.q3.side1 .q3mt .chev:after{border-color:#777!important}
+.panel.board .rm.q3.side1 .q3m.open .q3mh{border-bottom:1px solid #f1f2f4!important}
+.panel.board .rm.q3.side2 .q3m{border-left:6px solid var(--ac)!important}
+.panel.board .rm.q3.side2 .q3mh{background:#fff!important}
+.panel.board .rm.q3.side2 .q3ic{background:color-mix(in srgb,var(--ac) 12%,#fff)!important;color:var(--ac)!important}
+.panel.board .rm.q3.side2 .q3mn{color:var(--ac)!important}.rm.q3.side2 .q3ms{color:#999!important}.rm.q3.side2 .q3ms u{color:var(--ac)!important}
+.panel.board .rm.q3.side2 .q3pb{background:color-mix(in srgb,var(--ac) 13%,#fff)!important}.rm.q3.side2 .q3pb i{background:var(--ac)!important}
+.panel.board .rm.q3.side2 .q3mt .chev{background:#f3f4f6!important}.rm.q3.side2 .q3mt .chev:after{border-color:#777!important}
+.panel.board .rm.q3.side2 .q3m.open .q3mh{border-bottom:1px solid #f1f2f4!important}
+.panel.board .rm.q3.side3 .q3gb{background:#fff!important;border:1px solid #eceef1!important;border-radius:16px;gap:0!important;overflow:hidden!important}
+.panel.board .rm.q3.side3 .q3m{border:0!important;border-radius:0!important;border-top:1px solid #f1f2f4!important}
+.panel.board .rm.q3.side3 .q3m:first-child{border-top:0!important}
+.panel.board .rm.q3.side3 .q3mh{background:color-mix(in srgb,var(--ac) 7%,#fff)!important}
+.panel.board .rm.q3.side3 .q3ic{background:var(--ac)!important;color:#fff!important}
+.panel.board .rm.q3.side3 .q3mn{color:#1d1e22!important}.rm.q3.side3 .q3ms{color:#888!important}.rm.q3.side3 .q3ms u{color:var(--ac)!important}
+.panel.board .rm.q3.side3 .q3pb{background:color-mix(in srgb,var(--ac) 15%,#fff)!important}.rm.q3.side3 .q3pb i{background:var(--ac)!important}
+.panel.board .rm.q3.side3 .q3mt .chev{background:#fff!important}.rm.q3.side3 .q3mt .chev:after{border-color:var(--ac)!important}
+}
 .q6 .q6h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .q6 .q6h .chbtn{border:0;background:none;padding:0;cursor:pointer}
 .q6 .q6h .cic{width:34px!important;height:34px!important;border-radius:10px!important;background:color-mix(in srgb,var(--ac) 12%,#fff)!important;color:var(--ac)!important;border:0!important;box-shadow:none!important;display:grid;place-items:center}
@@ -3077,6 +3187,13 @@ function trackW(half) {
   return (vw() <= 1100 || !half) ? full : (W - 44) / 2 - 132;
 }
 function perRow(half) { return Math.max(3, Math.floor(trackW(half) / (vw() <= 640 ? 76 : 68))); }
+
+/* 갈래 접고 펴기: 평소에는 접혀 있고, 갈래 이름을 누르면 그 갈래만 펼침 (화면을 다시 열면 다시 접힘) */
+const BR_OPEN = {};
+function brOpen(c, b) { return !!BR_OPEN[c.id + "|" + b.id]; }
+document.addEventListener("click", e => { const t = e.target.closest && e.target.closest("[data-brtog]"); if (!t) return; e.preventDefault(); e.stopPropagation(); const k = t.dataset.brtog; if (BR_OPEN[k]) delete BR_OPEN[k]; else BR_OPEN[k] = 1; OC.keep(render); }, true);
+/* 과정 이름 자리: 위쪽 색 띠(기본) 또는 왼쪽 (시안 1~3) */
+function Q3SIDE() { try { const v = localStorage.getItem("rm_q3side") || "1"; return v === "0" ? "" : " side" + v; } catch (e) { return " side1"; } }
 function boardHTML(p) {
   const ck = checkedOf(p), ed = S.mode === "edit", cs = S.main.courses;
   const vis = cs.filter(c => !(S.onlySel && p && !ed && !allSubjects(c).some(s => ck[s.id])));
@@ -3121,13 +3238,16 @@ function boardHTML(p) {
             return `<button class="q3t${on ? " on" : ""}${lk ? " q3lk" : ""}" data-act="subj" data-c="${esc(c.id)}" data-s="${esc(x.id)}" title="${esc(subjLabel(x) + (ic ? " · 커리큘럼 이미지 " + ic + "장" : ""))}"><i></i><b>${x.icon ? `<span class="si">${svg(x.icon)}</span>` : ""}${esc(x.name)}</b>${sub(x) ? `<small>${esc(sub(x))}</small>` : ""}</button>`; };
           /* 갈래: 갈래마다 다른 과정과 같은 얇은 가로 노선 한 줄 (이름 칸 + 동그라미 노선) */
           const per2 = Math.max(4, per - 1);
-          const lanes = x => `<div class="q3lanes">${x.branches.map(b2 => { const L = b2.subjects, rows = []; for (let k = 0; k < L.length; k += per2) { const r = L.slice(k, k + per2); rows.push(`<div class="q3r" style="--n:${per2};--m:${r.length}">${r.map((y, j) => st(y, j, r)).join("")}</div>`); }
-            return `<div class="q3ln"><em>${esc(b2.label || "갈래")}</em><div class="q3lr">${rows.join("") || `<span class="q3e">과목 없음</span>`}</div></div>`; }).join("")}</div>`;
+          const lanes = x => `<div class="q3lanes">${x.branches.map(b2 => { const L = b2.subjects, op = brOpen(c, b2), kk = L.filter(y => ck[y.id]).length, rows = [];
+            if (op) for (let k = 0; k < L.length; k += per2) { const r = L.slice(k, k + per2); rows.push(`<div class="q3r" style="--n:${per2};--m:${r.length}">${r.map((y, j) => st(y, j, r)).join("")}</div>`); }
+            return `<div class="q3ln${op ? " open" : ""}${kk ? " has" : ""}"><button type="button" class="q3bt" data-brtog="${esc(c.id + "|" + b2.id)}" aria-expanded="${op}"><em>${esc(b2.label || "갈래")}</em><span>${L.length}과목${kk ? ` · <u>${kk}개 선택</u>` : ""}</span><i class="q3chev" aria-hidden="true"></i></button>${op ? `<div class="q3lr">${rows.join("") || `<span class="q3e">과목 없음</span>`}</div>` : ""}</div>`; }).join("")}</div>`;
           const R = []; for (let k = 0; k < items.length; k += per) { const r = items.slice(k, k + per); R.push(`<div class="q3r" style="--n:${per};--m:${r.length}">${r.map((x, j) => st(x, j, r)).join("")}</div>` + r.filter(isSplit).map(lanes).join("")); }
           return `<div data-cid="${esc(c.id)}" class="crs q3row${cnt ? " has" : ""}" style="${ac}"><div class="q3bh"><button class="q3cb" data-act="course" data-c="${esc(c.id)}" title="${esc(c.name)} 과정 커리큘럼 보기"><b>${esc(c.name)}</b></button><small>${total}과목</small>${courseAllBtn(c, p)}<span class="q3bn">${cnt} / ${total}</span></div><div class="q3w">${R.join("") || `<span class="q3e">과목이 없습니다</span>`}</div></div>`;
         }
         const mst = (x, k) => { const on = isOn(x), lk = on && k > 0 && isOn(items[k - 1]), nk = on && k + 1 < items.length && isOn(items[k + 1]) ? " q3nk" : "";
-          if (isSplit(x)) return `<div class="q3v sp${on ? " on" : ""}${lk ? " q3lk" : ""}${nk}"><i></i><span class="q3x"><b>갈래 ${x.branches.length}개</b><div class="q3lanes m">${x.branches.map(b2 => { const L = b2.subjects; return `<div class="q3ln"><em>${esc(b2.label || "갈래")}</em><div class="q3sub">${L.map((y, j) => { const o = !!ck[y.id], l2 = o && j > 0 && ck[L[j - 1].id], n2 = o && j + 1 < L.length && ck[L[j + 1].id]; return `<button class="q3v${o ? " on" : ""}${l2 ? " q3lk" : ""}${n2 ? " q3nk" : ""}" data-act="subj" data-c="${esc(c.id)}" data-s="${esc(y.id)}"><i></i><span class="q3x"><b>${esc(y.name)}</b>${sub(y) ? `<small>${esc(sub(y))}</small>` : ""}</span></button>`; }).join("")}</div></div>`; }).join("")}</div></span></div>`;
+          if (isSplit(x)) return `<div class="q3v sp${on ? " on" : ""}${lk ? " q3lk" : ""}${nk}"><i></i><span class="q3x"><b>갈래 ${x.branches.length}개</b><div class="q3lanes m">${x.branches.map(b2 => { const L = b2.subjects, op = brOpen(c, b2), kk = L.filter(y => ck[y.id]).length;
+            const list = op ? `<div class="q3sub">${L.map((y, j) => { const o = !!ck[y.id], l2 = o && j > 0 && ck[L[j - 1].id], n2 = o && j + 1 < L.length && ck[L[j + 1].id]; return `<button class="q3v${o ? " on" : ""}${l2 ? " q3lk" : ""}${n2 ? " q3nk" : ""}" data-act="subj" data-c="${esc(c.id)}" data-s="${esc(y.id)}"><i></i><span class="q3x"><b>${esc(y.name)}</b>${sub(y) ? `<small>${esc(sub(y))}</small>` : ""}</span></button>`; }).join("")}</div>` : "";
+            return `<div class="q3ln${op ? " open" : ""}${kk ? " has" : ""}"><button type="button" class="q3bt" data-brtog="${esc(c.id + "|" + b2.id)}" aria-expanded="${op}"><em>${esc(b2.label || "갈래")}</em><span>${L.length}과목${kk ? ` · <u>${kk}개 선택</u>` : ""}</span><i class="q3chev" aria-hidden="true"></i></button>${list}</div>`; }).join("")}</div></span></div>`;
           const ic = subjCount(subjKey(x, c), x, c);
           return `<button class="q3v${on ? " on" : ""}${lk ? " q3lk" : ""}${nk}" data-act="subj" data-c="${esc(c.id)}" data-s="${esc(x.id)}"><i></i><span class="q3x"><b>${esc(x.name)}</b>${sub(x) ? `<small>${esc(sub(x))}</small>` : ""}</span>${ic ? `<span class="q3im" title="커리큘럼 이미지">커리큘럼</span>` : ""}</button>`; };
         const pct = total ? Math.round(cnt / total * 100) : 0;
@@ -3241,14 +3361,29 @@ function boardHTML(p) {
   });
   let rows = rowArr.join("");
   const GRP = V && BST === "grp";
-  if (GRP && rowArr.length) {
+  if (GRP && S.onlySel && p && rowArr.length) {
+    /* 선택한 과정만 보기: 고른 과목을 한 줄 노선으로 엮음. 과목이 많은 과정부터, 정류장 색은 그 과목의 과정 색 */
+    const segs = vis.map(c => { const L = []; c.subjects.forEach(x => { if (isSplit(x)) x.branches.forEach(b => b.subjects.forEach(y => { if (ck[y.id]) L.push({ s: y, br: b.label || "갈래" }); })); else if (ck[x.id]) L.push({ s: x }); }); return { c, L }; })
+      .filter(g => g.L.length).sort((a, b) => b.L.length - a.L.length || cs.indexOf(a.c) - cs.indexOf(b.c));
+    const seen = new Set(), st2 = [];
+    segs.forEach(g => g.L.forEach(o => { const k = String(o.s.name || "").replace(/\s/g, ""); if (seen.has(k)) return; seen.add(k); st2.push({ ...o, c: g.c }); }));
+    const total = st2.length, rgb = c => `rgb(${courseRGB(c).join(",")})`, used = segs.map(g => ({ c: g.c, n: st2.filter(o => o.c === g.c).length })).filter(g => g.n);
+    /* 지금 로드맵과 같은 모양: 과정 색 띠 + 얇은 노선, 고른 과목만, 과목 많은 과정부터 */
+    const per = Math.max(6, Math.min(14, Math.floor((Math.min(vw(), 1760) - 56 - 52 - 40) / 112)));
+    const blocks = used.map(g => { const L = st2.filter(o => o.c === g.c), c = g.c, ac = `--ac:${rgb(c)}`, n = allSubjects(c).length;
+      const sub = o => [o.br, o.s.level, o.s.note].filter(Boolean).join(" · ");
+      if (VP) { const R = []; for (let k = 0; k < L.length; k += per) { const r = L.slice(k, k + per); R.push(`<div class="q3r" style="--n:${per};--m:${r.length}">${r.map((o, j) => `<button class="q3t on${j ? " q3lk" : ""}" data-act="subj" data-c="${esc(c.id)}" data-s="${esc(o.s.id)}"><i></i><b>${esc(o.s.name)}</b>${sub(o) ? `<small>${esc(sub(o))}</small>` : ""}</button>`).join("")}</div>`); }
+        return `<div data-cid="${esc(c.id)}" class="crs q3row has" style="${ac}"><div class="q3bh"><button class="q3cb" data-act="course" data-c="${esc(c.id)}"><b>${esc(c.name)}</b></button><small>${n}과목 중</small><span class="q3bn">${L.length}과목 선택</span></div><div class="q3w">${R.join("")}</div></div>`; }
+      return `<div data-cid="${esc(c.id)}" class="crs q3m has open" style="${ac}"><div class="q3mh"><button class="q3ic" data-act="course" data-c="${esc(c.id)}">${svg(c.icon)}</button><div class="q3mt" style="cursor:default"><span class="q3mn">${esc(c.name)}</span><span class="q3ms">${n}과목 중 <u>${L.length}과목 선택</u></span></div></div><div class="q3vl">${L.map((o, k) => `<button class="q3v on${k ? " q3lk" : ""}${k + 1 < L.length ? " q3nk" : ""}" data-act="subj" data-c="${esc(c.id)}" data-s="${esc(o.s.id)}"><i></i><span class="q3x"><b>${esc(o.s.name)}</b>${sub(o) ? `<small>${esc(sub(o))}</small>` : ""}</span></button>`).join("")}</div></div>`; }).join("");
+    rows = `<div class="q3g mine"><div class="q3gh"><b>${esc(p.name || "")} 님이 고른 과목</b><span></span><small>${total}과목 · ${used.length}개 과정 · 과목 많은 과정부터</small></div><div class="q3gb">${blocks}</div></div>`;
+  } else if (GRP && rowArr.length) {
     /* 과정을 대분류로 묶음: 이름으로 나누고, 어디에도 안 맞으면 디자인으로 */
     const gOf = c => /프로젝트|모듈|올인원/.test(c.name) ? 3 : /자격|사무|설계|기계|캐드|CAD|OA|컴활|회계|세무/i.test(c.name) ? 2 : /영상|모션|CG|3D|아트|애니|유튜브|게임|VFX|웹툰|일러스트레이션/i.test(c.name) ? 1 : 0;
     const GN = ["디자인", "영상 · 모션 · 3D", "자격증 · 설계", "프로젝트 · 모듈"], G = [[], [], [], []];
     vis.forEach((c, i) => G[gOf(c)].push(rowArr[i]));
     rows = G.map((L, gi) => L.length ? `<div class="q3g"><div class="q3gh"><b>${GN[gi]}</b><span></span><small>${L.length}개 과정</small></div><div class="q3gb">${L.join("")}</div></div>` : "").join("");
   }
-  return `<section class="panel board">${boardHead(p)}<div class="rm${V ? " vmode" : ""}${VP ? " vgrid" : ""}${VP && BST === "col" ? " colg" : ""}${GRP ? " q3" : ""}">${rows || `<div class="empty">표시할 과정이 없습니다.</div>`}</div>
+  return `<section class="panel board">${boardHead(p)}<div class="rm${V ? " vmode" : ""}${VP ? " vgrid" : ""}${VP && BST === "col" ? " colg" : ""}${GRP ? " q3" + Q3SIDE() : ""}">${rows || `<div class="empty">표시할 과정이 없습니다.</div>`}</div>
       ${ed ? `<div class="mfoot noprint"><button class="btn pri" data-act="addCourse">과정 추가</button><button class="btn" data-act="resetTpl">기본 로드맵으로 되돌리기</button></div>` : ""}</section>`;
 }
 /* 구성 편집: 과목을 끌어서 다른 자리(다른 줄·갈래·과정)로 옮김 */
