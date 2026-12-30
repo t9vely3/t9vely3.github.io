@@ -335,7 +335,7 @@ table.tt th, table.tt td{
 }
 table.tt th:last-child, table.tt td:last-child{border-right:0}
 
-/* 학과별 '요일 위로': 달 아래 월·수 | 화·목 세로 칸, 칸 여백 줄임 */
+/* 학과별 '요일 위로': 달 아래 월격 | 화격 세로 칸, 칸 여백 줄임 */
 table.tt.dcol td{padding:3px 3px}
 table.tt.dcol th.time-col{padding:4px 6px}
 table.tt.dcol td.mst,table.tt.dcol th.mst{border-left:2px solid var(--grid,#d5dde8)}
@@ -349,7 +349,7 @@ table.tt.dcol .pill-add{border-radius:0 2px 2px 0}
 table.tt.dcol .pill-btn{padding:4px 2px 4px 6px}
 table.tt.dcol .empty-dash{padding:6px 0}
 .seg-mini.dm{margin-left:4px}
-/* Dashed separator between 월·수 and 화·목 sub-rows inside same time block */
+/* Dashed separator between 월격 and 화격 sub-rows inside same time block */
 table.tt tr.sub-top td,
 table.tt tr.sub-top th.day-col{
   border-bottom:1px dashed var(--sub-sep);
@@ -988,7 +988,7 @@ body.dark .p2t3 td.p2o,[data-theme=dark] .p2t3 td.p2o{background:rgba(47,158,110
 .p2c.bad b{color:#b32a40}
 .p2bd{position:absolute;right:3px;top:2px;font-style:normal;font-size:8.5px;font-weight:800;color:#fff;background:#d9485e;border-radius:999px;padding:0 5px;line-height:13px}
 
-/* ===== 한눈에 짜기: 27년 3월부터 표 (월·수 / 화·목) ===== */
+/* ===== 한눈에 짜기: 27년 3월부터 표 (월격 / 화격) ===== */
 .p2pair{display:flex;align-items:flex-start;width:max-content}
 .p2pair>table{flex:none}
 .p2t3.p2new{border-left:3px solid color-mix(in srgb,var(--line,#e2e8f0) 80%,#94a3b8)}
@@ -999,6 +999,33 @@ body.dark .p2t3 td.p2o,[data-theme=dark] .p2t3 td.p2o{background:rgba(47,158,110
 .p2t3 td.p2tt{border-left:1px dashed color-mix(in srgb,var(--line,#e2e8f0) 90%,transparent)}
 .p2t3 thead tr.p2sub2 th:first-child{position:static;left:auto;z-index:auto}
 .p2t3 thead tr.p2sub2 th.p2mw:first-child{background:color-mix(in srgb,#3a8a5c 9%,transparent)}
+
+/* 휴대폰: 표를 화면 폭에 맞춰 축소해서 한눈에 보기 */
+@media(max-width:700px){
+  .table-scroll{overflow-x:hidden!important}
+  table.tt.mfit{min-width:calc(56px + var(--nd,6) * 84px)!important;width:calc(56px + var(--nd,6) * 84px)!important}
+  table.tt.mfit thead th{top:0!important  .pill-add{opacity:1!important}
+  table.tt.mfit .pill-add{width:18px;height:18px}
+}
+}
+}
+
+/* 시간표 편성: 학과 아래 월격 | 화격 두 칸 */
+table.tt thead tr.dh2 th{height:24px;font-size:11.5px;font-weight:700;padding:0 4px;top:40px}
+.month-card table.tt thead tr.dh2 th{top:94px}
+table.tt thead tr.dh2 th.wk-l{color:#2f7d55;background:color-mix(in srgb,#2f9e6b 7%,var(--sf3))}
+table.tt thead tr.dh2 th.wk-r{color:#3a63b8;background:color-mix(in srgb,#3b6fd8 7%,var(--sf3));border-left:1px dashed var(--hair2)}
+table.tt td.sp2{position:relative}
+table.tt td.sp2.hs{background-image:linear-gradient(var(--hair2),var(--hair2));background-size:1px 100%;background-repeat:no-repeat;background-position:50% 0}
+.pill-g{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;align-items:start}
+.pill-g .pg-f{grid-column:1/-1}
+.pill-g .pg-c{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pill-g .pg-c:empty::after{content:"";display:block}
+.pill-g>div,.pill-g .pill-wrap{min-width:0;max-width:100%}
+.pill-g .pill-wrap{width:100%;box-sizing:border-box}
+.pill-g .pg-l .pill-btn,.pill-g .pg-r .pill-btn{padding:4px 2px;min-width:0;overflow:hidden}
+.pill-g .pg-l .pill-name,.pill-g .pg-r .pill-name{white-space:normal!important;word-break:break-all!important;overflow-wrap:anywhere;font-size:11.5px;line-height:1.25;letter-spacing:-.03em}
+table.tt td.sp2{padding-left:4px!important;padding-right:4px!important}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1028,8 +1055,8 @@ body.dark .p2t3 td.p2o,[data-theme=dark] .p2t3 td.p2o{background:rgba(47,158,110
     </div>
     <div class="seg" id="wdSeg" title="요일별로 보기">
       <button data-wd="all" class="on">전체</button>
-      <button data-wd="mw">월·수</button>
-      <button data-wd="tt">화·목</button>
+      <button data-wd="mw">월격</button>
+      <button data-wd="tt">화격</button>
     </div>
     <span class="src" id="src">저장본</span>
     <button class="icon-btn" id="reload">동기화</button>
@@ -1816,10 +1843,10 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
   /* Nice Korean day-pattern display labels */
   function fmtDaySub(sub, day){
     if(!sub||sub==='매일')return day==='주말'?'주말':'매일';
-    if(sub==='월수')return '월·수';
-    if(sub==='화목')return '화·목';
-    if(sub==='월격')return '월격 (월)';
-    if(sub==='화격')return '화격 (화)';
+    if(sub==='월수')return '월격';
+    if(sub==='화목')return '화격';
+    if(sub==='월격')return '월격';
+    if(sub==='화격')return '화격';
     return sub;
   }
   function daySubCls(sub, day){
@@ -2177,6 +2204,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
       const colW=isFew?156:138;
       const tblW=92+((st.dayMode!=='row')?0:50)+visibleDepts.length*colW;
 
+      const SPL=(st.dayMode!=='row')&&st.day!=='주말';
       const rowsHTML=times.map(t=>{
         const slotEs=es.filter(e=>e.time===t);
         const [tStart,tEnd]=splitTime(t);
@@ -2184,17 +2212,17 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
         const hasMW=subsPresent.has('월수')||subsPresent.has('화목');
         const hasAlt=subsPresent.has('월격')||subsPresent.has('화격');
 
-        /* Always keep at most 2 crisp sub-rows (월·수 / 화·목 or 월격 / 화격) */
+        /* Always keep at most 2 crisp sub-rows (월격 / 화격 or 월격 / 화격) */
         let subRows=[];
         if(hasMW&&hasAlt){
-          subRows.push({label:'월·수',sub:'월수',cls:'d-mw',match:e=>e.sub==='월수'||e.sub==='월격',altSub:true});
-          subRows.push({label:'화·목',sub:'화목',cls:'d-tt',match:e=>e.sub==='화목'||e.sub==='화격',altSub:true});
+          subRows.push({label:'월격',sub:'월수',cls:'d-mw',match:e=>e.sub==='월수'||e.sub==='월격',altSub:true});
+          subRows.push({label:'화격',sub:'화목',cls:'d-tt',match:e=>e.sub==='화목'||e.sub==='화격',altSub:true});
         } else if(hasMW){
-          subRows.push({label:'월·수',sub:'월수',cls:'d-mw',match:e=>e.sub==='월수'});
-          subRows.push({label:'화·목',sub:'화목',cls:'d-tt',match:e=>e.sub==='화목'});
+          subRows.push({label:'월격',sub:'월수',cls:'d-mw',match:e=>e.sub==='월수'});
+          subRows.push({label:'화격',sub:'화목',cls:'d-tt',match:e=>e.sub==='화목'});
         } else if(hasAlt){
-          subRows.push({label:'월격 (월)',sub:'월격',cls:'d-mw',match:e=>e.sub==='월격'});
-          subRows.push({label:'화격 (화)',sub:'화격',cls:'d-tt',match:e=>e.sub==='화격'});
+          subRows.push({label:'월격',sub:'월격',cls:'d-mw',match:e=>e.sub==='월격'});
+          subRows.push({label:'화격',sub:'화격',cls:'d-tt',match:e=>e.sub==='화격'});
         }
         if(!subRows.length||(st.dayMode!=='row')){
           subRows=[{label:st.day==='주말'?'주말':'매일',cls:st.day==='주말'?'d-wk':'',match:()=>true}];
@@ -2214,7 +2242,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
               const splitEs=dEs.filter(e=>['월수','화목','월격','화격'].includes(e.sub));
               const fullEs=dEs.filter(e=>!['월수','화목','월격','화격'].includes(e.sub));
               if(!splitEs.length){
-                /* Full-week / everyday course spans cleanly across both 월·수 & 화·목 rows */
+                /* Full-week / everyday course spans cleanly across both 월격 & 화격 rows */
                 if(idx>0)return '';
                 if(!fullEs.length)return `<td class="span" rowspan="${rSpan}"><div class="empty-dash">–</div>${EM('')}</td>`;
                 return `<td class="span" rowspan="${rSpan}"><div class="pill-stack">${fullEs.map(e=>renderPill(e,pItems,{hasQ,everyday:true})).join('')}</div>${EM('')}</td>`;
@@ -2224,6 +2252,14 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
               if(!cellEs.length)return `<td><div class="empty-dash">–</div>${EM(sr.sub)}</td>`;
               return `<td><div class="pill-stack">${cellEs.map(e=>renderPill(e,pItems,{hasQ,everyday:true,showSub:sr.altSub&&(e.sub==='월격'||e.sub==='화격')})).join('')}</div>${EM(sr.sub)}</td>`;
             } else {
+              if(SPL){
+                /* 학과 아래 월격 | 화격 두 칸: 월수·월격은 왼쪽, 화목·화격은 오른쪽, 매일 수업은 두 칸에 걸침 */
+                if(!dEs.length)return `<td colspan="2" class="sp2"><div class="empty-dash">–</div>${EM('')}</td>`;
+                const SIDE=e=>(e.sub==='월수'||e.sub==='월격')?1:(e.sub==='화목'||e.sub==='화격')?2:0;
+                const F=dEs.filter(e=>!SIDE(e)),L=dEs.filter(e=>SIDE(e)===1),R=dEs.filter(e=>SIDE(e)===2);
+                const pl=(e,c)=>`<div class="pg-${c}">${renderPill(e,pItems,{hasQ,noSub:c!=='f',everyday:c==='f'})}</div>`;
+                return `<td colspan="2" class="sp2${L.length||R.length?' hs':''}"><div class="pill-g">${F.map(e=>pl(e,'f')).join('')}${L.length||R.length?`<div class="pg-c">${L.map(e=>pl(e,'l')).join('')}</div><div class="pg-c">${R.map(e=>pl(e,'r')).join('')}</div>`:''}</div>${EM('')}</td>`;
+              }
               if(!dEs.length)return `<td><div class="empty-dash">–</div>${EM('')}</td>`;
               if((st.dayMode!=='row')){const SO={'월수':0,'월격':1,'화목':2,'화격':3};dEs.sort((a,b)=>(SO[a.sub]??-1)-(SO[b.sub]??-1))}
               return `<td><div class="pill-stack">${dEs.map(e=>renderPill(e,pItems,{hasQ,showSub:true,everyday:(st.dayMode!=='row')&&st.day!=='주말'})).join('')}</div>${EM('')}</td>`;
@@ -2251,29 +2287,29 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
               <button data-per="pm" class="${st.period==='pm'?'on':''}">오후</button>
               <button data-per="ev" class="${st.period==='ev'?'on':''}">저녁</button>
             </div>
-            <div class="seg" title="요일별로 보기">${[['all','전체'],['mw','월·수'],['tt','화·목']].map(([k,n])=>`<button data-wd="${k}" class="${st.wd===k?'on':''}">${n}</button>`).join('')}</div>
+            <div class="seg" title="요일별로 보기">${[['all','전체'],['mw','월격'],['tt','화격']].map(([k,n])=>`<button data-wd="${k}" class="${st.wd===k?'on':''}">${n}</button>`).join('')}</div>
             <div class="search-mini">
               <input id="mq" placeholder="과목 강조 (초성 가능)" value="${esc(st.mq)}">
             </div>
             ${pItems.length?`<button class="tgl-btn${st.onlyFree?' on':''}" data-free="1">빈 시간만</button>`:''}
             ${closedCount?`<button class="tgl-btn${st.showClosed?' on':''}" data-closed="1">폐강 ${closedCount}</button>`:''}
-            <button class="tgl-btn${(st.dayMode!=='row')?' on':''}" data-daymode="${st.dayMode==='row'?'in':'row'}" title="요일(월·수 / 화·목 / 월격 / 화격)을 왼쪽 칸에 따로 둘지, 과목 이름 아래에 넣을지">${(st.dayMode!=='row')?'요일: 과목 아래':'요일: 왼쪽 칸'}</button>
+            <button class="tgl-btn${(st.dayMode!=='row')?' on':''}" data-daymode="${st.dayMode==='row'?'in':'row'}" title="요일(월격 / 화격)을 왼쪽 칸에 따로 둘지, 과목 이름 아래에 넣을지">${(st.dayMode!=='row')?'요일: 과목 아래':'요일: 왼쪽 칸'}</button>
             <button class="tgl-btn${st.wide?' on':''}" data-wide="1">${st.wide?'수강 플랜 열기':'표 넓게 보기'}</button>
           </div>
         </div>
         <div class="table-scroll">
-          <table class="tt mfit${isFew?' compact-fit':''}" style="${isFew?`width:${64+((st.dayMode!=='row')?0:44)+visibleDepts.length*colW}px`:'width:100%'}">
+          <table class="tt mfit${isFew?' compact-fit':''}" style="--nd:${visibleDepts.length};${isFew?`width:${64+((st.dayMode!=='row')?0:44)+visibleDepts.length*colW}px`:'width:100%'}">
             <colgroup>
               <col style="width:64px">${(st.dayMode!=='row')?'':'<col style="width:44px">'}
-              ${visibleDepts.map(()=>isFew?`<col style="width:${colW}px">`:'<col>').join('')}
+              ${visibleDepts.map(()=>SPL?(isFew?`<col style="width:${colW/2}px"><col style="width:${colW/2}px">`:'<col><col>'):(isFew?`<col style="width:${colW}px">`:'<col>')).join('')}
             </colgroup>
             <thead>
-              <tr>
-                <th class="time-hdr">시간</th>
+              <tr class="${SPL?'dh1':''}">
+                <th class="time-hdr"${SPL?' rowspan="2"':''}>시간</th>
                 ${(st.dayMode!=='row')?'':'<th class="day-hdr">요일</th>'}
                 ${visibleDepts.map(d=>{
                   const cnt=es.filter(e=>e.dept===d).length;
-                  return `<th style="border-top:2.5px solid ${dCol(d)}">
+                  return `<th${SPL?' colspan="2"':''} style="border-top:2.5px solid ${dCol(d)}">
                     <div class="dept-hdr-inner">
                       <span class="dot" style="background:${dCol(d)}"></span>
                       <span>${esc(dl(d))}</span>
@@ -2283,6 +2319,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
                   </th>`;
                 }).join('')}
               </tr>
+              ${SPL?`<tr class="dh2">${visibleDepts.map(()=>'<th class="wk-l">월격</th><th class="wk-r">화격</th>').join('')}</tr>`:''}
             </thead>
             <tbody id="monthBody">${rowsHTML}</tbody>
           </table>
@@ -2319,13 +2356,13 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
   /* ========================================================================
      VIEW 2: 학과별 (EXACT REFERENCE STRUCTURE: 시간 | 요일 | 월별 1열)
      ======================================================================== */
-  /* 학과별: 요일을 달 아래 세로 칸(월·수 | 화·목)으로 나눈 표 */
+  /* 학과별: 요일을 달 아래 세로 칸(월격 | 화격)으로 나눈 표 */
   function deptColTable(l,yms,times,pItems,sec,day){
     const inR=l.filter(e=>yms.includes(e.ym));
     const has=x=>inR.some(e=>e.sub===x);
     const subs=[...(has('월수')||has('화목')?['월수','화목']:[]),...(has('월격')||has('화격')?['월격','화격']:[])].filter(x=>st.wd==='all'||(st.wd==='mw'?/^월/.test(x):/^화/.test(x)));
     const S=subs.length?subs:[''],k=S.length;
-    const lab={'월수':'월·수','화목':'화·목','월격':'월격 (월)','화격':'화격 (화)','':day==='주말'?'주말':'매일'};
+    const lab={'월수':'월격','화목':'화격','월격':'월격','화격':'화격','':day==='주말'?'주말':'매일'};
     const n=yms.length*k,fit=n<=12,W=86+n*92;
     const EA=(rk,ym,sub)=>st.edit?`<button class="eadd" data-eadd="${esc(rk+'|'+ym+'|'+(sub||''))}">+ 추가</button>`:'';
     const pill=e=>renderPill(e,pItems,{coursePal:true,noSub:!!subs.length});
@@ -2387,12 +2424,12 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
 
         let subRows=[];
         if(hasMW){
-          subRows.push({label:'월·수',sub:'월수',cls:'d-mw',match:e=>e.sub==='월수'});
-          subRows.push({label:'화·목',sub:'화목',cls:'d-tt',match:e=>e.sub==='화목'});
+          subRows.push({label:'월격',sub:'월수',cls:'d-mw',match:e=>e.sub==='월수'});
+          subRows.push({label:'화격',sub:'화목',cls:'d-tt',match:e=>e.sub==='화목'});
         }
         if(hasAlt){
-          subRows.push({label:'월격 (월)',sub:'월격',cls:'d-mw',match:e=>e.sub==='월격'});
-          subRows.push({label:'화격 (화)',sub:'화격',cls:'d-tt',match:e=>e.sub==='화격'});
+          subRows.push({label:'월격',sub:'월격',cls:'d-mw',match:e=>e.sub==='월격'});
+          subRows.push({label:'화격',sub:'화격',cls:'d-tt',match:e=>e.sub==='화격'});
         }
         if(st.wd!=='all')subRows=subRows.filter(r=>st.wd==='mw'?/^월/.test(r.sub):/^화/.test(r.sub));
         if(!subRows.length||(st.dayMode==='in')){
@@ -2450,7 +2487,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
               <button class="tgl-btn" data-add-span="-1" ${displayYms.length<=1?'disabled':''} title="한 달 빼기">− 1달</button>
               <button class="tgl-btn on" data-add-span="1" ${!canNext?'disabled':''} title="다음 달 로테이션 붙이기">+ 1달</button>
               ${st.deptSpan!==6?'<button class="tgl-btn" data-set-span="6">처음으로</button>':''}
-              <span class="seg-mini dm" title="월·수 / 화·목 같은 요일을 어디에 표시할지">${[['col','요일 위로'],['in','과목 아래'],['row','왼쪽 칸']].map(([k,n])=>`<button class="${st.dayMode===k?'on':''}" data-daymode="${k}">${n}</button>`).join('')}</span>
+              <span class="seg-mini dm" title="월격 / 화격 같은 요일을 어디에 표시할지">${[['col','요일 위로'],['in','과목 아래'],['row','왼쪽 칸']].map(([k,n])=>`<button class="${st.dayMode===k?'on':''}" data-daymode="${k}">${n}</button>`).join('')}</span>
             </div>
           </div>
         </div>
@@ -2606,7 +2643,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
       <div class="cdetail-box" id="cdetail">${renderDetailHTML(list.find(x=>x.key===st.key),true)}</div>
     </div>`;
   }
-  /* 전체 / 월·수 / 화·목 보기: 모든 화면에 같이 적용 (매일·주말 수업은 늘 보임) */
+  /* 전체 / 월격 / 화격 보기: 모든 화면에 같이 적용 (매일·주말 수업은 늘 보임) */
   const wdOk=e=>st.wd==='all'||e.day!=='평일'||!e.sub||e.sub==='격일'||(st.wd==='mw'?/^월/.test(e.sub):/^화/.test(e.sub));
   function withWd(fn){if(!M||st.wd==='all')return fn();const all=M.entries;M.entries=all.filter(wdOk);try{return fn()}finally{M.entries=all}}
   function updateCourse(){return withWd(updateCourse0)}
@@ -2731,7 +2768,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     /* 담은 수업끼리 겹침 */
     const bad=new Set();P.forEach(a=>P.forEach(b=>{if(a!==b&&entriesConflict(a,b)){bad.add(a.id);bad.add(b.id)}}));
     const placed=new Map();P.filter(inRange).forEach(e=>{const k=rowKey(e)+'|'+e.ym;if(!placed.has(k))placed.set(k,[]);placed.get(k).push(e)});
-    /* 칸 하나 그리기 (sub: 'mw'=월·수, 'tt'=화·목, ''=나누지 않음) */
+    /* 칸 하나 그리기 (sub: 'mw'=월격, 'tt'=화격, ''=나누지 않음) */
     const sg=e=>(e.sub==='화목'||e.sub==='화격')?'tt':'mw';
     const cellH=(rk,m,sub,attr)=>{const k=rk+'|'+m,f=L=>sub?L.filter(e=>sg(e)===sub):L,pl=f(placed.get(k)||[]),cd=f(cand.get(k)||[]);
       pl.sort((a,b)=>ORDER.indexOf(a.dept)-ORDER.indexOf(b.dept)||a.name.localeCompare(b.name,'ko',{numeric:true}));
@@ -2740,7 +2777,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
       const cls=sub?' p2'+sub:'';
       if(bk)return `<td class="p2x${cls}"${attr||''} data-p2blk="${esc(bk.hit.name)}" title="${esc(bk.e.name+' '+p2Day(bk.e)+' · '+bk.hit.name+'와(과) 시간이 겹칩니다')}"><span class="p2xl">겹침</span></td>`;
       return `<td class="${cd.length?'p2o':''}${pl.length?' f':''}${cls}"${attr||''}${cd.length?` data-p2add="${esc(cd[0].id)}" title="${esc(cd.map(e=>e.name+' · '+p2Day(e)+' · '+dl(e.dept)).join('\n'))}"`:''}>${chips}${cd.length?`<span class="p2gh${pl.length?' pill':''}">${pl.length?'+ ':''}${esc(sub?(sub==='tt'?'화목':'월수'):days)}</span>`:''}</td>`};
-    /* 27년 2월까지는 기존 시간 표, 3월부터는 바로 옆에 시간 메뉴를 다시 세운 표 (달 아래 월·수 / 화·목) */
+    /* 27년 2월까지는 기존 시간 표, 3월부터는 바로 옆에 시간 메뉴를 다시 세운 표 (달 아래 월격 / 화격) */
     const msA=ms.filter(m=>m<DRAFT_START),msB=ms.filter(m=>m>=DRAFT_START),A=msA.length>0,B=msB.length>0;
     const hasIn=(rk,L)=>L.some(m=>(placed.get(rk+'|'+m)||[]).length||(cand.get(rk+'|'+m)||[]).length||blocked.has(rk+'|'+m));
     const wdA=A?rows.filter(rk=>grp(rk)==='평일'||(grp(rk)==='평일·격일'&&hasIn(rk,msA))):[];
@@ -2752,7 +2789,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     let tA='',tB='';
     if(A){const head=`<thead><tr><th colspan="2"${B?' rowspan="2"':''}>시간</th>${msA.map((m,i)=>`<th${B?' rowspan="2"':''}>${mh(m,i,i===0)}</th>`).join('')}</tr>${B?'<tr class="p2sub2"></tr>':''}</thead>`;
       tA=`<table class="p2t3"${B?' style="width:auto;min-width:0"':''}><colgroup><col style="width:64px"><col style="width:104px">${msA.map(()=>B?'<col style="width:110px">':'<col>').join('')}</colgroup>${head}<tbody>${sect(wdA,'평일',rk=>msA.map(m=>cellH(rk,m,'')).join(''))+sect(wk,'주말',rk=>msA.map(m=>cellH(rk,m,'')).join(''))}</tbody></table>`}
-    if(B){const head=`<thead><tr><th colspan="2" rowspan="2">${A?'<small>27년 3월부터</small>':''}시간</th>${msB.map((m,i)=>`<th colspan="2">${mh(m,i,i===0)}</th>`).join('')}</tr><tr class="p2sub2">${msB.map(()=>'<th class="p2mw">월·수</th><th class="p2tt">화·목</th>').join('')}</tr></thead>`;
+    if(B){const head=`<thead><tr><th colspan="2" rowspan="2">${A?'<small>27년 3월부터</small>':''}시간</th>${msB.map((m,i)=>`<th colspan="2">${mh(m,i,i===0)}</th>`).join('')}</tr><tr class="p2sub2">${msB.map(()=>'<th class="p2mw">월격</th><th class="p2tt">화격</th>').join('')}</tr></thead>`;
       const wd=rk=>grp(rk)==='평일·격일'?msB.map(m=>cellH(rk,m,'mw')+cellH(rk,m,'tt')).join(''):msB.map(m=>cellH(rk,m,'',' colspan="2"')).join('');
       tB=`<table class="p2t3${A?' p2new':''}"${A?` style="width:${168+156*msB.length}px;min-width:0"`:''}><colgroup><col style="width:64px"><col style="width:104px">${msB.map(()=>'<col style="width:78px"><col style="width:78px">').join('')}</colgroup>${head}<tbody>${sect(wdB,'평일',wd)+sect(wk,'주말',rk=>msB.map(m=>cellH(rk,m,'',' colspan="2"')).join(''))}</tbody></table>`}
     const tables=`<div class="p2wrap">${A&&B?`<div class="p2pair">${tA}${tB}</div>`:tA+tB}</div>`;
@@ -2854,7 +2891,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
         <div class="rot-act" id="rotAct">${rotStatus()}<button type="button" class="tg2" data-rotreset ${rotDirty()?'':'disabled'}>고친 것 취소</button><button type="button" class="btn" data-rotsave ${rotDirty()?'':'disabled'}>저장</button></div></div>
       <div class="rot-bar"><div class="rot-tabs">${tabs}</div></div>
       <div class="rot-wrap" id="rotWrap"><table class="rot"><thead><tr><th class="tm" rowspan="2">시간</th><th class="ln" rowspan="2"></th>${mh}</tr><tr>${dh}</tr></thead><tbody>${body}</tbody></table></div>
-      <div class="rot-foot"><span>엑셀에서 여러 칸을 복사해 한 칸에 붙여 넣으면 오른쪽·아래로 이어서 채워집니다(월·수나 화·목만 볼 때는 보이는 칸에만 채워집니다). 방향키와 Enter로 칸을 옮길 수 있습니다. 노란 칸은 저장 전에 고친 칸입니다.</span><button type="button" class="tg2" data-rotdefault>12월 21일 기본값으로 되돌리기</button></div>
+      <div class="rot-foot"><span>엑셀에서 여러 칸을 복사해 한 칸에 붙여 넣으면 오른쪽·아래로 이어서 채워집니다(월격나 화격만 볼 때는 보이는 칸에만 채워집니다). 방향키와 Enter로 칸을 옮길 수 있습니다. 노란 칸은 저장 전에 고친 칸입니다.</span><button type="button" class="tg2" data-rotdefault>12월 21일 기본값으로 되돌리기</button></div>
     </div>`;
   }
   function rotPaint(){
@@ -2933,7 +2970,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     const subs=rpSubs(),mons=rpMonths(),one=subs.length===1;
     const by=new Map();list.forEach(e=>{const k=rpSlot(e)+'|'+e.ym+'|'+rpSubOf(e);if(!by.has(k))by.set(k,[]);by.get(k).push(e)});
     const head1=mons.map((ym,k)=>`<th colspan="${subs.length}" class="${ymM(ym)===1?'yr':''}">${k===0||ymM(ym)===1?`<small>${String(ymY(ym)).slice(2)}년</small> `:''}${ymM(ym)}월</th>`).join('');
-    const head2=mons.map(ym=>subs.map((s,i)=>`<th class="d${i===0&&ymM(ym)===1?' yr':''}">${s==='월수'?'월·수':'화·목'}</th>`).join('')).join('');
+    const head2=mons.map(ym=>subs.map((s,i)=>`<th class="d${i===0&&ymM(ym)===1?' yr':''}">${s==='월수'?'월격':'화격'}</th>`).join('')).join('');
     const srt=(a,b)=>rpLane(a)-rpLane(b)||ORDER.indexOf(a.dept)-ORDER.indexOf(b.dept)||a.name.localeCompare(b.name,'ko',{numeric:true});
     const rows=RP_SLOTS.map((t,si)=>{
       /* 학과 로테이션 표: 이 시간에 나오는 줄을 모아 칸마다 같은 자리에 놓음 (빈 줄은 빈 자리로) */
@@ -2958,7 +2995,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     const tabs=depts.map(d=>`<button type="button" class="rp-tab${d===RP.dept?' on':''}" data-rpdept="${esc(d)}" style="--dc:${dCol(d)}"><i></i>${esc(dl(d))}</button>`).join('');
     return `<div class="rpv">
       <div class="rp-head"><div><h2>로테이션 보고 짜기</h2><p>아래 학과 로테이션에서 수업을 누르면 위 '선택한 수업'에 담깁니다. 담긴 수업은 오른쪽 수강 플랜, 로드맵, 견적서와 같이 쓰입니다.</p></div>
-        <div class="rp-tools"><div class="seg" title="요일별로 보기">${[['all','전체 보기'],['mw','월·수반'],['tt','화·목반']].map(([k,n])=>`<button type="button" data-wd="${k}" class="${st.wd===k?'on':''}">${n}</button>`).join('')}</div>
+        <div class="rp-tools"><div class="seg" title="요일별로 보기">${[['all','전체 보기'],['mw','월격반'],['tt','화격반']].map(([k,n])=>`<button type="button" data-wd="${k}" class="${st.wd===k?'on':''}">${n}</button>`).join('')}</div>
           <div class="rp-span"><span>${ymLabel(DRAFT_START,true)} ~ ${ymLabel(DRAFT_START+rpSpan()-1,true)} · ${rpSpan()}개월</span>${rpSpan()>12?'<button type="button" class="tg2" data-rpspan="12">12개월로</button>':''}${rpSpan()<rpMax()?'<button type="button" class="tg2" data-rpspan="+6">+ 6개월 더</button>':''}</div></div></div>
       <section class="rp-sec">
         <div class="rp-bar"><h3>선택한 수업 <em>${sel.length}개</em>${selBad?`<span class="rp-bad">시간 충돌 ${selBad}건</span>`:''}${outside?`<span class="rp-out">27년 3월 전 수업 ${outside}개는 오른쪽 수강 플랜에서 볼 수 있습니다</span>`:''}</h3>
@@ -2982,7 +3019,7 @@ function toolsFor(M,key){return M.tools.filter(t=>(TOOL_ALIAS[t.key]||[t.key]).i
     if(t.dataset.rpdept){RP.dept=t.dataset.rpdept;try{localStorage.setItem('aix_rpdept',RP.dept)}catch(e){}rpKeep(render);return}
     if(t.hasAttribute('data-rpcopy')){
       const sel=planItems().filter(rpIn).sort((a,b)=>a.ym-b.ym||toMins(a.time)-toMins(b.time));
-      const txt=sel.map(e=>`${ymLabel(e.ym,true)} ${e.sub==='화목'?'화·목':e.sub==='월수'?'월·수':''} ${e.time} ${e.name} (${dl(e.dept)})`.replace(/\s+/g,' ')).join('\n');
+      const txt=sel.map(e=>`${ymLabel(e.ym,true)} ${e.sub==='화목'||e.sub==='화격'?'화격':e.sub==='월수'||e.sub==='월격'?'월격':''} ${e.time} ${e.name} (${dl(e.dept)})`.replace(/\s+/g,' ')).join('\n');
       (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>showToast('선택한 수업을 복사했습니다'),()=>{prompt('아래 내용을 복사해 주세요',txt)});return}
     if(t.hasAttribute('data-rpclear')){
       if(!confirm('이 화면에 보이는 기간(27년 3월부터)에 담은 수업을 모두 뺄까요?'))return;
@@ -3464,6 +3501,8 @@ function openCal(keep){const pl=planItems();if(!pl.length)return;const yms=pl.ma
   document.addEventListener('click',ev=>{
     const b=ev.target.closest('button');
     if(!b)return;
+    /* 휴대폰: 과목 이름을 눌러도 바로 담기 (+ 버튼이 작아서) */
+    if(b.classList.contains('pill-btn')&&b.closest('table.tt')&&matchMedia('(max-width:700px)').matches){const a=b.parentElement&&b.parentElement.querySelector('[data-add-plan]');if(a){a.click();return}}
     if(b.id==='reload'){fetchLive(true);return}
     if(b.dataset.wide){st.wide=!st.wide;try{localStorage.setItem('aix_wide',st.wide?'1':'')}catch(e){}render();return}
     if(b.id==='calPlan'){openCal();return}
@@ -3559,6 +3598,26 @@ function openCal(keep){const pl=planItems();if(!pl.length)return;const yms=pl.ma
   if(cache&&cache.sheets)load(cache.sheets,{live:true,at:cache.at});else load(SNAP.sheets,{live:false,at:SNAP.at});
   fetchLive(false);
   rmInit();
+})();
+</script>
+
+<script>
+/* 휴대폰: 넓은 표를 화면 폭에 맞춰 줄여서 보여 줌 */
+(function(){
+  let fr=0;
+  function fit(){
+    const m=matchMedia('(max-width:700px)').matches;
+    document.querySelectorAll('.table-scroll').forEach(sc=>{
+      const k=sc.firstElementChild; if(!k) return;
+      k.style.zoom=''; if(!m) return;
+      const cw=sc.clientWidth, tw=k.scrollWidth||k.offsetWidth;
+      if(tw>cw+2) k.style.zoom=(cw/tw).toFixed(4);
+    });
+  }
+  const go=()=>{cancelAnimationFrame(fr);fr=requestAnimationFrame(fit);};
+  addEventListener('resize',go);
+  new MutationObserver(go).observe(document.body,{childList:true,subtree:true});
+  go();
 })();
 </script>
 </body>
