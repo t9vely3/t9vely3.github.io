@@ -68,6 +68,23 @@ html, body { height: 100%; }
 .login .note { font-size: 12px; color: var(--sub); }
 .login .findpw { background: none; border: 0; padding: 0; font: inherit; font-size: 12px; font-weight: 700; color: var(--accent-text); cursor: pointer; text-decoration: underline; }
 .login .findpw:disabled { opacity: .6; cursor: default; text-decoration: none; }
+.login .muted small { font-weight: 400; opacity: .8; }
+#approveBtn b { display:inline-grid; place-items:center; min-width:18px; height:18px; padding:0 5px; margin-left:4px; border-radius:9px; background: var(--bad); color:#fff; font-size:11px; }
+#approveBtn b:empty { display:none; }
+.apv-bg { position:fixed; inset:0; z-index:9000; background:rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; padding:16px; }
+.apv { width:min(620px,100%); max-height:86vh; overflow:auto; background: var(--sf, var(--bg)); color: var(--tx, inherit); border:1px solid var(--line, rgba(128,128,128,.25)); border-radius:16px; padding:22px; box-shadow:0 20px 60px rgba(0,0,0,.3); }
+.apv h2 { margin:0 0 4px; font-size:19px; }
+.apv .sub { margin:0 0 14px; color: var(--sub); font-size:13px; }
+.apv-row { display:flex; align-items:center; gap:10px; padding:11px 2px; border-top:1px solid var(--line, rgba(128,128,128,.2)); flex-wrap:wrap; }
+.apv-row .who2 { flex:1; min-width:160px; }
+.apv-row .who2 b { display:block; font-size:14.5px; }
+.apv-row .who2 small { color: var(--sub); font-size:12px; }
+.apv-st { font-size:11.5px; font-weight:800; border-radius:99px; padding:3px 9px; background: rgba(128,128,128,.15); }
+.apv-st.pending { background: rgba(245,158,11,.18); color:#b45309; }
+.apv-st.approved { background: rgba(16,185,129,.16); color:#047857; }
+.apv-st.rejected, .apv-st.disabled { background: rgba(239,68,68,.14); color:#b91c1c; }
+.apv-act { display:flex; gap:6px; }
+.apv-x { float:right; background:none; border:0; font-size:22px; line-height:1; cursor:pointer; color: var(--sub); }
 
 @media (max-width: 1100px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .span3 { grid-column: span 2; } }
 @media (max-width: 720px) {
@@ -258,7 +275,23 @@ html, body { height: 100%; }
     <div class="msg" id="loginMsg" role="alert"></div>
     <button class="btn primary" id="loginBtn" type="submit">로그인</button>
     <div class="note">비밀번호를 잊으셨나요? <button type="button" class="findpw" id="findPwBtn">비밀번호 찾기</button></div>
-    <div class="note">처음 오셨나요? <a href="../old.html" style="color:var(--accent-text);font-weight:700">가입 신청 · 팀원 승인은 여기</a>에서 합니다.</div>
+    <div class="note">처음 오셨나요? <button type="button" class="findpw" id="toSignup">가입 신청하기</button></div>
+  </form>
+  <form class="card" id="signupForm" hidden>
+    <div class="logo">aix<span>.</span></div>
+    <h1>가입 신청</h1>
+    <p>신청하면 팀장 승인 후 모든 업무 화면을 쓸 수 있습니다.</p>
+    <label for="suName" class="muted">이름 <small>(공지·견적서에 이 이름으로 표시돼요)</small></label>
+    <input class="input" id="suName" type="text" autocomplete="name" required maxlength="20">
+    <label for="suEm" class="muted">이메일</label>
+    <input class="input" id="suEm" type="email" autocomplete="username" required>
+    <label for="suPw" class="muted">비밀번호 <small>(6자 이상)</small></label>
+    <input class="input" id="suPw" type="password" autocomplete="new-password" required minlength="6">
+    <label for="suPw2" class="muted">비밀번호 다시 입력</label>
+    <input class="input" id="suPw2" type="password" autocomplete="new-password" required minlength="6">
+    <div class="msg" id="signupMsg" role="alert"></div>
+    <button class="btn primary" id="signupBtn" type="submit">가입 신청</button>
+    <div class="note">이미 계정이 있나요? <button type="button" class="findpw" id="toLogin">로그인으로 돌아가기</button></div>
   </form>
 </div>
 
@@ -275,6 +308,7 @@ html, body { height: 100%; }
         <div class="ro-band" id="roBand" hidden>점검 기간 · 새 화면은 읽기 전용</div>
       </div>
       <div class="row">
+        <button class="btn sm" type="button" id="approveBtn" hidden>가입 승인 <b id="approveCnt"></b></button>
         <button class="btn" type="button" id="themeBtn"></button>
         <div class="who" tabindex="0" aria-label="현재 계정" aria-describedby="meMail"><div class="avatar" id="meAvatar"></div><div><div id="meName" style="font-weight:700"></div><div class="muted" id="meMail" style="font-size:12px"></div></div></div>
         <button class="btn sm" type="button" id="logoutBtn">로그아웃</button>
@@ -379,7 +413,7 @@ html, body { height: 100%; }
     if (!h.auth.currentUser) return showLogin("");
     try {
       var pf = await readProfile(h);
-      if (!pf || pf.status !== "approved") return showLogin("아직 승인되지 않은 계정입니다. 기존 인트라넷에서 승인을 받아 주세요.");
+      if (!pf || pf.status !== "approved") { try { await h.auth.signOut(); } catch (e2) {} return showLogin(STMSG[pf && pf.status] || STMSG.pending); }
       AIX.me = pf; enter();
     } catch (e) { showLogin("계정 정보를 읽지 못했습니다. " + msgOf(e)); }
   }
@@ -394,7 +428,12 @@ html, body { height: 100%; }
       var h = await AIX.helper("notice");
       await h.auth.signInWithEmailAndPassword(em, pw);
       var pf = await readProfile(h);
-      if (!pf || pf.status !== "approved") { await h.auth.signOut(); throw { code: "x", message: "아직 승인되지 않은 계정입니다. 기존 인트라넷에서 승인을 받아 주세요." }; }
+      if (!pf) {
+        /* 예전 방식으로 만들어져 신청 기록이 없는 계정: 승인 대기로 신청을 넣어 둠 */
+        try { await h.db.collection("noticeboard_users").doc(h.auth.currentUser.uid).set({ name: em.split("@")[0], email: em.toLowerCase(), status: "pending", role: "member", createdAt: Date.now() }, { merge: true }); } catch (e2) {}
+        await h.auth.signOut(); throw { code: "x", message: "가입 신청이 접수되었습니다. 팀장 승인 후 다시 로그인해 주세요." };
+      }
+      if (pf.status !== "approved") { await h.auth.signOut(); throw { code: "x", message: STMSG[pf.status] || STMSG.pending }; }
       AIX.me = pf;
       /* 다른 연결에도 같은 계정으로 로그인 (새 계정은 만들지 않음) */
       var fails = [];
@@ -403,7 +442,12 @@ html, body { height: 100%; }
           var x = await AIX.helper(k), cur = x.auth.currentUser;
           if (cur && (cur.email || "").toLowerCase() === pf.email) return;
           if (cur) await x.auth.signOut();
-          await x.auth.signInWithEmailAndPassword(em, pw);
+          try { await x.auth.signInWithEmailAndPassword(em, pw); }
+          catch (e1) {
+            /* 그 업무에 아직 계정이 없으면 같은 이메일·비밀번호로 새로 만듦 (3-1팀 전용 업무는 제외) */
+            if (AIX.PROJECTS[k].team || AUTH_FAIL.indexOf(e1 && e1.code) < 0) throw e1;
+            await x.auth.createUserWithEmailAndPassword(em, pw);
+          }
         } catch (err) { fails.push(AIX.PROJECTS[k].label); }
       }));
       $("#pw").value = "";
@@ -438,6 +482,119 @@ html, body { height: 100%; }
     btn.disabled = false; btn.textContent = "비밀번호 찾기";
   });
 
+
+  /* ---------- 가입 신청 (새 화면에서 바로) ---------- */
+  var AUTH_FAIL = ["auth/invalid-credential", "auth/user-not-found", "auth/wrong-password", "auth/invalid-login-credentials"];
+  var STMSG = {
+    pending: "아직 승인 대기 중인 계정입니다. 팀장 승인 후 다시 로그인해 주세요.",
+    rejected: "가입이 승인되지 않은 계정입니다. 팀장에게 문의해 주세요.",
+    disabled: "이용이 중지된 계정입니다. 팀장에게 문의해 주세요."
+  };
+  function showForm(which) {
+    $("#loginForm").hidden = which !== "login"; $("#signupForm").hidden = which !== "signup";
+    var f = which === "signup" ? $("#suName") : $("#em"); if (f) setTimeout(function () { f.focus(); }, 30);
+  }
+  $("#toSignup").addEventListener("click", function () { $("#signupMsg").textContent = ""; showForm("signup"); });
+  $("#toLogin").addEventListener("click", function () { showForm("login"); });
+  function saySignup(t, ok) { var b = $("#signupMsg"); b.className = "msg" + (ok ? " ok" : ""); b.textContent = t || ""; }
+  $("#signupForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var nm = $("#suName").value.trim(), em = $("#suEm").value.trim().toLowerCase(), pw = $("#suPw").value, pw2 = $("#suPw2").value, btn = $("#signupBtn");
+    if (!nm) { saySignup("이름을 적어 주세요."); return; }
+    if (pw.length < 6) { saySignup("비밀번호는 6자 이상이어야 합니다."); return; }
+    if (pw !== pw2) { saySignup("비밀번호 두 칸이 서로 다릅니다."); return; }
+    btn.disabled = true; btn.textContent = "신청 중…"; saySignup("");
+    try {
+      var h = await AIX.helper("notice"), u;
+      try { u = (await h.auth.createUserWithEmailAndPassword(em, pw)).user; }
+      catch (e1) {
+        if (e1 && e1.code === "auth/email-already-in-use") {
+          /* 이미 있는 계정: 비밀번호가 맞으면 신청 기록만 확인·추가 */
+          try { u = (await h.auth.signInWithEmailAndPassword(em, pw)).user; }
+          catch (e2) { throw { code: "x", message: "이미 가입된 이메일입니다. 로그인 화면에서 로그인하거나 비밀번호 찾기를 눌러 주세요." }; }
+        } else throw e1;
+      }
+      var ref = h.db.collection("noticeboard_users").doc(u.uid), old = await ref.get();
+      if (old.exists && old.data().status === "approved") { await h.auth.signOut(); showForm("login"); $("#em").value = em; sayLogin("이미 승인된 계정입니다. 바로 로그인해 주세요.", true); btn.disabled = false; btn.textContent = "가입 신청"; return; }
+      await ref.set({ name: nm, email: em, status: old.exists ? (old.data().status === "approved" ? "approved" : "pending") : "pending", role: old.exists ? (old.data().role || "member") : "member", createdAt: old.exists ? (old.data().createdAt || Date.now()) : Date.now() }, { merge: true });
+      try { if (u.updateProfile) await u.updateProfile({ displayName: nm }); } catch (e3) {}
+      await h.auth.signOut();
+      $("#signupForm").reset(); showForm("login"); $("#em").value = em;
+      sayLogin("가입 신청이 접수되었습니다.\n팀장이 승인하면 이 이메일과 비밀번호로 로그인할 수 있어요.", true);
+    } catch (err) {
+      saySignup(err && err.code === "x" ? err.message : msgOf(err));
+    }
+    btn.disabled = false; btn.textContent = "가입 신청";
+  });
+
+  /* ---------- 가입 승인 (관리자만 보임) ---------- */
+  var APV = { rows: [] };
+  var APST = { pending: "승인 대기", approved: "사용 중", rejected: "거절", disabled: "이용 중지" };
+  async function apvLoad() {
+    var h = await AIX.helper("notice");
+    var snap = await h.db.collection("noticeboard_users").get();
+    APV.rows = snap.docs.map(function (d) { return Object.assign({ _id: d.id }, d.data()); });
+    var n = APV.rows.filter(function (x) { return x.status === "pending"; }).length;
+    $("#approveCnt").textContent = n ? String(n) : "";
+    return n;
+  }
+  async function apvInit() {
+    if (!AIX.me || AIX.me.role !== "admin") return;
+    $("#approveBtn").hidden = false;
+    try { var n = await apvLoad(); if (n) AIX.toast("가입 신청 " + n + "건이 승인을 기다리고 있어요 · 위쪽 '가입 승인'"); } catch (e) {}
+  }
+  function apvPaint() {
+    var order = { pending: 0, approved: 1, rejected: 2, disabled: 3 };
+    var rows = APV.rows.slice().sort(function (a, b) { return ((order[a.status] ?? 4) - (order[b.status] ?? 4)) || String(a.name || a.email).localeCompare(String(b.name || b.email), "ko"); });
+    var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    var wait = rows.filter(function (x) { return x.status === "pending"; }).length;
+    var body = rows.map(function (u) {
+      var st = u.status || "pending", self = u._id === (AIX.me && AIX.me.uid);
+      return '<div class="apv-row" data-id="' + esc(u._id) + '"><div class="who2"><b>' + esc(u.name || "(이름 없음)") + (u.role === "admin" ? ' <small>관리자</small>' : '') + '</b><small>' + esc(u.email || "") + '</small></div>' +
+        '<span class="apv-st ' + st + '">' + (APST[st] || st) + '</span><div class="apv-act">' +
+        (st === "pending" ? '<button class="btn sm primary" data-apv="approve">승인</button><button class="btn sm" data-apv="reject">거절</button>' : '') +
+        (st === "approved" ? '<button class="btn sm" data-apv="rename">이름</button>' + (self ? '' : '<button class="btn sm" data-apv="disable">이용 중지</button>') : '') +
+        (st === "rejected" || st === "disabled" ? '<button class="btn sm" data-apv="approve">다시 승인</button>' : '') + '</div></div>';
+    }).join("") || '<p class="sub">아직 가입 신청이 없습니다.</p>';
+    $("#apvBody").innerHTML = '<p class="sub">' + (wait ? '승인 대기 ' + wait + '명' : '대기 중인 신청 없음') + ' · 승인하면 그 사람이 다시 로그인할 때 모든 업무 화면이 한 번에 열립니다.</p>' + body;
+  }
+  async function apvOpen() {
+    var bg = document.createElement("div"); bg.className = "apv-bg"; bg.id = "apvBg";
+    bg.innerHTML = '<div class="apv" role="dialog" aria-label="가입 승인"><button class="apv-x" data-apv="close" aria-label="닫기">×</button><h2>가입 승인</h2><div id="apvBody"><p class="sub">불러오는 중…</p></div></div>';
+    document.body.appendChild(bg);
+    bg.addEventListener("click", function (e) { if (e.target === bg) bg.remove(); });
+    try { await apvLoad(); apvPaint(); } catch (e) { $("#apvBody").innerHTML = '<p class="sub">목록을 읽지 못했습니다. ' + msgOf(e) + '</p>'; }
+  }
+  /* 승인된 팀원 이메일을 직원 명단을 보는 업무(수강생 안내)에 다시 써 넣음 */
+  async function apvSyncStaff() {
+    try {
+      var emails = APV.rows.filter(function (x) { return x.status === "approved" && x.email; }).map(function (x) { return String(x.email).toLowerCase(); });
+      var g = await AIX.helper("guide"); if (g.auth.currentUser) await g.db.doc("_staff/list").set({ emails: emails, updatedAt: Date.now() });
+    } catch (e) {}
+  }
+  $("#approveBtn").addEventListener("click", apvOpen);
+  document.addEventListener("click", async function (e) {
+    var b = e.target.closest && e.target.closest("[data-apv]"); if (!b) return;
+    if (b.dataset.apv === "close") { var bg = $("#apvBg"); if (bg) bg.remove(); return; }
+    var row = b.closest("[data-id]"); if (!row) return;
+    var u = APV.rows.filter(function (x) { return x._id === row.dataset.id; })[0]; if (!u) return;
+    var patch = null, act = b.dataset.apv;
+    if (act === "approve") { var nm = u.name; if (!nm) { nm = prompt("표시할 이름 (공지·견적서에 그대로 표시)", (u.email || "").split("@")[0]); if (!nm) return; } patch = { status: "approved", name: nm.trim() }; }
+    if (act === "reject") { if (!confirm((u.name || u.email) + " 님의 가입을 거절할까요?")) return; patch = { status: "rejected" }; }
+    if (act === "disable") { if (!confirm((u.name || u.email) + " 님의 사용을 중지할까요? 다시 승인할 수 있습니다.")) return; patch = { status: "disabled" }; }
+    if (act === "rename") { var nn = prompt("표시할 이름", u.name || ""); if (nn == null || !nn.trim()) return; patch = { name: nn.trim() }; }
+    if (!patch) return;
+    b.disabled = true;
+    try {
+      var h = await AIX.helper("notice");
+      await h.db.collection("noticeboard_users").doc(u._id).set(patch, { merge: true });
+      Object.assign(u, patch); apvPaint();
+      $("#approveCnt").textContent = String(APV.rows.filter(function (x) { return x.status === "pending"; }).length || "");
+      if (patch.status === "approved" || patch.name) apvSyncStaff();
+      AIX.toast(patch.status === "approved" ? (u.name + " 님을 승인했어요") : "저장했어요");
+    } catch (err) { b.disabled = false; AIX.toast("저장하지 못했습니다. " + msgOf(err)); }
+  });
+
   $("#logoutBtn").addEventListener("click", async function () {
     await Promise.all(["notice"].concat(OTHERS).map(async function (k) { try { (await AIX.helper(k)).auth.signOut(); } catch (e) {} }));
     location.reload();
@@ -452,7 +609,7 @@ html, body { height: 100%; }
     var hash = (location.hash || "").slice(1);
     if (hash === "team" || hash === "dept") { S.space = hash; hash = "home"; }
     if (hash === "cod") { S.space = "team"; hash = "sales-cod"; }   /* 예전 COD 대장 주소 → 상담 매출 · COD 칸 */   /* 예전 3-1팀 주소로 들어오면 3-1팀 공간으로 */
-    paintTheme(); paintSpace(); loadAccess();
+    paintTheme(); paintSpace(); loadAccess(); apvInit();
     if (hash && hash !== "home" && MENU[S.space].some(function (m) { return m.id === hash; })) open(hash); else open("home");
   }
 
